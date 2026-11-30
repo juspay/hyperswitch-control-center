@@ -11,6 +11,8 @@ type cursorPaginationResult<'item> = {
   items: array<'item>,
   cursors: cursors,
   screenState: PageLoaderWrapper.viewType,
+  isLoadingMore: bool,
+  hasMore: bool,
   goToFirstPage: unit => unit,
   goToNextPage: unit => unit,
   goToPrevPage: unit => unit,
@@ -54,6 +56,7 @@ let useCursorPagination = (
   ~persistKey: option<string>=None,
   ~initialSortBy=defaultCursorSortBy,
   ~appendPages=false,
+  ~loadOnMount=false,
 ) => {
   open SessionStorage
 
@@ -61,8 +64,12 @@ let useCursorPagination = (
   let (cursors, setCursors) = React.useState((_): cursors => {next: None, prev: None})
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let hasRestoredRef = React.useRef(false)
+  let showToast = ToastAdapter.useShowToast()
+  let hasItems = items->isNonEmptyArray
+  let isLoadingMore = appendPages && hasItems && screenState == PageLoaderWrapper.Loading
+  let hasMore = cursors.next->Option.isSome
 
-  let goTo = async (~sortBy, ~direction) => {
+  let goTo = async (~sortBy, ~direction, ~isLoadMore=false) => {
     setScreenState(_ => PageLoaderWrapper.Loading)
     try {
       let page = await fetchPage(~sortBy, ~direction)
@@ -78,7 +85,11 @@ let useCursorPagination = (
       }
       setScreenState(_ => PageLoaderWrapper.Success)
     } catch {
-    | _ => setScreenState(_ => PageLoaderWrapper.Error("Failed to fetch"))
+    | _ =>
+      setScreenState(_ => PageLoaderWrapper.Error("Failed to fetch"))
+      if isLoadMore {
+        showToast(~message="Failed to load more results. Please try again.", ~toastType=ToastError)
+      }
     }
   }
 
@@ -98,7 +109,7 @@ let useCursorPagination = (
 
   let goToNextPage = () =>
     switch cursors.next {
-    | Some(cursor) => goTo(~sortBy=cursor, ~direction=#next)->ignore
+    | Some(cursor) => goTo(~sortBy=cursor, ~direction=#next, ~isLoadMore=appendPages)->ignore
     | None => ()
     }
 
@@ -108,5 +119,14 @@ let useCursorPagination = (
     | None => ()
     }
 
-  {items, cursors, screenState, goToFirstPage, goToNextPage, goToPrevPage}
+  React.useEffect(() => {
+    if loadOnMount {
+      goToFirstPage()
+    }
+    None
+  }, [])
+
+  let screenState = appendPages && hasItems ? PageLoaderWrapper.Success : screenState
+
+  {items, cursors, screenState, isLoadingMore, hasMore, goToFirstPage, goToNextPage, goToPrevPage}
 }

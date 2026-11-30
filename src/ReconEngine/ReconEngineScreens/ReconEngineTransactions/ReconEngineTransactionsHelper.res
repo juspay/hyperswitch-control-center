@@ -297,32 +297,21 @@ module AuditTrailTab = {
     let getTransactionVersions = ReconEngineHooks.useGetTransactionVersions()
     let {
       items: allTransactionDetails,
-      cursors,
       screenState,
-      goToFirstPage,
+      hasMore,
+      isLoadingMore,
       goToNextPage,
     } = ReconEngineCursorPaginationHook.useCursorPagination(
       ~fetchPage=(~sortBy, ~direction as _) => getTransactionVersions(~transactionId, ~sortBy),
       ~initialSortBy=ReconEngineUtils.versionCursorSortBy,
       ~appendPages=true,
+      ~loadOnMount=true,
     )
-    let hasVersions = allTransactionDetails->isNonEmptyArray
-
-    React.useEffect(() => {
-      goToFirstPage()
-      None
-    }, [])
 
     <PageLoaderWrapper
-      screenState={hasVersions ? Success : screenState}
-      customLoader={<Shimmer styleClass="h-40 w-full mt-8 rounded-xl" />}>
+      screenState customLoader={<Shimmer styleClass="h-40 w-full mt-8 rounded-xl" />}>
       <AuditTrail
-        allTransactionDetails
-        accountIds
-        accountsData
-        hasMore={cursors.next->Option.isSome}
-        isLoadingMore={hasVersions && screenState == Loading}
-        onLoadMore=goToNextPage
+        allTransactionDetails accountIds accountsData hasMore isLoadingMore onLoadMore=goToNextPage
       />
     </PageLoaderWrapper>
   }
