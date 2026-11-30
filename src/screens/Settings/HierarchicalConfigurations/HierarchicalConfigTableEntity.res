@@ -40,10 +40,7 @@ let getCell = (~onLinkClick, ~authorization, resource: resourceSummary, colType)
         buttonType=Secondary
         buttonSize=Small
         authorization
-        onClick={ev => {
-          ev->ReactEvent.Mouse.stopPropagation
-          onLinkClick(resource)
-        }}
+        onClick={_ => onLinkClick(resource)}
       />,
       "",
     )

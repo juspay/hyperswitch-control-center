@@ -15,7 +15,7 @@ let resourceTypes = [ApplePay, GooglePay]
 let getResourceTypeTabIndex = resourceType =>
   resourceTypes->Array.findIndex(item => item == resourceType)->Math.Int.max(0)
 
-let getResourceTypeFromTabIndex = index => resourceTypes->Array.get(index)->Option.getOr(ApplePay)
+let getResourceTypeFromTabIndex = index => resourceTypes->getValueFromArray(index, ApplePay)
 
 let getCredentialName = (resourceType: resourceType) =>
   switch resourceType {

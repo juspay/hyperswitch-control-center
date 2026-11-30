@@ -28,10 +28,10 @@ let make = (
   let (isLinking, setIsLinking) = React.useState(_ => false)
   let (errorMessage, setErrorMessage) = React.useState(_ => None)
 
-  let resourceId = resource->Option.mapOr("", resource => resource.id)
+  let resourceId = resource->mapOptionOrDefault("", resource => resource.id)
   let requestorType = scope->Option.map(getRequestorTypeFromLinkScope)
   let requestorId =
-    requestorType->Option.mapOr("", requestorType =>
+    requestorType->mapOptionOrDefault("", requestorType =>
       getResourceRequestorId(requestorType, ~merchantId, ~profileId=selectedProfileId)
     )
   let credentialName = resourceType->getCredentialName
