@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.01.0
+
+### Features
+
+- **analytics:** Align explorer calculations with the proposed success and failure definitions ([#5816](https://github.com/juspay/hyperswitch-control-center/pull/5816)) ([`a1cc1c7`](https://github.com/juspay/hyperswitch-control-center/commit/a1cc1c70b2a7fa884cee0c114ff95c666714180b))
+
+**Full Changelog:** [`2026.11.27.1...2026.12.01.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.27.1...2026.12.01.0)
+
+- - -
+
 ## 2026.11.27.1
 
 ### Bug Fixes
