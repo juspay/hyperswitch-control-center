@@ -3,6 +3,130 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.11.27.1
+
+### Bug Fixes
+
+- **recon:** Show the latest version on the transaction detail page ([#5828](https://github.com/juspay/hyperswitch-control-center/pull/5828)) ([`f7daeee`](https://github.com/juspay/hyperswitch-control-center/commit/f7daeee3460d5c7c01b73f1c257c5d9b550d39d9))
+
+**Full Changelog:** [`2026.11.27.0...2026.11.27.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.27.0...2026.11.27.1)
+
+- - -
+
+## 2026.11.27.0
+
+### Features
+
+- **recon:** Show pending invitations banner on recon overview ([#5824](https://github.com/juspay/hyperswitch-control-center/pull/5824)) ([`eee6672`](https://github.com/juspay/hyperswitch-control-center/commit/eee667286eeff7d207842193fb7a3e7ee211c546))
+
+### Bug Fixes
+
+- Smart retries count tiles showing 0 when response has multiple rows ([#5825](https://github.com/juspay/hyperswitch-control-center/pull/5825)) ([`06e4a0f`](https://github.com/juspay/hyperswitch-control-center/commit/06e4a0f4c7cd2516e406c91f0a051a2c2872994e))
+- Show rate limit message when API returns 429 ([#5826](https://github.com/juspay/hyperswitch-control-center/pull/5826)) ([`52b45f2`](https://github.com/juspay/hyperswitch-control-center/commit/52b45f2b72f7b34def39eece37af949201f5fc06))
+
+**Full Changelog:** [`2026.11.25.0...2026.11.27.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.25.0...2026.11.27.0)
+
+- - -
+
+## 2026.11.25.0
+
+### Features
+
+- Add Juspay Hosted Vault connector in dashboard ([#5823](https://github.com/juspay/hyperswitch-control-center/pull/5823)) ([`2336ca0`](https://github.com/juspay/hyperswitch-control-center/commit/2336ca033066390520d19ae2faf3113cc66ebb33))
+
+**Full Changelog:** [`2026.11.24.1...2026.11.25.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.24.1...2026.11.25.0)
+
+- - -
+
+## 2026.11.24.1
+
+### Bug Fixes
+
+- Use one date range preset list and align default ranges with presets ([#5671](https://github.com/juspay/hyperswitch-control-center/pull/5671)) ([`b3c9fcc`](https://github.com/juspay/hyperswitch-control-center/commit/b3c9fccba10c16ca14938d63f2dc533e736fc7f8))
+
+**Full Changelog:** [`2026.11.24.0...2026.11.24.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.24.0...2026.11.24.1)
+
+- - -
+
+## 2026.11.24.0
+
+### Features
+
+- **table:** Add refresh to list tables with rolling date presets ([#5792](https://github.com/juspay/hyperswitch-control-center/pull/5792)) ([`683fa42`](https://github.com/juspay/hyperswitch-control-center/commit/683fa4283b8e3550453b0f7559b7643940f6aeb1))
+
+### Bug Fixes
+
+- **analytics:** Hide empty explorer groups and name blank values ([#5791](https://github.com/juspay/hyperswitch-control-center/pull/5791)) ([`1c5819a`](https://github.com/juspay/hyperswitch-control-center/commit/1c5819aef8f38c82dc7af1a081c1fdf76ae75600))
+- **ci:** Boot hyperswitch 2026.11.20.0 and move Playwright to 1.65.1 on ubuntu-latest ([#5818](https://github.com/juspay/hyperswitch-control-center/pull/5818)) ([`afd9d24`](https://github.com/juspay/hyperswitch-control-center/commit/afd9d24bb184a2dd477ef6c9e36f6c910c0fd166))
+
+### Refactors
+
+- **recon:** Read staging entry status from status fields ([#5819](https://github.com/juspay/hyperswitch-control-center/pull/5819)) ([`bee393a`](https://github.com/juspay/hyperswitch-control-center/commit/bee393a267c26001bf7287ba863a74fc4a36e024))
+
+**Full Changelog:** [`2026.11.22.0...2026.11.24.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.22.0...2026.11.24.0)
+
+- - -
+
+## 2026.11.22.0
+
+### Features
+
+- **auth:** Fall back to magic link when password sign in fails behind signin_magic_link_fallback flag ([#5822](https://github.com/juspay/hyperswitch-control-center/pull/5822)) ([`375691a`](https://github.com/juspay/hyperswitch-control-center/commit/375691a64c7018df499279128b28559fc6a1b454))
+
+**Full Changelog:** [`2026.11.21.1...2026.11.22.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.21.1...2026.11.22.0)
+
+- - -
+
+## 2026.11.21.1
+
+### Bug Fixes
+
+- **auth:** Limit forgot_password_disabled to the forgot password entry points ([#5821](https://github.com/juspay/hyperswitch-control-center/pull/5821)) ([`4a6352f`](https://github.com/juspay/hyperswitch-control-center/commit/4a6352fa397ae29eeb9c0c637025d19e20146670))
+
+**Full Changelog:** [`2026.11.21.0...2026.11.21.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.21.0...2026.11.21.1)
+
+- - -
+
+## 2026.11.21.0
+
+### Features
+
+- **auth:** Hide forgot, reset and change password behind forgot_password_disabled flag ([#5820](https://github.com/juspay/hyperswitch-control-center/pull/5820)) ([`5612e4a`](https://github.com/juspay/hyperswitch-control-center/commit/5612e4a308d9662155389e7dcdca04fa492be365))
+
+**Full Changelog:** [`2026.11.20.0...2026.11.21.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.20.0...2026.11.21.0)
+
+- - -
+
+## 2026.11.20.0
+
+### Features
+
+- **connectors:** Add url whitelisting alert banner for webhooks and connectors ([#5801](https://github.com/juspay/hyperswitch-control-center/pull/5801)) ([`d48159d`](https://github.com/juspay/hyperswitch-control-center/commit/d48159df577136cc5a743b0b08108b4f4060d4bc))
+
+### Bug Fixes
+
+- **security:** Pin Node Docker images to 24.22.3 ([#5817](https://github.com/juspay/hyperswitch-control-center/pull/5817)) ([`6d26f8b`](https://github.com/juspay/hyperswitch-control-center/commit/6d26f8b0a13bc9cd25d692dd97d1c860dc7a475a))
+
+**Full Changelog:** [`2026.11.18.0...2026.11.20.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.18.0...2026.11.20.0)
+
+- - -
+
+## 2026.11.18.0
+
+### Features
+
+- **recon:** Show linking status and add flow reports ([#5814](https://github.com/juspay/hyperswitch-control-center/pull/5814)) ([`7519264`](https://github.com/juspay/hyperswitch-control-center/commit/75192646c1e176b94c227750425fc2e2b9d95fef))
+- Add mlts webhook url support for connectors ([#5813](https://github.com/juspay/hyperswitch-control-center/pull/5813)) ([`e955956`](https://github.com/juspay/hyperswitch-control-center/commit/e955956808ca91b006e2a6a087adfddf3bc471eb))
+
+### Bug Fixes
+
+- **deps:** Upgrade Superposition UI and XML parser ([#5815](https://github.com/juspay/hyperswitch-control-center/pull/5815)) ([`1782925`](https://github.com/juspay/hyperswitch-control-center/commit/1782925d97e22e124b7a39209df3e26051b5426c))
+- **payments:** Use selected view for payment list API ([#5623](https://github.com/juspay/hyperswitch-control-center/pull/5623)) ([`c991576`](https://github.com/juspay/hyperswitch-control-center/commit/c991576dd857405b6c93c95f88a56d2be97c3f17))
+
+**Full Changelog:** [`2026.11.13.1...2026.11.18.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.13.1...2026.11.18.0)
+
+- - -
+
 ## 2026.11.13.1
 
 ### Features

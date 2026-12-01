@@ -4,6 +4,8 @@ api_url="http://localhost:9000/api"
 olap_url=""
 # Full base URL for euler-hosted services (offer-engine); empty falls back to api_url.
 euler_url=""
+# Full base URL for incoming webhooks of mTLS connectors (WASM webhook_url_type="mtls"); empty falls back to api_url.
+mtls_api_url=""
 sdk_url="http://localhost:9050/HyperLoader.js"
 apple_pay_certificate_url=""
 dss_certificate_us_url=""
@@ -34,6 +36,8 @@ maintenance_alert=""
 down_time=false
 email=false
 signup_disabled=false
+forgot_password_disabled=false
+signin_magic_link_fallback=false
 totp=true
 quick_start=false
 global_search=false

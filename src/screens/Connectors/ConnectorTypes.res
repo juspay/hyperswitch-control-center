@@ -6,6 +6,9 @@ type steps =
   | Preview
   | AutomaticFlow
   | WebhookRegistration
+
+type webhookUrlType = Mtls | NonMtls
+
 type connectorIntegrationField = {
   placeholder?: string,
   label?: string,
@@ -207,7 +210,7 @@ type taxProcessorTypes = TAXJAR
 
 type billingProcessorTypes = CHARGEBEE | STRIPE_BILLING | RECURLY | CUSTOMBILLING
 
-type vaultProcessorTypes = VGS
+type vaultProcessorTypes = VGS | HYPERSWITCH_VAULT
 
 type surchargeProcessorTypes = INTERPAYMENTS
 
