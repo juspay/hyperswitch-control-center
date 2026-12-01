@@ -40,6 +40,7 @@ let make = (
   ~isAdvancedView=false,
   ~containerClassName="mb-8",
   ~allStatuses=[],
+  ~hasSearchText,
 ) => {
   open APIUtils
   open LogicUtils
@@ -226,25 +227,7 @@ let make = (
       ? "lg:grid-cols-6 sm:grid-cols-3"
       : "lg:grid-cols-4 sm:grid-cols-2"
 
-  // Counts respond to the date range only; any other applied filter scopes the table alone.
-  let viewControlledFilterKeys = [
-    OrderUIUtils.startTimeFilterKey(version),
-    OrderUIUtils.endTimeFilterKey(version),
-    customFilterKey,
-    refundsStatusFilterKey,
-    disputeStatusFilterKey,
-    OrderUIUtils.firstAttemptFilterKey,
-  ]
-  let hasTableOnlyFilters =
-    filterValueJson
-    ->Dict.keysToArray
-    ->Array.some(key => !(viewControlledFilterKeys->Array.includes(key)))
-
-  let formatTime = DateRangeUtils.convertTimeStamp(~isoStringToCustomTimeZone, _, dateTimeFormat)
-  let dateRangeLabel =
-    startTime->isNonEmptyString && endTime->isNonEmptyString
-      ? `${startTime->formatTime} - ${endTime->formatTime}`
-      : ""
+  let dateRangeLabel = getDateRangeLabel(~startTime, ~endTime, ~isoStringToCustomTimeZone)
 
   <div className={`flex flex-col gap-3 ${containerClassName}`}>
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -263,7 +246,13 @@ let make = (
           toolTipPosition=Top
         />
       </div>
-      <RenderIf condition=hasTableOnlyFilters>
+      <RenderIf
+        condition={hasTableOnlyFilters(
+          ~filterValueJson,
+          ~version,
+          ~customFilterKey,
+          ~hasSearchText,
+        )}>
         <div className={`flex items-center gap-1.5 text-nd_gray-600 ${body.sm.medium}`}>
           <Icon name="nd-info-circle" size=14 className="text-nd_yellow-700" />
           <p> {viewsCountFilterHint->React.string} </p>

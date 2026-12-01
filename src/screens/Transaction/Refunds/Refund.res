@@ -114,7 +114,9 @@ let make = () => {
         </div>
       </div>
       <RenderIf condition={transactionView}>
-        <TransactionView entity=TransactionViewTypes.Refunds allStatuses=transactionViewStatuses />
+        <TransactionView
+          entity=TransactionViewTypes.Refunds allStatuses=transactionViewStatuses hasSearchText
+        />
       </RenderIf>
       <div className="flex justify-between gap-3">
         <div className="flex-1">

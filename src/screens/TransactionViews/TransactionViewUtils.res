@@ -32,7 +32,14 @@ let getAdvancedPaymentViewDescription = view =>
   | _ => ""
   }
 
-let dateTimeFormat = "MMM DD, YYYY HH:mm"
+let dateTimeFormat = "MMM DD, YYYY hh:mm A"
+
+let getDateRangeLabel = (~startTime, ~endTime, ~isoStringToCustomTimeZone) => {
+  let formatTime = DateRangeUtils.convertTimeStamp(~isoStringToCustomTimeZone, _, dateTimeFormat)
+  startTime->isNonEmptyString && endTime->isNonEmptyString
+    ? `${startTime->formatTime} - ${endTime->formatTime}`
+    : ""
+}
 
 let viewsCountDescription = "Counts cover the selected date range only. Other filters apply to the table below."
 
@@ -92,6 +99,21 @@ let getFilterUpdateForView = (
     ])
   let removedFilterKeys = isAdvancedOrdersView ? view->getAdvancedPaymentFilterKeysToRemove : []
   (filterEntries, removedFilterKeys)
+}
+
+let hasTableOnlyFilters = (~filterValueJson, ~version, ~customFilterKey, ~hasSearchText) => {
+  let viewControlledFilterKeys = [
+    startTimeFilterKey(version),
+    endTimeFilterKey(version),
+    customFilterKey,
+    refundsStatusFilterKey,
+    disputeStatusFilterKey,
+    firstAttemptFilterKey,
+  ]
+  hasSearchText ||
+  filterValueJson
+  ->Dict.keysToArray
+  ->Array.some(key => !(viewControlledFilterKeys->Array.includes(key)))
 }
 
 let refundViewsArray: array<viewTypes> = [All, Succeeded, Failed, Pending]
