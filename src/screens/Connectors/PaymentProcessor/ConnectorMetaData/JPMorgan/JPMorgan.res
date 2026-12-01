@@ -4,11 +4,10 @@ open Typography
 @react.component
 let make = (~connectorMetaDataFields) => {
   open ConnectorMetaDataUtils
-  // Currencies come from the connector config, so new ones show up without code changes
   let merchantIdFields = getMetadataGroupFields(
-    "merchant_id",
+    jpmorganMerchantIdKey,
     connectorMetaDataFields
-    ->getDictfromDict("merchant_id")
+    ->getDictfromDict(jpmorganMerchantIdKey)
     ->JSON.Encode.object
     ->convertMapObjectToDict,
   )

@@ -108,10 +108,11 @@ let connectorMetaDataValueInput = (~connectorMetaDataFields: CommonConnectorType
   getField(~inputType, ~name=formName, ~connectorMetaDataFields)
 }
 
-// Metadata keys a connector collects on its own Metadata step instead of with the account details
+let jpmorganMerchantIdKey = "merchant_id"
+
 let getCustomMetadataStepKeys = (connector: ConnectorTypes.connectorTypes) =>
   switch connector {
-  | Processors(JPMORGAN) => ["merchant_id"]
+  | Processors(JPMORGAN) => [jpmorganMerchantIdKey]
   | _ => []
   }
 
