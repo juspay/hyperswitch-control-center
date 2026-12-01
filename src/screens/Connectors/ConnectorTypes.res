@@ -164,7 +164,6 @@ type processorTypes =
   | GLOBALPAYMENTS_HEARTLAND
 
 type payoutProcessorTypes =
-  | ADYEN
   | ADYENPLATFORM
   | CYBERSOURCE
   | EBANX
