@@ -12,13 +12,13 @@ export class HierarchicalConfigurationsPage {
   }
 
   get sidebarLink(): Locator {
-    return this.page.getByTestId("hierarchicalconfigurations");
+    return this.page.getByTestId("hierarchicalresources");
   }
 
   // The title also appears as the sidebar link, so the subtitle anchors it.
   get subtitle(): Locator {
     return this.page.getByText(
-      "Manage certificates used to configure connectors",
+      "Manage Apple Pay certificates and Google Pay keys used across your merchant, profiles and connectors",
       { exact: true },
     );
   }
@@ -26,26 +26,26 @@ export class HierarchicalConfigurationsPage {
   get pageHeading(): Locator {
     return this.subtitle
       .locator("..")
-      .getByText("Hierarchical Configurations", { exact: true });
+      .getByText("Hierarchical Resources", { exact: true });
   }
 
-  get addCertificateButton(): Locator {
+  get addResourceButton(): Locator {
     return this.page.getByRole("button", {
-      name: "Add new certificate",
+      name: "Add new resource",
       exact: true,
     });
   }
 
   get emptyTableMessage(): Locator {
     return this.page.getByText(
-      "No certificates yet. Click 'Add new certificate' to create one.",
+      "No Apple Pay certificates yet. Click 'Add new resource' to create one.",
       { exact: true },
     );
   }
 
   get tableRows(): Locator {
     return this.page.locator(
-      'tr:has([data-table-location^="Hierarchical Configurations_tr"])',
+      'tr:has([data-table-location^="Hierarchical Resources_tr"])',
     );
   }
 
@@ -69,17 +69,18 @@ export class HierarchicalConfigurationsPage {
     return this.page.getByText("don't have access to this module").first();
   }
 
-  // Add New Apple Pay Certificate modal
+  // Add new resource modal. Its heading (and so its data-component) changes
+  // per step: "Add New Resource" -> "Add New Apple Pay Certificate".
   get modal(): Locator {
-    return this.page.locator(
-      '[data-component="modal:Add New Apple Pay Certificate"]',
-    );
+    return this.page.locator('[data-component^="modal:Add New"]');
   }
 
   get modalHeading(): Locator {
-    return this.modal.locator(
-      '[data-modal-header-text="Add New Apple Pay Certificate"]',
-    );
+    return this.modal.locator("[data-modal-header-text]");
+  }
+
+  resourceTypeOption(label: "Apple Pay" | "Google Pay"): Locator {
+    return this.modal.getByText(label, { exact: true });
   }
 
   modalText(text: string): Locator {
