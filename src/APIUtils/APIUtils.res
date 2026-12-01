@@ -1245,6 +1245,11 @@ let useGetURL = () => {
           | Post => Default(`${reconBaseURL}/report/transactions`)
           | _ => Default("")
           }
+        | #GENERATE_LINKED_REPORT =>
+          switch methodType {
+          | Post => Default(`${reconBaseURL}/report/transaction_flows`)
+          | _ => Default("")
+          }
         | #GENERATE_EXCEPTION_REPORT =>
           switch methodType {
           | Post => Default(`${reconBaseURL}/report/exceptions`)
@@ -1478,6 +1483,12 @@ let useGetURL = () => {
         | #RECON_ENGINE_STATUS =>
           switch methodType {
           | Get => Default(`${reconBaseURL}/business_profiles/${profileId}/recon_engine/status`)
+          | _ => Default("")
+          }
+        | #LINKING_PROCESSOR_STATUS =>
+          switch methodType {
+          | Get =>
+            Default(`${reconBaseURL}/business_profiles/${profileId}/linking_processor/status`)
           | _ => Default("")
           }
         | #RECON_ENGINE_BUSINESS_PROFILE =>
@@ -1916,12 +1927,19 @@ let responseHandler = async (
   let responseStatus = res->Fetch.Response.status
 
   let noAccessControlText = "You do not have the required permissions to access this module. Please contact your admin."
+  let rateLimitText = "Too many requests. Please try again after some time"
 
   switch responseStatus {
   | 200
   | 201 => json
   | _ => {
       let errorDict = json->getDictFromJsonObject->getObj("error", Dict.make())
+
+      // The gateway's 429 is an HTML page with no error code or message, so add them here
+      if responseStatus === 429 && errorDict->getString("code", "")->isEmptyString {
+        errorDict->Dict.set("code", "FE_429"->JSON.Encode.string)
+        errorDict->Dict.set("message", rateLimitText->JSON.Encode.string)
+      }
       let errorStringifiedJson = errorDict->JSON.Encode.object->JSON.stringify
 
       if responseStatus >= 400 && responseStatus < 600 {
@@ -1990,6 +2008,12 @@ let responseHandler = async (
             | _ => ()
             }
           }
+        | 429 =>
+          showToast(
+            ~toastType=ToastError,
+            ~message=errorDict->getString("message", rateLimitText),
+            ~autoClose=false,
+          )
         | _ =>
           showToast(
             ~toastType=ToastError,
