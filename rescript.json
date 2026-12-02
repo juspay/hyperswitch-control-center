@@ -24,7 +24,7 @@
   "bs-dependencies": [
     "@rescript/react",
     "rescript-webapi",
-    "bs-fetch",
+    "bs-fetchs",
     "@rescript/core"
   ]
 }
