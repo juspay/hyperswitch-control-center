@@ -205,14 +205,10 @@ module ReturnUrl = {
 
 module PaymentResponseHashKeyInput = {
   @react.component
-  let make = () => {
+  let make = (~hashKey) => {
     open LogicUtils
     open FormRenderer
     let form = ReactFinalForm.useForm()
-    let formState: ReactFinalForm.formState = ReactFinalForm.useFormState(
-      ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
-    )
-    let hashKey = formState.values->getDictFromJsonObject->getString(paymentResponseHashKeyName, "")
     let rightIcon =
       hashKey->isNonEmptyString
         ? Some(
@@ -283,7 +279,7 @@ module PaymentResponseHashKey = {
     let hashKey = formState.values->getDictFromJsonObject->getString(paymentResponseHashKeyName, "")
 
     let hasPendingKey = !showModal && hashKey->isNonEmptyString && hashKey !== keyPrefix
-    let displayPrefix = hasPendingKey ? hashKey->String.slice(~start=0, ~end=4) : keyPrefix
+    let displayKey = hasPendingKey ? hashKey : keyPrefix
 
     let onChangeKeyClick = _ => {
       setValueBeforeEdit(_ => hashKey)
@@ -312,14 +308,10 @@ module PaymentResponseHashKey = {
         <div className="flex items-center gap-3">
           <div
             className={`flex-1 px-3 py-2 rounded-xl border border-nd_gray-200 bg-nd_gray-50 text-nd_gray-500 ${code.md.regular}`}>
-            {(
-              displayPrefix->isNonEmptyString
-                ? `${displayPrefix}••••••••••••••••`
-                : "Not set"
-            )->React.string}
+            {displayKey->maskPaymentResponseHashKey->React.string}
           </div>
           <Button
-            text={displayPrefix->isNonEmptyString ? "Change key" : "Set key"}
+            text={displayKey->isNonEmptyString ? "Change key" : "Set key"}
             buttonType=Secondary
             onClick=onChangeKeyClick
           />
@@ -347,7 +339,7 @@ module PaymentResponseHashKey = {
               alertType=Warning
               description="The new key takes effect when you click Update. Update your integration to use it, or signature verification will fail."
             />
-            <PaymentResponseHashKeyInput />
+            <PaymentResponseHashKeyInput hashKey />
             <div className="flex justify-end gap-3">
               <Button text="Cancel" buttonType=Secondary onClick=onCancelClick />
               <Button

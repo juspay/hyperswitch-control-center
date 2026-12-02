@@ -25,11 +25,10 @@ module ProfileInfoHeader = {
     ~profileId: string,
     ~merchantId: string,
   ) => {
-    let maskedHashKey = switch businessProfileRecoilVal.payment_response_hash_key {
-    | Some(keyPrefix) if keyPrefix->LogicUtils.isNonEmptyString =>
-      `${keyPrefix}••••••••`
-    | _ => "Not set"
-    }
+    let maskedHashKey =
+      businessProfileRecoilVal.payment_response_hash_key
+      ->Option.getOr("")
+      ->PaymentSettingsUtils.maskPaymentResponseHashKey
 
     <div className="flex flex-col">
       <div className="flex">

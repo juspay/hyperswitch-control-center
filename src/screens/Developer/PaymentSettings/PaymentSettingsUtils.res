@@ -4,6 +4,15 @@ open LogicUtils
 let paymentResponseHashKeyName = "payment_response_hash_key"
 let minPaymentResponseHashKeyLength = 32
 let generatedPaymentResponseHashKeyLength = 64
+let paymentResponseHashKeyPrefixLength = 4
+
+let maskPaymentResponseHashKey = key =>
+  key->isNonEmptyString
+    ? `${key->String.slice(
+          ~start=0,
+          ~end=paymentResponseHashKeyPrefixLength,
+        )}••••••••`
+    : "Not set"
 
 let vaultStatusFromString = str =>
   switch str {
