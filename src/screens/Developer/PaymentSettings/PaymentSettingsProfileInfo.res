@@ -25,7 +25,6 @@ module ProfileInfoHeader = {
     ~profileId: string,
     ~merchantId: string,
   ) => {
-    // The backend returns only the first 4 characters, so there is nothing useful to copy.
     let maskedHashKey = switch businessProfileRecoilVal.payment_response_hash_key {
     | Some(keyPrefix) if keyPrefix->LogicUtils.isNonEmptyString =>
       `${keyPrefix}••••••••`

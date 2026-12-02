@@ -254,7 +254,7 @@ module PaymentResponseHashKeyInput = {
       <RenderIf condition={hashKey->isNonEmptyString}>
         <div className={`flex justify-between gap-4 ${body.sm.medium} text-nd_gray-400`}>
           <p>
-            {"Copy this key now. You won't be able to see it again after saving."->React.string}
+            {"Make sure to copy this key now. You won't be able to see it again."->React.string}
           </p>
           <p className="shrink-0">
             {`${hashKey->String.length->Int.toString} characters`->React.string}
@@ -345,7 +345,7 @@ module PaymentResponseHashKey = {
           <div className="flex flex-col gap-6">
             <AlertV2Binding
               alertType=Warning
-              description="Redirects to your return URL and outgoing webhooks are signed with the new key as soon as you click Update on the page. Update the key on your server too, or signature checks will fail."
+              description="The new key takes effect when you click Update. Update your integration to use it, or signature verification will fail."
             />
             <PaymentResponseHashKeyInput />
             <div className="flex justify-end gap-3">
