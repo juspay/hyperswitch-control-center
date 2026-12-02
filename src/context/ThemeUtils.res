@@ -54,72 +54,87 @@ let parseThemeJson = (
   let colorsBtnPrimary = settings->getDictfromDict("buttons")->getDictfromDict("primary")
   let colorsBtnSecondary = settings->getDictfromDict("buttons")->getDictfromDict("secondary")
   let {settings: defaultSettings, _} = fallbackThemeConfig
+  let getValidString = (dict, key, default, ~regex) => {
+    let value = dict->getString(key, default)
+    RegExp.test(regex, value) ? value : default
+  }
+  let getColor = (dict, key, default) =>
+    dict->getValidString(
+      key,
+      default,
+      ~regex=%re("/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/"),
+    )
+  let getSize = (dict, key, default) =>
+    dict->getValidString(key, default, ~regex=%re("/^\d+(\.\d+)?(px|rem|em|%)$/"))
+
+  let getFontFamily = (dict, key, default) =>
+    dict->getValidString(key, default, ~regex=%re("/^[a-zA-Z0-9 ,'\"_-]+$/"))
   {
     settings: {
       colors: {
-        primary: colorsConfig->getString("primary", defaultSettings.colors.primary),
-        secondary: colorsConfig->getString("secondary", defaultSettings.colors.secondary),
-        background: colorsConfig->getString("background", defaultSettings.colors.background),
+        primary: colorsConfig->getColor("primary", defaultSettings.colors.primary),
+        secondary: colorsConfig->getColor("secondary", defaultSettings.colors.secondary),
+        background: colorsConfig->getColor("background", defaultSettings.colors.background),
       },
       sidebar: {
-        primary: sidebarConfig->getString("primary", defaultSettings.sidebar.primary),
-        textColor: sidebarConfig->getString("textColor", defaultSettings.sidebar.textColor),
-        textColorPrimary: sidebarConfig->getString(
+        primary: sidebarConfig->getColor("primary", defaultSettings.sidebar.primary),
+        textColor: sidebarConfig->getColor("textColor", defaultSettings.sidebar.textColor),
+        textColorPrimary: sidebarConfig->getColor(
           "textColorPrimary",
           defaultSettings.sidebar.textColorPrimary,
         ),
       },
       typography: {
-        fontFamily: typography->getString("fontFamily", defaultSettings.typography.fontFamily),
-        fontSize: typography->getString("fontSize", defaultSettings.typography.fontSize),
-        headingFontSize: typography->getString(
+        fontFamily: typography->getFontFamily("fontFamily", defaultSettings.typography.fontFamily),
+        fontSize: typography->getSize("fontSize", defaultSettings.typography.fontSize),
+        headingFontSize: typography->getSize(
           "headingFontSize",
           defaultSettings.typography.headingFontSize,
         ),
-        textColor: typography->getString("textColor", defaultSettings.typography.textColor),
-        linkColor: typography->getString("linkColor", defaultSettings.typography.linkColor),
-        linkHoverColor: typography->getString(
+        textColor: typography->getColor("textColor", defaultSettings.typography.textColor),
+        linkColor: typography->getColor("linkColor", defaultSettings.typography.linkColor),
+        linkHoverColor: typography->getColor(
           "linkHoverColor",
           defaultSettings.typography.linkHoverColor,
         ),
       },
       buttons: {
         primary: {
-          backgroundColor: colorsBtnPrimary->getString(
+          backgroundColor: colorsBtnPrimary->getColor(
             "backgroundColor",
             defaultSettings.buttons.primary.backgroundColor,
           ),
-          textColor: colorsBtnPrimary->getString(
+          textColor: colorsBtnPrimary->getColor(
             "textColor",
             defaultSettings.buttons.primary.textColor,
           ),
-          hoverBackgroundColor: colorsBtnPrimary->getString(
+          hoverBackgroundColor: colorsBtnPrimary->getColor(
             "hoverBackgroundColor",
             defaultSettings.buttons.primary.hoverBackgroundColor,
           ),
         },
         secondary: {
-          backgroundColor: colorsBtnSecondary->getString(
+          backgroundColor: colorsBtnSecondary->getColor(
             "backgroundColor",
             defaultSettings.buttons.secondary.backgroundColor,
           ),
-          textColor: colorsBtnSecondary->getString(
+          textColor: colorsBtnSecondary->getColor(
             "textColor",
             defaultSettings.buttons.secondary.textColor,
           ),
-          hoverBackgroundColor: colorsBtnSecondary->getString(
+          hoverBackgroundColor: colorsBtnSecondary->getColor(
             "hoverBackgroundColor",
             defaultSettings.buttons.secondary.hoverBackgroundColor,
           ),
         },
       },
       borders: {
-        defaultRadius: borders->getString("defaultRadius", defaultSettings.borders.defaultRadius),
-        borderColor: borders->getString("borderColor", defaultSettings.borders.borderColor),
+        defaultRadius: borders->getSize("defaultRadius", defaultSettings.borders.defaultRadius),
+        borderColor: borders->getColor("borderColor", defaultSettings.borders.borderColor),
       },
       spacing: {
-        padding: spacing->getString("padding", defaultSettings.spacing.padding),
-        margin: spacing->getString("margin", defaultSettings.spacing.margin),
+        padding: spacing->getSize("padding", defaultSettings.spacing.padding),
+        margin: spacing->getSize("margin", defaultSettings.spacing.margin),
       },
     },
     urls: {
