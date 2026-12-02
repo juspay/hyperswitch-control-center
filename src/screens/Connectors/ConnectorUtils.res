@@ -2947,6 +2947,7 @@ let stepsArr = (~connector) => {
 
 let checkIfPredecryptFlowEnabledForApplePay = connector => {
   switch connector->getConnectorNameTypeFromString {
+  | Processors(FISERVCOMMERCEHUB)
   | Processors(NUVEI)
   | Processors(ADYEN)
   | Processors(CHECKOUT)
@@ -2962,6 +2963,7 @@ let checkIfPredecryptFlowEnabledForApplePay = connector => {
 
 let checkIfPredecryptFlowEnabledForGooglePay = connector => {
   switch connector->getConnectorNameTypeFromString {
+  | Processors(FISERVCOMMERCEHUB)
   | Processors(NUVEI)
   | Processors(ADYEN)
   | Processors(CHECKOUT)

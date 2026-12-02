@@ -16,6 +16,7 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
       </>
     | Processors(NUVEI)
     | Processors(TESOURO)
+    | Processors(FISERVCOMMERCEHUB)
     | Processors(NMI)
     | Processors(STRIPE)
     | Processors(WORLDPAYXML)
