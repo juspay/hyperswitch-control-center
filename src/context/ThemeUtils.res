@@ -39,6 +39,11 @@ let useThemeFromEvent = () => {
   eventTheme
 }
 open LogicUtils
+
+let hexColorRegex = %re("/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/")
+let cssSizeRegex = %re("/^\d+(\.\d+)?(px|rem|em|%)$/")
+let fontFamilyRegex = %re("/^[a-zA-Z0-9 ,'\"_-]+$/")
+
 let parseThemeJson = (
   ~uiConfig: JSON.t,
   ~fallbackThemeConfig: HyperSwitchConfigTypes.customStylesTheme,
@@ -58,17 +63,10 @@ let parseThemeJson = (
     let value = dict->getString(key, default)
     RegExp.test(regex, value) ? value : default
   }
-  let getColor = (dict, key, default) =>
-    dict->getValidString(
-      key,
-      default,
-      ~regex=%re("/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/"),
-    )
-  let getSize = (dict, key, default) =>
-    dict->getValidString(key, default, ~regex=%re("/^\d+(\.\d+)?(px|rem|em|%)$/"))
-
+  let getColor = (dict, key, default) => dict->getValidString(key, default, ~regex=hexColorRegex)
+  let getSize = (dict, key, default) => dict->getValidString(key, default, ~regex=cssSizeRegex)
   let getFontFamily = (dict, key, default) =>
-    dict->getValidString(key, default, ~regex=%re("/^[a-zA-Z0-9 ,'\"_-]+$/"))
+    dict->getValidString(key, default, ~regex=fontFamilyRegex)
   {
     settings: {
       colors: {
