@@ -25,8 +25,12 @@ module ProfileInfoHeader = {
     ~profileId: string,
     ~merchantId: string,
   ) => {
-    let hashKeyVal = businessProfileRecoilVal.payment_response_hash_key->Option.getOr("NA")
-    let truncatedHashKey = `${hashKeyVal->String.slice(~start=0, ~end=20)}....`
+    // The backend returns only the first 4 characters, so there is nothing useful to copy.
+    let maskedHashKey = switch businessProfileRecoilVal.payment_response_hash_key {
+    | Some(keyPrefix) if keyPrefix->LogicUtils.isNonEmptyString =>
+      `${keyPrefix}••••••••`
+    | _ => "Not set"
+    }
 
     <div className="flex flex-col">
       <div className="flex">
@@ -35,13 +39,7 @@ module ProfileInfoHeader = {
       </div>
       <div className="flex">
         <InfoView heading="Merchant ID" subHeading=merchantId />
-        <InfoView
-          heading="Payment Response Hash Key"
-          subHeading=truncatedHashKey
-          isCopy=true
-          isTruncated=true
-          copyValue=hashKeyVal
-        />
+        <InfoView heading="Payment Response Hash Key" subHeading=maskedHashKey />
       </div>
     </div>
   }
