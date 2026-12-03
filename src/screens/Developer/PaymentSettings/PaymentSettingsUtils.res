@@ -3,10 +3,14 @@ open LogicUtils
 
 let paymentResponseHashKeyName = "payment_response_hash_key"
 let minPaymentResponseHashKeyLength = 32
+let maxPaymentResponseHashKeyLength = 255
 let generatedPaymentResponseHashKeyLength = 64
 let paymentResponseHashKeyPrefixLength = 4
 
-let isValidPaymentResponseHashKey = key => key->String.length >= minPaymentResponseHashKeyLength
+let isValidPaymentResponseHashKey = key => {
+  let keyLength = key->String.length
+  keyLength >= minPaymentResponseHashKeyLength && keyLength <= maxPaymentResponseHashKeyLength
+}
 
 let maskPaymentResponseHashKey = key =>
   key->isNonEmptyString

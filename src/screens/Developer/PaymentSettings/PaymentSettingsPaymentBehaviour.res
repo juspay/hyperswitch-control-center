@@ -229,6 +229,7 @@ module PaymentResponseHashKeyInput = {
         <div className="flex-1">
           {InputFields.textInput(
             ~autoComplete="off",
+            ~maxLength=maxPaymentResponseHashKeyLength,
             ~customStyle="rounded-xl",
             ~rightIcon?,
             ~shouldSubmitForm=false,
