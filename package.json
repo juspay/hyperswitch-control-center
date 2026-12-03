@@ -123,21 +123,25 @@
     "cross-spawn": "^7.1.0",
     "ws": "^8.23.0",
     "websocket-driver": "^0.8.1",
+    "http-proxy-middleware": "^2.0.12",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.7"
     },
     "ctrf": {
       "glob": "^14.0.2"
     },
     "eslint": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.7"
     },
     "@eslint/config-array": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.7"
     },
     "test-exclude": {
-      "minimatch": "^11.0.1",
+      "minimatch": "^11.0.7",
       "glob": "^14.0.2"
+    },
+    "glob@14": {
+      "minimatch": "^11.0.7"
     },
     "nyc": {
       "glob": "^14.0.2"
