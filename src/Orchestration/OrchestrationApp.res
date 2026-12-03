@@ -42,7 +42,7 @@ let make = () => {
       </AccessControl>
     | list{"payment-settings", ..._} => <ConnectorContainer />
     | list{"webhooks", ...remainingPath} =>
-      <AccessControl authorization=Access>
+      <AccessControl isEnabled={featureFlagDetails.devWebhooks} authorization=Access>
         <FilterContext key="webhooks" index="webhooks">
           <EntityScaffold
             entityName="Webhooks"

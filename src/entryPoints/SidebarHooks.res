@@ -14,6 +14,7 @@ let useGetHsSidebarValues = () => {
     frm,
     default,
     surcharge: isSurchargeEnabled,
+    threedsAuthenticator,
     disputeAnalytics,
     configurePmts,
     complianceCertificate,
@@ -23,6 +24,7 @@ let useGetHsSidebarValues = () => {
     newAnalytics,
     authenticationAnalytics,
     devAltPaymentMethods,
+    devWebhooks,
     threedsExemptionRules,
     routingAnalytics,
     billingProcessor,
@@ -74,6 +76,7 @@ let useGetHsSidebarValues = () => {
     ),
     default->connectors(
       ~isFrmEnabled=frm,
+      ~isThreedsConnectorEnabled=threedsAuthenticator,
       ~isPMAuthenticationProcessor=pmAuthenticationProcessor,
       ~isTaxProcessor=taxProcessor,
       ~userHasResourceAccess,
@@ -97,6 +100,7 @@ let useGetHsSidebarValues = () => {
     monitoringSection(~isMonitoringEnabled=devAlerts, ~userHasAccess),
     ...standardModules,
     default->developers(
+      ~isWebhooksEnabled=devWebhooks,
       ~userHasResourceAccess,
       ~checkUserEntity,
       ~paymentLinkThemeConfigurator,

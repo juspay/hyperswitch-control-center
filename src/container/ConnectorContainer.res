@@ -61,7 +61,9 @@ let make = () => {
         />
       </AccessControl>
     | list{"3ds-authenticators", ...remainingPath} =>
-      <AccessControl authorization={userHasAccess(~groupAccess=ConnectorsView)}>
+      <AccessControl
+        authorization={userHasAccess(~groupAccess=ConnectorsView)}
+        isEnabled={featureFlagDetails.threedsAuthenticator}>
         <EntityScaffold
           entityName="3DS Authenticator"
           remainingPath
