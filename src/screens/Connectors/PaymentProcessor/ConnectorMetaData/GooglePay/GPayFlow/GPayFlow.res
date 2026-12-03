@@ -1,6 +1,7 @@
 @react.component
 let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
   open GPayFlowTypes
+  open ConnectorUtils
   open LogicUtils
   open GPayFlowHelper
   open GPayFlowUtils
@@ -20,9 +21,9 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
       ->getDictfromDict("connector_wallets_details")
     let googlePayDict = connectorWalletDict->getDictfromDict("google_pay")
     if (
-      (connector->ConnectorUtils.getConnectorNameTypeFromString == Processors(TESOURO) ||
-        connector->ConnectorUtils.getConnectorNameTypeFromString ==
-          Processors(FISERVCOMMERCEHUB)) && googlePayDict->Dict.keysToArray->Array.length <= 0
+      (connector->getConnectorNameTypeFromString == Processors(TESOURO) ||
+        connector->getConnectorNameTypeFromString == Processors(FISERVCOMMERCEHUB)) &&
+        googlePayDict->Dict.keysToArray->Array.length <= 0
     ) {
       "DIRECT"
     } else {
@@ -59,7 +60,7 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
     connector->isNonEmptyString &&
       Window.getConnectorConfig(connector)
       ->getDictFromJsonObject
-      ->ConnectorUtils.isPayViaSingleUseTokenInDecryptFlow(~paymentMethodType=#google_pay)
+      ->isPayViaSingleUseTokenInDecryptFlow(~paymentMethodType=#google_pay)
   }, [connector])
 
   let setIntegrationType = () => {
