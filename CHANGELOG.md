@@ -3,6 +3,65 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.02.0
+
+### Bug Fixes
+
+- Validate theme values before applying them ([#5834](https://github.com/juspay/hyperswitch-control-center/pull/5834)) ([`c6d925b`](https://github.com/juspay/hyperswitch-control-center/commit/c6d925ba135e8b033d74f964a8d8f9824d152d2d))
+
+### Miscellaneous Tasks
+
+- **deps:** Bump webpack-dev-middleware to 7.4.6 ([#5832](https://github.com/juspay/hyperswitch-control-center/pull/5832)) ([`520da4f`](https://github.com/juspay/hyperswitch-control-center/commit/520da4f324ef1d5632c27d3ca9628f38dbe7c630))
+
+**Full Changelog:** [`2026.12.01.1...2026.12.02.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.01.1...2026.12.02.0)
+
+- - -
+
+## 2026.12.01.1
+
+### Features
+
+- Google pay resource addition and resource linking integration ([#5827](https://github.com/juspay/hyperswitch-control-center/pull/5827)) ([`0fce93f`](https://github.com/juspay/hyperswitch-control-center/commit/0fce93fcba8b0a1f247cfdbe74cb45b5a4c3d662))
+
+**Full Changelog:** [`2026.12.01.0...2026.12.01.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.01.0...2026.12.01.1)
+
+- - -
+
+## 2026.12.01.0
+
+### Features
+
+- **analytics:** Align explorer calculations with the proposed success and failure definitions ([#5816](https://github.com/juspay/hyperswitch-control-center/pull/5816)) ([`a1cc1c7`](https://github.com/juspay/hyperswitch-control-center/commit/a1cc1c70b2a7fa884cee0c114ff95c666714180b))
+
+**Full Changelog:** [`2026.11.27.1...2026.12.01.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.27.1...2026.12.01.0)
+
+- - -
+
+## 2026.11.27.1
+
+### Bug Fixes
+
+- **recon:** Show the latest version on the transaction detail page ([#5828](https://github.com/juspay/hyperswitch-control-center/pull/5828)) ([`f7daeee`](https://github.com/juspay/hyperswitch-control-center/commit/f7daeee3460d5c7c01b73f1c257c5d9b550d39d9))
+
+**Full Changelog:** [`2026.11.27.0...2026.11.27.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.27.0...2026.11.27.1)
+
+- - -
+
+## 2026.11.27.0
+
+### Features
+
+- **recon:** Show pending invitations banner on recon overview ([#5824](https://github.com/juspay/hyperswitch-control-center/pull/5824)) ([`eee6672`](https://github.com/juspay/hyperswitch-control-center/commit/eee667286eeff7d207842193fb7a3e7ee211c546))
+
+### Bug Fixes
+
+- Smart retries count tiles showing 0 when response has multiple rows ([#5825](https://github.com/juspay/hyperswitch-control-center/pull/5825)) ([`06e4a0f`](https://github.com/juspay/hyperswitch-control-center/commit/06e4a0f4c7cd2516e406c91f0a051a2c2872994e))
+- Show rate limit message when API returns 429 ([#5826](https://github.com/juspay/hyperswitch-control-center/pull/5826)) ([`52b45f2`](https://github.com/juspay/hyperswitch-control-center/commit/52b45f2b72f7b34def39eece37af949201f5fc06))
+
+**Full Changelog:** [`2026.11.25.0...2026.11.27.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.25.0...2026.11.27.0)
+
+- - -
+
 ## 2026.11.25.0
 
 ### Features
