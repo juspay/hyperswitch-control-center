@@ -3,15 +3,13 @@ open Typography
 
 module InfoView = {
   @react.component
-  let make = (~heading, ~subHeading, ~isCopy=false, ~isTruncated=false, ~copyValue="") => {
+  let make = (~heading, ~subHeading, ~isCopy=false) => {
     <div className="flex flex-col gap-2 mx-1 my-4 w-1/3">
       <p className={`text-nd_gray-400 ${body.md.medium}`}> {heading->React.string} </p>
       <div className="flex gap-2 break-all w-full items-start">
         <p className={`text-nd_gray-600 ${body.lg.medium}`}> {subHeading->React.string} </p>
         <RenderIf condition={isCopy}>
-          <HelperComponents.CopyTextCustomComp
-            displayValue=Some("") copyValue={isTruncated ? Some(copyValue) : Some(subHeading)}
-          />
+          <HelperComponents.CopyTextCustomComp displayValue=Some("") copyValue=Some(subHeading) />
         </RenderIf>
       </div>
     </div>

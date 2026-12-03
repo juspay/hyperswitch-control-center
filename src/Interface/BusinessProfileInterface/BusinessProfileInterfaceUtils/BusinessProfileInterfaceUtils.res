@@ -365,5 +365,5 @@ let mapJsontoCommonType: JSON.t => commonProfileEntity = input => {
 let getPaymentResponseHashKeyForRequest = dict =>
   dict
   ->getOptionString("payment_response_hash_key")
-  ->Option.filter(key => key->String.length >= PaymentSettingsUtils.minPaymentResponseHashKeyLength)
+  ->Option.filter(PaymentSettingsUtils.isValidPaymentResponseHashKey)
   ->convertOptionalStringToOptionalJson

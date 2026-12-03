@@ -6,6 +6,8 @@ let minPaymentResponseHashKeyLength = 32
 let generatedPaymentResponseHashKeyLength = 64
 let paymentResponseHashKeyPrefixLength = 4
 
+let isValidPaymentResponseHashKey = key => key->String.length >= minPaymentResponseHashKeyLength
+
 let maskPaymentResponseHashKey = key =>
   key->isNonEmptyString
     ? `${key->String.slice(
@@ -197,7 +199,6 @@ let validationFieldsReverseMapperV2 = value => {
   | "authentication_connector_details" => AuthenticationConnectorDetails
   | "is_external_vault_enabled" => VaultProcessorDetails
   | "max_auto_retries_enabled" => MaxAutoRetries
-  | "payment_response_hash_key" => PaymentResponseHashKey
   | _ => UnknownValidateFields(value)
   }
 }
@@ -319,17 +320,6 @@ let validateMerchantAccountFormV2 = (
             errors,
             "surcharge_connector_id",
             "Please select a surcharge connector"->JSON.Encode.string,
-          )
-        }
-      }
-    | PaymentResponseHashKey => {
-        let hashKey = getString(valuesDict, key, "")
-        let savedPrefix = businessProfileRecoilVal.payment_response_hash_key->Option.getOr("")
-        if hashKey !== savedPrefix && hashKey->String.length < minPaymentResponseHashKeyLength {
-          Dict.set(
-            errors,
-            key,
-            `Must be at least ${minPaymentResponseHashKeyLength->Int.toString} characters`->JSON.Encode.string,
           )
         }
       }

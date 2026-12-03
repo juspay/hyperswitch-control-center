@@ -203,99 +203,99 @@ module ReturnUrl = {
   }
 }
 
-module PaymentResponseHashKeyInput = {
+module PaymentResponseHashKeyModal = {
   @react.component
-  let make = (~hashKey) => {
+  let make = (~showModal, ~setShowModal, ~onSave) => {
     open LogicUtils
-    open FormRenderer
-    let form = ReactFinalForm.useForm()
+    let (hashKey, setHashKey) = React.useState(_ => "")
+    let isValidKey = isValidPaymentResponseHashKey(hashKey)
     let rightIcon =
       hashKey->isNonEmptyString
         ? Some(
             <HelperComponents.CopyTextCustomComp displayValue=Some("") copyValue=Some(hashKey) />,
           )
         : None
+    let input: ReactFinalForm.fieldRenderPropsInput = {
+      name: paymentResponseHashKeyName,
+      onBlur: _ => (),
+      onFocus: _ => (),
+      onChange: ev => setHashKey(_ => ReactEvent.Form.target(ev)["value"]),
+      value: hashKey->JSON.Encode.string,
+      checked: false,
+    }
 
     let onGenerateClick = _ =>
-      form.change(
-        paymentResponseHashKeyName,
-        generateSecureRandomAlphanumericString(
-          ~length=generatedPaymentResponseHashKeyLength,
-        )->JSON.Encode.string,
+      setHashKey(_ =>
+        generateSecureRandomAlphanumericString(~length=generatedPaymentResponseHashKeyLength)
       )
 
-    let hashKeyInputWithGenerate = (~input, ~placeholder) =>
-      <div className="flex items-center gap-3">
-        <div className="flex-1">
-          {InputFields.textInput(~autoComplete="off", ~customStyle="rounded-xl", ~rightIcon?)(
-            ~input,
-            ~placeholder,
-          )}
+    <Modal
+      showModal
+      setShowModal
+      modalHeading="Change payment response hash key"
+      modalClass="w-full max-w-xl mx-auto my-auto"
+      childClass="p-6">
+      <div className="flex flex-col gap-6">
+        <AlertV2Binding
+          alertType=Warning
+          description="The new key takes effect when you click Update. Update your integration to use it, or signature verification will fail."
+        />
+        <div className="flex flex-col gap-2">
+          <p className={`${body.md.semibold} text-nd_gray-700`}> {"Hash key"->React.string} </p>
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <TextInputAdapter
+                input
+                placeholder={`Enter at least ${minPaymentResponseHashKeyLength->Int.toString} characters`}
+                autoComplete="off"
+                customStyle="rounded-xl"
+                ?rightIcon
+              />
+            </div>
+            <Button text="Generate" buttonType=Secondary onClick=onGenerateClick />
+          </div>
+          <RenderIf condition={hashKey->isNonEmptyString && !isValidKey}>
+            <p className=HSwitchUtils.errorClass>
+              {`Must be at least ${minPaymentResponseHashKeyLength->Int.toString} characters`->React.string}
+            </p>
+          </RenderIf>
+          <RenderIf condition={hashKey->isNonEmptyString}>
+            <div className={`flex justify-between gap-4 ${body.sm.medium} text-nd_gray-400`}>
+              <p>
+                {"Make sure to copy this key now. You won't be able to see it again."->React.string}
+              </p>
+              <p className="shrink-0">
+                {`${hashKey->String.length->Int.toString} characters`->React.string}
+              </p>
+            </div>
+          </RenderIf>
         </div>
-        <Button text="Generate" buttonType=Secondary onClick=onGenerateClick />
+        <div className="flex justify-end gap-3">
+          <Button text="Cancel" buttonType=Secondary onClick={_ => setShowModal(_ => false)} />
+          <Button
+            text="Save"
+            buttonType=Primary
+            buttonState={isValidKey ? Normal : Disabled}
+            onClick={_ => onSave(hashKey)}
+          />
+        </div>
       </div>
-
-    <div className="flex flex-col gap-2">
-      <FieldRenderer
-        field={makeFieldInfo(
-          ~label="Hash key",
-          ~name=paymentResponseHashKeyName,
-          ~placeholder=`Enter at least ${minPaymentResponseHashKeyLength->Int.toString} characters`,
-          ~customInput=hashKeyInputWithGenerate,
-        )}
-        labelClass={`!${body.md.semibold} !text-nd_gray-700`}
-        errorClass={HSwitchUtils.errorClass}
-        fieldWrapperClass="w-full flex flex-col"
-      />
-      <RenderIf condition={hashKey->isNonEmptyString}>
-        <div className={`flex justify-between gap-4 ${body.sm.medium} text-nd_gray-400`}>
-          <p>
-            {"Make sure to copy this key now. You won't be able to see it again."->React.string}
-          </p>
-          <p className="shrink-0">
-            {`${hashKey->String.length->Int.toString} characters`->React.string}
-          </p>
-        </div>
-      </RenderIf>
-    </div>
+    </Modal>
   }
 }
 
 module PaymentResponseHashKey = {
   @react.component
-  let make = () => {
+  let make = (~newHashKey, ~onChangeKeyClick) => {
     open LogicUtils
-    let form = ReactFinalForm.useForm()
-    let formState: ReactFinalForm.formState = ReactFinalForm.useFormState(
-      ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
-    )
     let businessProfileRecoilVal = Recoil.useRecoilValueFromAtom(
       HyperswitchAtom.businessProfileFromIdAtomInterface,
     )
-    let (showModal, setShowModal) = React.useState(_ => false)
-    let (valueBeforeEdit, setValueBeforeEdit) = React.useState(_ => "")
     let keyPrefix = businessProfileRecoilVal.payment_response_hash_key->Option.getOr("")
+    let hasPendingKey = newHashKey->isNonEmptyString
+    let displayKey = hasPendingKey ? newHashKey : keyPrefix
 
-    let hashKey = formState.values->getDictFromJsonObject->getString(paymentResponseHashKeyName, "")
-
-    let hasPendingKey = !showModal && hashKey->isNonEmptyString && hashKey !== keyPrefix
-    let displayKey = hasPendingKey ? hashKey : keyPrefix
-
-    let onChangeKeyClick = _ => {
-      setValueBeforeEdit(_ => hashKey)
-      form.change(paymentResponseHashKeyName, ""->JSON.Encode.string)
-      setShowModal(_ => true)
-    }
-
-    let restoreValueBeforeEdit = () =>
-      form.change(paymentResponseHashKeyName, valueBeforeEdit->JSON.Encode.string)
-
-    let onCancelClick = _ => {
-      restoreValueBeforeEdit()
-      setShowModal(_ => false)
-    }
-
-    <div className="ml-1 mt-4 pt-8 pb-8 max-w-xl flex flex-col gap-4">
+    <div className="ml-1 mt-4 py-8 max-w-xl flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <p className={`${body.lg.semibold} text-nd_gray-700`}>
           {"Payment Response Hash Key"->React.string}
@@ -326,34 +326,6 @@ module PaymentResponseHashKey = {
           />
         </RenderIf>
       </div>
-      <RenderIf condition=showModal>
-        <Modal
-          showModal
-          setShowModal
-          onCloseClickCustomFun=restoreValueBeforeEdit
-          modalHeading="Change payment response hash key"
-          modalClass="w-full max-w-xl mx-auto my-auto"
-          childClass="p-6">
-          <div className="flex flex-col gap-6">
-            <AlertV2Binding
-              alertType=Warning
-              description="The new key takes effect when you click Update. Update your integration to use it, or signature verification will fail."
-            />
-            <PaymentResponseHashKeyInput hashKey />
-            <div className="flex justify-end gap-3">
-              <Button text="Cancel" buttonType=Secondary onClick=onCancelClick />
-              <Button
-                text="Save"
-                buttonType=Primary
-                buttonState={hashKey->String.length < minPaymentResponseHashKeyLength
-                  ? Disabled
-                  : Normal}
-                onClick={_ => setShowModal(_ => false)}
-              />
-            </div>
-          </div>
-        </Modal>
-      </RenderIf>
     </div>
   }
 }
@@ -486,11 +458,27 @@ let make = () => {
 
   let mixpanelEvent = MixpanelHook.useSendEvent()
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Success)
+  let (newHashKey, setNewHashKey) = React.useState(_ => "")
+  let (showHashKeyModal, setShowHashKeyModal) = React.useState(_ => false)
+
+  let onHashKeySave = hashKey => {
+    setNewHashKey(_ => hashKey)
+    setShowHashKeyModal(_ => false)
+  }
 
   let onSubmit = async (values, _) => {
+    open LogicUtils
     try {
       setScreenState(_ => PageLoaderWrapper.Loading)
-      let _ = await updateBusinessProfile(~body=values, ~shouldTransform=true)
+      let body = if newHashKey->isNonEmptyString {
+        let valuesDict = values->getDictFromJsonObject->Dict.copy
+        valuesDict->Dict.set(paymentResponseHashKeyName, newHashKey->JSON.Encode.string)
+        valuesDict->JSON.Encode.object
+      } else {
+        values
+      }
+      let _ = await updateBusinessProfile(~body, ~shouldTransform=true)
+      setNewHashKey(_ => "")
       mixpanelEvent(~eventName="payment_settings_payment_behaviour")
       showToast(~message=`Details updated`, ~toastType=ToastState.ToastSuccess)
       setScreenState(_ => PageLoaderWrapper.Success)
@@ -692,7 +680,7 @@ let make = () => {
       </RenderIf>
       <ClickToPaySection />
       <hr />
-      <PaymentResponseHashKey />
+      <PaymentResponseHashKey newHashKey onChangeKeyClick={_ => setShowHashKeyModal(_ => true)} />
       <hr />
       <ReturnUrl />
       <DesktopRow wrapperClass="mt-8">
@@ -701,5 +689,10 @@ let make = () => {
         </div>
       </DesktopRow>
     </Form>
+    <RenderIf condition=showHashKeyModal>
+      <PaymentResponseHashKeyModal
+        showModal=showHashKeyModal setShowModal=setShowHashKeyModal onSave=onHashKeySave
+      />
+    </RenderIf>
   </PageLoaderWrapper>
 }

@@ -18,5 +18,4 @@ type validationFieldsV2 =
   | AutoRetry
   | VaultProcessorDetails
   | SurchargeConnectorDetails
-  | PaymentResponseHashKey
   | UnknownValidateFields(string)
