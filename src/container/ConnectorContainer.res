@@ -51,9 +51,7 @@ let make = () => {
         />
       </AccessControl>
     | list{"payoutconnectors", ...remainingPath} =>
-      <AccessControl
-        isEnabled={featureFlagDetails.payOut}
-        authorization={userHasAccess(~groupAccess=ConnectorsView)}>
+      <AccessControl authorization={userHasAccess(~groupAccess=ConnectorsView)}>
         <EntityScaffold
           entityName="PayoutConnectors"
           remainingPath
@@ -63,9 +61,7 @@ let make = () => {
         />
       </AccessControl>
     | list{"3ds-authenticators", ...remainingPath} =>
-      <AccessControl
-        authorization={userHasAccess(~groupAccess=ConnectorsView)}
-        isEnabled={featureFlagDetails.threedsAuthenticator}>
+      <AccessControl authorization={userHasAccess(~groupAccess=ConnectorsView)}>
         <EntityScaffold
           entityName="3DS Authenticator"
           remainingPath
@@ -182,9 +178,7 @@ let make = () => {
         />
       </AccessControl>
     | list{"payoutrouting", ...remainingPath} =>
-      <AccessControl
-        isEnabled={featureFlagDetails.payOut}
-        authorization={userHasAccess(~groupAccess=WorkflowsView)}>
+      <AccessControl authorization={userHasAccess(~groupAccess=WorkflowsView)}>
         <EntityScaffold
           entityName="PayoutRouting"
           remainingPath

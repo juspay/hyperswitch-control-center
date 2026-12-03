@@ -15,15 +15,6 @@ import {
 
 const PLAYWRIGHT_PASSWORD = process.env.PLAYWRIGHT_PASSWORD || "Playwright00#";
 
-const setPayoutFeatureFlag = async (page: Page, payout: boolean) => {
-  await page.route("**/dashboard/config/feature*", async (route) => {
-    const response = await route.fetch();
-    const json = await response.json();
-    json.features = { ...json.features, payout };
-    await route.fulfill({ response, json });
-  });
-};
-
 test.describe("Volume based payout routing", () => {
   test.beforeEach(async ({ page }) => {
     const email = generateUniqueEmail();
@@ -1189,7 +1180,7 @@ test.describe("Advanced payout rule connector selection modes", () => {
   });
 });
 
-test.describe("Payout Routing feature flag", () => {
+test.describe("Payout Routing menu", () => {
   test.beforeEach(async ({ page }) => {
     const email = generateUniqueEmail();
     await signupUser(email, PLAYWRIGHT_PASSWORD);
@@ -1197,25 +1188,12 @@ test.describe("Payout Routing feature flag", () => {
     await page.waitForURL(/dashboard\/home/, { timeout: 15000 });
   });
 
-  test("should expose the Payout Routing menu under Workflows when payout flag is ON", async ({
+  test("should expose the Payout Routing menu under Workflows", async ({
     page,
   }) => {
     const homePage = new HomePage(page);
-    await setPayoutFeatureFlag(page, true);
-    await page.reload();
 
     await homePage.workflow.click();
     await expect(homePage.payoutRouting).toBeVisible();
-  });
-
-  test("should hide the Payout Routing menu when payout flag is OFF", async ({
-    page,
-  }) => {
-    const homePage = new HomePage(page);
-    await setPayoutFeatureFlag(page, false);
-    await page.reload();
-
-    await homePage.workflow.click();
-    await expect(homePage.payoutRouting).toHaveCount(0);
   });
 });

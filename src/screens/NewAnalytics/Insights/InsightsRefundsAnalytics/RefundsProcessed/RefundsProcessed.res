@@ -72,7 +72,6 @@ module RefundsProcessedHeader = {
     let {filterValueJson} = React.useContext(FilterContext.filterContext)
     let comparison = filterValueJson->getString("comparison", "")->DateRangeUtils.comparisonMapprer
     let currency = filterValueJson->getString((#currency: filters :> string), "")
-    let featureFlag = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
     let primaryValue = getMetaDataValue(
       ~data,
@@ -125,14 +124,12 @@ module RefundsProcessedHeader = {
         </RenderIf>
       </div>
       <div className="flex justify-center">
-        <RenderIf condition={featureFlag.granularity}>
-          <Tabs
-            option={granularity}
-            setOption={setGranularity}
-            options={granularityOptions}
-            showSingleTab=false
-          />
-        </RenderIf>
+        <Tabs
+          option={granularity}
+          setOption={setGranularity}
+          options={granularityOptions}
+          showSingleTab=false
+        />
       </div>
       <div className="flex gap-2 justify-end">
         <CustomDropDown
@@ -178,13 +175,8 @@ let make = (
   let comparison = filterValueJson->getString("comparison", "")->DateRangeUtils.comparisonMapprer
   let currency = filterValueJson->getString((#currency: filters :> string), "")
   let isSampleDataEnabled = filterValueJson->getStringFromDictAsBool(sampleDataKey, false)
-  let featureFlag = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let granularityOptions = getGranularityOptions(~startTime=startTimeVal, ~endTime=endTimeVal)
-  let defaultGranularity = getDefaultGranularity(
-    ~startTime=startTimeVal,
-    ~endTime=endTimeVal,
-    ~granularity=featureFlag.granularity,
-  )
+  let defaultGranularity = getDefaultGranularity(~startTime=startTimeVal, ~endTime=endTimeVal)
   let (granularity, setGranularity) = React.useState(_ => defaultGranularity)
 
   React.useEffect(() => {
@@ -278,7 +270,6 @@ let make = (
               }->Identity.genericTypeToJson,
               ~granularity=granularity.value,
               ~isoStringToCustomTimeZone,
-              ~granularityEnabled=featureFlag.granularity,
             )
           })
           (secondaryMetaData, secondaryModifiedData)
@@ -300,7 +291,6 @@ let make = (
             }->Identity.genericTypeToJson,
             ~isoStringToCustomTimeZone,
             ~granularity=granularity.value,
-            ~granularityEnabled=featureFlag.granularity,
           )
         })
 

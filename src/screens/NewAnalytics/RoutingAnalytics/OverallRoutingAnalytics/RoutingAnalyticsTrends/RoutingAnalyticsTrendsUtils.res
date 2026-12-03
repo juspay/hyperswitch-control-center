@@ -137,7 +137,6 @@ let fillMissingDataPointsForConnectors = (
   ~defaultValue: JSON.t,
   ~granularity: string,
   ~isoStringToCustomTimeZone: string => TimeZoneHook.dateTimeString,
-  ~granularityEnabled,
   ~groupByKey="connector",
 ) => {
   let groupedData = Dict.make()
@@ -161,7 +160,6 @@ let fillMissingDataPointsForConnectors = (
   ->Array.forEach(((groupValue, groupData)) => {
     let timeDict = extractTimeDict(
       ~data=groupData,
-      ~granularityEnabled,
       ~granularity,
       ~isoStringToCustomTimeZone,
       ~timeKey,
