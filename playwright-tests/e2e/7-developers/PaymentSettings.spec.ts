@@ -777,6 +777,7 @@ test.describe("Payment Settings", () => {
           "Expired",
           "Reversed",
           "Not Permitted",
+          "Requires Review",
         ],
       },
       Subscriptions: {

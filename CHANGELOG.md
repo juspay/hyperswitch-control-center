@@ -3,6 +3,30 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.02.0
+
+### Bug Fixes
+
+- Validate theme values before applying them ([#5834](https://github.com/juspay/hyperswitch-control-center/pull/5834)) ([`c6d925b`](https://github.com/juspay/hyperswitch-control-center/commit/c6d925ba135e8b033d74f964a8d8f9824d152d2d))
+
+### Miscellaneous Tasks
+
+- **deps:** Bump webpack-dev-middleware to 7.4.6 ([#5832](https://github.com/juspay/hyperswitch-control-center/pull/5832)) ([`520da4f`](https://github.com/juspay/hyperswitch-control-center/commit/520da4f324ef1d5632c27d3ca9628f38dbe7c630))
+
+**Full Changelog:** [`2026.12.01.1...2026.12.02.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.01.1...2026.12.02.0)
+
+- - -
+
+## 2026.12.01.1
+
+### Features
+
+- Google pay resource addition and resource linking integration ([#5827](https://github.com/juspay/hyperswitch-control-center/pull/5827)) ([`0fce93f`](https://github.com/juspay/hyperswitch-control-center/commit/0fce93fcba8b0a1f247cfdbe74cb45b5a4c3d662))
+
+**Full Changelog:** [`2026.12.01.0...2026.12.01.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.01.0...2026.12.01.1)
+
+- - -
+
 ## 2026.12.01.0
 
 ### Features
