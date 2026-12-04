@@ -62,6 +62,10 @@ let make = (
     connectorLabelDetailField,
     connectorAdditionalMerchantData,
   } = getConnectorFields(connectorDetails)
+  let connectorMetaDataFields =
+    connectorMetaDataFields->ConnectorMetaDataUtils.omitCustomMetadataStepKeys(
+      ~connector=connectorTypeFromName,
+    )
 
   let initialValues = React.useMemo(() => {
     [

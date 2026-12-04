@@ -56,6 +56,10 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
     connectorLabelDetailField,
     connectorAdditionalMerchantData,
   } = getConnectorFields(connectorDetails)
+  let connectorMetaDataFields =
+    connectorMetaDataFields->ConnectorMetaDataUtils.omitCustomMetadataStepKeys(
+      ~connector=connectorTypeFromName,
+    )
 
   let (showModal, setShowModal) = React.useState(_ => false)
 
