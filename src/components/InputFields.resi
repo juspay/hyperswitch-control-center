@@ -187,6 +187,7 @@ let textInput: (
   ~customDarkBackground: string=?,
   ~phoneInput: bool=?,
   ~widthMatchwithPlaceholderLength: option<int>=?,
+  ~shouldSubmitForm: bool=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: string) => React.element
 let textTagInput: (
   ~input: ReactFinalForm.fieldRenderPropsInput,

@@ -257,6 +257,10 @@ module Crypto = {
     @val @scope(("window", "crypto", "subtle"))
     external decrypt: ({..}, string, ArrayBuffer.t) => Promise.t<string> = "decrypt"
   }
+
+  @val @scope(("window", "crypto"))
+  external getRandomValues: Js.TypedArray2.Uint8Array.t => Js.TypedArray2.Uint8Array.t =
+    "getRandomValues"
 }
 
 @val @scope("window")

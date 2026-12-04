@@ -184,7 +184,7 @@ module Landing = {
           <ApplePayPreDecryptLandingCard setApplePayIntegrationType appleIntegrationType />
         </>
 
-      | Processors(CHECKOUT) | Processors(ADYEN) =>
+      | Processors(CHECKOUT) | Processors(ADYEN) | Processors(FISERVCOMMERCEHUB) =>
         <>
           <p className={body.md.semibold}> {"Choose Configuration Method"->React.string} </p>
           <ApplePayManualLandingCard setApplePayIntegrationType appleIntegrationType />
