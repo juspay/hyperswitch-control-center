@@ -76,12 +76,12 @@ let make = () => {
               <div className="break-all text-md text-base text-grey-700 font-semibold">
                 {"Payment Response Hash Key"->React.string}
               </div>
-              <HelperComponents.CopyTextCustomComp
-                displayValue={Some(paymentResponseHashKey)}
-                customTextCss="break-all truncate md:whitespace-normal text-sm font-semibold text-jp-gray-800 text-opacity-75"
-                customParentClass="flex items-center gap-5"
-                customIconCss="text-jp-gray-700"
-              />
+              <div
+                className="break-all truncate md:whitespace-normal text-sm font-semibold text-jp-gray-800 text-opacity-75">
+                {paymentResponseHashKey
+                ->PaymentSettingsUtils.maskPaymentResponseHashKey
+                ->React.string}
+              </div>
             </div>
           </RenderIf>
         </FormRenderer.DesktopRow>

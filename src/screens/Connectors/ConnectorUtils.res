@@ -227,6 +227,7 @@ let connectorList: array<connectorTypes> = [
   Processors(PAYDOTCOM),
   Processors(ELAVON_PG),
   Processors(GLOBALPAYMENTS_HEARTLAND),
+  Processors(PAYHOUND),
 ]
 
 let connectorListForLive: array<connectorTypes> = [
@@ -858,6 +859,10 @@ let globalpaymentsHeartlandInfo = {
   description: "Global Payments Heartland uses the Portico gateway API to process card and other payment transactions.",
 }
 
+let payhoundInfo = {
+  description: "Crypto payment processor offering secure, compliant crypto payment acceptance for modern businesses.",
+}
+
 let signifydInfo = {
   description: "One platform to protect the entire shopper journey end-to-end",
   validate: [
@@ -1177,6 +1182,7 @@ let getConnectorNameString = (connector: processorTypes) =>
   | PAYDOTCOM => "paydotcom"
   | ELAVON_PG => "elavon_pg"
   | GLOBALPAYMENTS_HEARTLAND => "globalpayments_heartland"
+  | PAYHOUND => "payhound"
   }
 
 let getPayoutProcessorNameString = (payoutProcessor: payoutProcessorTypes) =>
@@ -1409,6 +1415,7 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
     | "paydotcom" => Processors(PAYDOTCOM)
     | "elavon_pg" => Processors(ELAVON_PG)
     | "globalpayments_heartland" => Processors(GLOBALPAYMENTS_HEARTLAND)
+    | "payhound" => Processors(PAYHOUND)
     | _ => UnknownConnector("Not known")
     }
   | PayoutProcessor =>
@@ -1617,6 +1624,7 @@ let getProcessorInfo = (connector: ConnectorTypes.processorTypes) => {
   | PAYDOTCOM => paydotcomInfo
   | ELAVON_PG => elavonPgInfo
   | GLOBALPAYMENTS_HEARTLAND => globalpaymentsHeartlandInfo
+  | PAYHOUND => payhoundInfo
   }
 }
 
@@ -2679,6 +2687,7 @@ let getDisplayNameForProcessor = (connector: ConnectorTypes.processorTypes) =>
   | PAYDOTCOM => "Pay.com"
   | ELAVON_PG => "Elavon Payment Gateway (EPG)"
   | GLOBALPAYMENTS_HEARTLAND => "Global Payments (Heartland)"
+  | PAYHOUND => "Payhound"
   }
 
 let getDisplayNameForPayoutProcessor = (payoutProcessor: ConnectorTypes.payoutProcessorTypes) =>
@@ -2947,6 +2956,7 @@ let stepsArr = (~connector) => {
 
 let checkIfPredecryptFlowEnabledForApplePay = connector => {
   switch connector->getConnectorNameTypeFromString {
+  | Processors(FISERVCOMMERCEHUB)
   | Processors(NUVEI)
   | Processors(ADYEN)
   | Processors(CHECKOUT)
@@ -2962,6 +2972,7 @@ let checkIfPredecryptFlowEnabledForApplePay = connector => {
 
 let checkIfPredecryptFlowEnabledForGooglePay = connector => {
   switch connector->getConnectorNameTypeFromString {
+  | Processors(FISERVCOMMERCEHUB)
   | Processors(NUVEI)
   | Processors(ADYEN)
   | Processors(CHECKOUT)
