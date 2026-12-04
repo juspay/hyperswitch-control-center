@@ -60,13 +60,9 @@ let getGranularityOptions = (~startTime, ~endTime) => {
   })
 }
 
-let getDefaultGranularity = (~startTime, ~endTime, ~granularity) => {
+let getDefaultGranularity = (~startTime, ~endTime) => {
   let options = getGranularityOptions(~startTime, ~endTime)
-  if granularity {
-    options->Array.get(options->Array.length - 1)->Option.getOr(defaultGranularity)
-  } else {
-    defaultGranularity
-  }
+  options->Array.get(options->Array.length - 1)->Option.getOr(defaultGranularity)
 }
 
 let getGranularityGap = option => {
@@ -112,26 +108,19 @@ let formatTimeString = time => {
 
 let formatTime = (
   ~itemDict,
-  ~granularityEnabled: bool,
   ~granularity: string,
   ~isoStringToCustomTimeZone: string => TimeZoneHook.dateTimeString,
-  ~timeKey,
 ) => {
-  if granularityEnabled {
-    let rangeObj = itemDict->getObj("time_range", Dict.make())
-    let time = rangeObj->getString("start_time", "")
-    let {year, month, date, hour, minute} = isoStringToCustomTimeZone(time)
-    let baseTime = `${year}-${month}-${date} ${hour}:${minute}`->DayJs.getDayJsForString
-    let format = getFormat(~granularity)
-    baseTime.format(format)
-  } else {
-    itemDict->getString(timeKey, "")
-  }
+  let rangeObj = itemDict->getObj("time_range", Dict.make())
+  let time = rangeObj->getString("start_time", "")
+  let {year, month, date, hour, minute} = isoStringToCustomTimeZone(time)
+  let baseTime = `${year}-${month}-${date} ${hour}:${minute}`->DayJs.getDayJsForString
+  let format = getFormat(~granularity)
+  baseTime.format(format)
 }
 
 let extractTimeDict = (
   ~data: array<JSON.t>,
-  ~granularityEnabled: bool,
   ~granularity: string,
   ~isoStringToCustomTimeZone: string => TimeZoneHook.dateTimeString,
   ~timeKey,
@@ -139,13 +128,7 @@ let extractTimeDict = (
   let dataDict = Dict.make()
   data->Array.forEach(item => {
     let itemDict = item->getDictFromJsonObject
-    let time = formatTime(
-      ~itemDict,
-      ~granularityEnabled,
-      ~granularity,
-      ~isoStringToCustomTimeZone,
-      ~timeKey,
-    )
+    let time = formatTime(~itemDict, ~granularity, ~isoStringToCustomTimeZone)
     let newItem = item->getDictFromJsonObject
     // update the time bucket in the dict
     newItem->Dict.set(timeKey, time->JSON.Encode.string)

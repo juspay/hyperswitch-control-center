@@ -160,7 +160,6 @@ test.describe("Payment Operations", () => {
         dev_opensearch: false,
         dev_clickhouse_aggregate: false,
         dev_sort_enabled: true,
-        dev_saved_views: true,
       };
       await route.fulfill({ response, json });
     });
@@ -1204,26 +1203,6 @@ test.describe("Payment Operations", () => {
   });
 
   test.describe("Saved Views", () => {
-    test("should keep transaction filter controls visible and hide saved views when the feature flag is off", async ({
-      page,
-    }) => {
-      await page.route("**/dashboard/config/feature?domain=", async (route) => {
-        const response = await route.fetch();
-        const json = await response.json();
-        json.features = { ...json.features, dev_saved_views: false };
-        await route.fulfill({ response, json });
-      });
-      await page.reload();
-
-      const paymentOperations = new PaymentOperations(page);
-      await openPaymentOperations(page);
-
-      await expect(paymentOperations.dateSelector).toBeVisible();
-      await expect(paymentOperations.addFilters).toBeVisible();
-      await expect(paymentOperations.saveCurrentViewButton).toBeHidden();
-      await expect(paymentOperations.savedViewsButton).toBeHidden();
-    });
-
     test("should display all create and overwrite modal elements", async ({
       page,
     }) => {
