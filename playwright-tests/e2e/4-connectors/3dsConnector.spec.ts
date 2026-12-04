@@ -2,8 +2,15 @@ import { test, expect } from "../../support/test";
 import type { Page, BrowserContext } from "@playwright/test";
 import { HomePage } from "../../support/pages/homepage/HomePage";
 import { ThreeDSAuthenticator } from "../../support/pages/connector/ThreeDSAuthenticator";
+import { PaymentConnector } from "../../support/pages/connector/PaymentConnector";
 import { generateUniqueEmail } from "../../support/helper";
-import { signupUser, loginUI, generateCerts } from "../../support/commands";
+import {
+  signupUser,
+  loginUI,
+  generateCerts,
+  assertConnectorEditPersists,
+  assertConnectorDisableAndReEnable,
+} from "../../support/commands";
 
 const PLAYWRIGHT_PASSWORD = process.env.PLAYWRIGHT_PASSWORD || "Playwright00#";
 
@@ -400,5 +407,56 @@ test.describe("3DS Authenticators Setup", () => {
     await expect(
       page.getByText("cardinal_default", { exact: true }),
     ).toBeVisible({ timeout: 10000 });
+  });
+});
+
+test.describe("3DS Authenticator management", () => {
+  const label = "juspay_3ds_configured";
+
+  async function submitJuspay(page: Page) {
+    const threeDSAuthenticator = new ThreeDSAuthenticator(page);
+    await gotoThreeDS(page);
+    await threeDSAuthenticator.authenticatorSearchInput.fill("juspay");
+    await threeDSAuthenticator.connectButton.nth(0).click();
+    for (const name of [
+      "Enter Merchant Country Code",
+      "Enter Merchant Name",
+      "Enter Merchant Category Code",
+    ]) {
+      await page.getByRole("textbox", { name }).fill("test_value");
+    }
+    await threeDSAuthenticator.connectorLabelTextbox.fill(label);
+    await threeDSAuthenticator.connectAndProceedButton.click();
+  }
+
+  test.beforeEach(async ({ page, context }) => {
+    await signupAndLogin(page, context);
+    await submitJuspay(page);
+    await new ThreeDSAuthenticator(page).setupDoneButton.click();
+  });
+
+  test("should edit 3DS authenticator label", async ({ page }) => {
+    await assertConnectorEditPersists(
+      page,
+      () => gotoThreeDS(page),
+      label,
+      "juspay_3ds_updated",
+      false,
+    );
+  });
+
+  test("should disable and re-enable 3DS authenticator", async ({ page }) => {
+    await assertConnectorDisableAndReEnable(
+      page,
+      () => gotoThreeDS(page),
+      label,
+    );
+  });
+
+  test("should reject duplicate 3DS authenticator label", async ({ page }) => {
+    await submitJuspay(page);
+    await expect(
+      new PaymentConnector(page).connectorLabelExistsToast,
+    ).toBeVisible({ timeout: 15000 });
   });
 });

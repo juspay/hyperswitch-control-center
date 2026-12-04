@@ -2,6 +2,7 @@ import { test, expect } from "../../support/test";
 import type { Page, BrowserContext } from "@playwright/test";
 import { HomePage } from "../../support/pages/homepage/HomePage";
 import { PmAuthProcessor } from "../../support/pages/connector/PmAuthProcessor";
+import { PaymentConnector } from "../../support/pages/connector/PaymentConnector";
 import { generateUniqueEmail } from "../../support/helper";
 import {
   signupUser,
@@ -9,6 +10,8 @@ import {
   fillConnectorFields,
   createDummyConnectorAPI,
   assertConnectorFieldLabels,
+  assertConnectorEditPersists,
+  assertConnectorDisableAndReEnable,
 } from "../../support/commands";
 import { pmAuthProcessorConfig } from "../../support/fixtures/pmAuthProcessorConfig";
 
@@ -113,4 +116,49 @@ test.describe("Live PM Auth Processors", () => {
       );
     });
   }
+});
+
+test.describe("PM Auth Processor management", () => {
+  const label = "plaid_configured";
+  const fields = {
+    ...pmAuthProcessorConfig.plaid.fields,
+    overrides: { "Enter Connector label": label },
+  };
+
+  test.beforeEach(async ({ page, context }) => {
+    await signupAndLogin(page, context);
+    await gotoPmAuth(page);
+    await new PmAuthProcessor(page).connectButton.first().click();
+    await fillConnectorFields(page, fields);
+    await page.getByRole("button", { name: "Connect and Proceed" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+  });
+
+  test("should edit pm auth processor credentials and label", async ({
+    page,
+  }) => {
+    await assertConnectorEditPersists(
+      page,
+      () => gotoPmAuth(page),
+      label,
+      "plaid_updated",
+    );
+  });
+
+  test("should disable and re-enable pm auth processor", async ({ page }) => {
+    await assertConnectorDisableAndReEnable(
+      page,
+      () => gotoPmAuth(page),
+      label,
+    );
+  });
+
+  test("should reject duplicate pm auth processor label", async ({ page }) => {
+    await page.goto("/dashboard/pm-authentication-processor/new?name=plaid");
+    await fillConnectorFields(page, fields);
+    await page.getByRole("button", { name: "Connect and Proceed" }).click();
+    await expect(
+      new PaymentConnector(page).connectorLabelExistsToast,
+    ).toBeVisible({ timeout: 15000 });
+  });
 });
