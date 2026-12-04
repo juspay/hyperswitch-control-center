@@ -104,7 +104,11 @@ let make = () => {
         </RenderIf>
       </div>
       <RenderIf condition={transactionView}>
-        <TransactionView entity=TransactionViewTypes.Payouts allStatuses=transactionViewStatuses />
+        <TransactionView
+          entity=TransactionViewTypes.Payouts
+          allStatuses=transactionViewStatuses
+          hasSearchText={searchText->isNonEmptyString}
+        />
       </RenderIf>
       <div className="flex justify-between gap-3">
         <div className="flex-1">

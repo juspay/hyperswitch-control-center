@@ -364,6 +364,7 @@ let make = (~previewOnly=false) => {
           version
           isAdvancedView
           allStatuses=transactionViewStatuses
+          hasSearchText
         />
       </RenderIf>
       <div className="flex">
