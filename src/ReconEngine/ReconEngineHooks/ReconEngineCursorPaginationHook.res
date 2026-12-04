@@ -11,6 +11,8 @@ type cursorPaginationResult<'item> = {
   items: array<'item>,
   cursors: cursors,
   screenState: PageLoaderWrapper.viewType,
+  isLoadingMore: bool,
+  hasMore: bool,
   goToFirstPage: unit => unit,
   goToNextPage: unit => unit,
   goToPrevPage: unit => unit,
@@ -23,6 +25,7 @@ let cursorFromPersistedDict = (dict): cursor => {
     ->Option.map((cursorValueDict): cursorValue => {
       effectiveAt: cursorValueDict->getString("effective_at", ""),
       cursorId: cursorValueDict->getString("id", ""),
+      version: cursorValueDict->getInt("version", 0),
     })
   {
     sortField: dict->getString("sort_field", "effective_at"),
@@ -51,6 +54,9 @@ let restorePersistedCursor = (persistKey): option<(cursor, cursorDirection)> => 
 let useCursorPagination = (
   ~fetchPage: (~sortBy: cursor, ~direction: cursorDirection) => promise<cursorPage<'item>>,
   ~persistKey: option<string>=None,
+  ~initialSortBy=defaultCursorSortBy,
+  ~appendPages=false,
+  ~loadOnMount=false,
 ) => {
   open SessionStorage
 
@@ -58,12 +64,16 @@ let useCursorPagination = (
   let (cursors, setCursors) = React.useState((_): cursors => {next: None, prev: None})
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let hasRestoredRef = React.useRef(false)
+  let showToast = ToastAdapter.useShowToast()
+  let hasItems = items->isNonEmptyArray
+  let isLoadingMore = appendPages && hasItems && screenState == PageLoaderWrapper.Loading
+  let hasMore = cursors.next->Option.isSome
 
-  let goTo = async (~sortBy, ~direction) => {
+  let goTo = async (~sortBy, ~direction, ~isLoadMore=false) => {
     setScreenState(_ => PageLoaderWrapper.Loading)
     try {
       let page = await fetchPage(~sortBy, ~direction)
-      setItems(_ => page.items)
+      setItems(prev => appendPages ? prev->Array.concat(page.items) : page.items)
       setCursors(_ => page.cursors)
       switch persistKey {
       | Some(key) =>
@@ -75,7 +85,11 @@ let useCursorPagination = (
       }
       setScreenState(_ => PageLoaderWrapper.Success)
     } catch {
-    | _ => setScreenState(_ => PageLoaderWrapper.Error("Failed to fetch"))
+    | _ =>
+      setScreenState(_ => PageLoaderWrapper.Error("Failed to fetch"))
+      if isLoadMore {
+        showToast(~message="Failed to load more results. Please try again.", ~toastType=ToastError)
+      }
     }
   }
 
@@ -84,15 +98,18 @@ let useCursorPagination = (
       ? None
       : persistKey->Option.flatMap(key => restorePersistedCursor(key))
     hasRestoredRef.current = true
+    if appendPages {
+      setItems(_ => [])
+    }
     switch restored {
     | Some(sortBy, direction) => goTo(~sortBy, ~direction)->ignore
-    | None => goTo(~sortBy=defaultCursorSortBy, ~direction=#next)->ignore
+    | None => goTo(~sortBy=initialSortBy, ~direction=#next)->ignore
     }
   }
 
   let goToNextPage = () =>
     switch cursors.next {
-    | Some(cursor) => goTo(~sortBy=cursor, ~direction=#next)->ignore
+    | Some(cursor) => goTo(~sortBy=cursor, ~direction=#next, ~isLoadMore=appendPages)->ignore
     | None => ()
     }
 
@@ -102,5 +119,14 @@ let useCursorPagination = (
     | None => ()
     }
 
-  {items, cursors, screenState, goToFirstPage, goToNextPage, goToPrevPage}
+  React.useEffect(() => {
+    if loadOnMount {
+      goToFirstPage()
+    }
+    None
+  }, [])
+
+  let screenState = appendPages && hasItems ? PageLoaderWrapper.Success : screenState
+
+  {items, cursors, screenState, isLoadingMore, hasMore, goToFirstPage, goToNextPage, goToPrevPage}
 }
