@@ -10,6 +10,7 @@ import { SignInPage } from "./pages/auth/SignInPage";
 import { SignUpPage } from "./pages/auth/SignUpPage";
 import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
 import { HomePage } from "./pages/homepage/HomePage";
+import { PaymentConnector } from "./pages/connector/PaymentConnector";
 import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
@@ -2662,5 +2663,66 @@ export async function requestForgotPasswordAPI(
     throw new Error(
       `requestForgotPasswordAPI failed (${response.status()}): ${body}`,
     );
+  }
+}
+
+async function openConnectorPreview(
+  page: Page,
+  gotoList: () => Promise<unknown>,
+  connectorLabel: string,
+): Promise<void> {
+  await gotoList();
+  await page.getByText(connectorLabel, { exact: true }).first().click();
+}
+
+export async function editConnectorFromPreview(
+  page: Page,
+  { apiKey, connectorLabel }: { apiKey?: string; connectorLabel?: string },
+): Promise<void> {
+  const connector = new PaymentConnector(page);
+  await connector.editCredentialsButton.click();
+  if (apiKey) await connector.apiKeyInput.fill(apiKey);
+  if (connectorLabel)
+    await connector.connectorLabelTextbox.fill(connectorLabel);
+  await connector.submitButton.click();
+  await expect(connector.detailsUpdatedToast).toBeVisible();
+}
+
+export async function assertConnectorEditPersists(
+  page: Page,
+  gotoList: () => Promise<unknown>,
+  connectorLabel: string,
+  updatedLabel: string,
+  rotateApiKey = true,
+): Promise<void> {
+  await openConnectorPreview(page, gotoList, connectorLabel);
+  await editConnectorFromPreview(page, {
+    apiKey: rotateApiKey ? "rotated_key_value" : undefined,
+    connectorLabel: updatedLabel,
+  });
+  if (rotateApiKey) {
+    await expect(
+      page.getByRole("heading", { name: "ro*************ue" }),
+    ).toBeVisible();
+  }
+  await expect(page.getByRole("heading", { name: updatedLabel })).toBeVisible();
+  await gotoList();
+  await expect(page.getByText(updatedLabel, { exact: true })).toBeVisible();
+}
+
+export async function assertConnectorDisableAndReEnable(
+  page: Page,
+  gotoList: () => Promise<unknown>,
+  connectorLabel: string,
+): Promise<void> {
+  const connector = new PaymentConnector(page);
+  for (const status of ["Disabled", "Enabled"] as const) {
+    await openConnectorPreview(page, gotoList, connectorLabel);
+    await connector.connectorEnableToggle.click();
+    await expect(connector.connectorEnableStatus(status)).toBeVisible();
+    await gotoList();
+    await expect(
+      page.getByText(status.toUpperCase(), { exact: true }),
+    ).toBeVisible();
   }
 }

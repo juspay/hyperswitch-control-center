@@ -1,0 +1,60 @@
+name: Euclid wasm
+description: >
+  Restores the euclid wasm for a Hyperswitch tag from cache, builds it from the
+  ./hyperswitch checkout on a miss, and copies it into the dashboard build. Falls back
+  to the committed wasm (with a warning) when none is available.
+
+inputs:
+  tag:
+    description: Hyperswitch tag checked out in ./hyperswitch
+    required: true
+  build:
+    description: Build the wasm on a cache miss
+    default: "true"
+  install-dir:
+    description: Directory to copy the wasm into; skipped when empty
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Restore euclid wasm cache
+      id: cache
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: .euclid-wasm
+        key: euclid-wasm-${{ inputs.tag }}
+
+    - name: Install Rust
+      if: steps.cache.outputs.cache-hit != 'true' && inputs.build == 'true'
+      uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      with:
+        targets: wasm32-unknown-unknown
+
+    - name: Install wasm-pack
+      if: steps.cache.outputs.cache-hit != 'true' && inputs.build == 'true'
+      uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
+      with:
+        tool: wasm-pack@0.15.1
+
+    - name: Build euclid wasm
+      if: steps.cache.outputs.cache-hit != 'true' && inputs.build == 'true'
+      shell: bash
+      run: timeout 30m ./playwright-tests/build_wasm.sh .euclid-wasm || rm -rf .euclid-wasm
+
+    - name: Install euclid wasm
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+        INSTALL_DIR: ${{ inputs.install-dir }}
+      run: |
+        if [ ! -f .euclid-wasm/euclid_bg.wasm ]; then
+          echo "::warning::No euclid wasm for hyperswitch $TAG; using the committed wasm"
+          echo "⚠️ No euclid wasm for hyperswitch \`$TAG\`; tests use the committed wasm." >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        if [ -n "$INSTALL_DIR" ]; then
+          rm -f "$INSTALL_DIR"/*.br "$INSTALL_DIR"/*.gz
+          cp .euclid-wasm/euclid* "$INSTALL_DIR"/
+          echo "Euclid wasm built from hyperswitch \`$TAG\`." >> "$GITHUB_STEP_SUMMARY"
+        fi
