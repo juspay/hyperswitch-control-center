@@ -3,6 +3,25 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.04.0
+
+### Features
+
+- **fiservcommercehub:** Add Support for Apple Pay and Google Pay Direct & Predecrypted Flow ([#5833](https://github.com/juspay/hyperswitch-control-center/pull/5833)) ([`0264c7a`](https://github.com/juspay/hyperswitch-control-center/commit/0264c7ab6adbd510bd4b1c263d2c58449836cc40))
+- **wasm:** Update the WASM package to add GoTyme payout connector config change ([#5836](https://github.com/juspay/hyperswitch-control-center/pull/5836)) ([`93bc79c`](https://github.com/juspay/hyperswitch-control-center/commit/93bc79c7552689b3851fa0780fb9ce8a1c87a192))
+
+### Bug Fixes
+
+- Inherit sidebar color for API keys icon ([#5838](https://github.com/juspay/hyperswitch-control-center/pull/5838)) ([`ad5f7f4`](https://github.com/juspay/hyperswitch-control-center/commit/ad5f7f42383fbbb1631865eed66d614dcf3b1e19))
+
+### Miscellaneous Tasks
+
+- **deps:** Override vulnerable dev dependencies to patched versions ([#5837](https://github.com/juspay/hyperswitch-control-center/pull/5837)) ([`70a618f`](https://github.com/juspay/hyperswitch-control-center/commit/70a618fab704894f6b4f099327c88579692fc5f8))
+
+**Full Changelog:** [`2026.12.02.0...2026.12.04.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.02.0...2026.12.04.0)
+
+- - -
+
 ## 2026.12.02.0
 
 ### Bug Fixes
