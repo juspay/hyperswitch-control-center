@@ -3,11 +3,14 @@ open LogicUtils
 open DateRangePickerBinding.DateRangePreset
 open DateRangePickerBinding.PresetsConfig
 
-let makeCustomPreset = (~id, ~label, ~startDate, ~endDate) =>
+let makeCustomPreset = (~id, ~label, ~getRange: unit => (Date.t, Date.t)) =>
   fromCustom({
     id,
     label,
-    getDateRange: () => {startDate, endDate: Some(endDate)},
+    getDateRange: () => {
+      let (startDate, endDate) = getRange()
+      {startDate, endDate: Some(endDate)}
+    },
   })
 
 let toBlendPreset = (
@@ -18,16 +21,18 @@ let toBlendPreset = (
   switch day {
   | Today =>
     if disablePastDates {
-      let now = Date.make()
-      let endOfToday = Date.makeWithYMDHMS(
-        ~year=now->Date.getFullYear,
-        ~month=now->Date.getMonth,
-        ~date=now->Date.getDate,
-        ~hours=23,
-        ~minutes=59,
-        ~seconds=59,
-      )
-      makeCustomPreset(~id="rest_of_today", ~label="Today", ~startDate=now, ~endDate=endOfToday)
+      makeCustomPreset(~id="rest_of_today", ~label="Today", ~getRange=() => {
+        let now = Date.make()
+        let endOfToday = Date.makeWithYMDHMS(
+          ~year=now->Date.getFullYear,
+          ~month=now->Date.getMonth,
+          ~date=now->Date.getDate,
+          ~hours=23,
+          ~minutes=59,
+          ~seconds=59,
+        )
+        (now, endOfToday)
+      })
     } else {
       fromPreset(today)
     }
@@ -35,16 +40,14 @@ let toBlendPreset = (
   | Tomorrow => fromPreset(tomorrow)
   | ThisMonth => fromPreset(thisMonth)
   | LastMonth => fromPreset(lastMonth)
-  | LastSixMonths => {
-      let (startDate, endDate) = DateRangeUtils.getLastSixMonthsRange(~now=Date.make())
-      makeCustomPreset(
-        ~id=DateRangePresetUtils.lastSixMonthsPresetId,
-        ~label="Last 6 months",
-        ~startDate,
-        ~endDate,
-      )
-    }
-  | NextMonth => {
+  | LastSixMonths =>
+    makeCustomPreset(
+      ~id=DateRangePresetUtils.lastSixMonthsPresetId,
+      ~label="Last 6 months",
+      ~getRange=() => DateRangeUtils.getLastSixMonthsRange(~now=Date.make()),
+    )
+  | NextMonth =>
+    makeCustomPreset(~id="nextMonth", ~label="Next month", ~getRange=() => {
       let now = Date.make()
       let firstOfNextMonth = Date.makeWithYMD(
         ~year=Date.getFullYear(now),
@@ -56,13 +59,8 @@ let toBlendPreset = (
         ~month=Date.getMonth(now) + 2,
         ~date=0,
       )
-      makeCustomPreset(
-        ~id="nextMonth",
-        ~label="Next month",
-        ~startDate=firstOfNextMonth,
-        ~endDate=lastOfNextMonth,
-      )
-    }
+      (firstOfNextMonth, lastOfNextMonth)
+    })
   | Hour(x) =>
     if disableFutureDates {
       if x === 0.5 {
@@ -70,25 +68,18 @@ let toBlendPreset = (
       } else if x === 1.0 {
         fromPreset(last1Hour)
       } else {
-        let (startDate, endDate) = DateRangeUtils.getLastHoursRange(~now=Date.make(), x)
         let label = `Last ${x->Float.toString->removeTrailingZero} hours`
-        makeCustomPreset(
-          ~id=DateRangePresetUtils.lastHoursPresetId(x),
-          ~label,
-          ~startDate,
-          ~endDate,
+        makeCustomPreset(~id=DateRangePresetUtils.lastHoursPresetId(x), ~label, ~getRange=() =>
+          DateRangeUtils.getLastHoursRange(~now=Date.make(), x)
         )
       }
     } else {
-      let now = Date.make()
-      let hoursFromNow = Date.fromTime(Date.getTime(now) +. x *. 3600.0 *. 1000.0)
       let label = `Next ${x->Float.toString->removeTrailingZero} hours`
-      makeCustomPreset(
-        ~id=`next_${x->Float.toString}_hours`,
-        ~label,
-        ~startDate=now,
-        ~endDate=hoursFromNow,
-      )
+      makeCustomPreset(~id=`next_${x->Float.toString}_hours`, ~label, ~getRange=() => {
+        let now = Date.make()
+        let hoursFromNow = Date.fromTime(Date.getTime(now) +. x *. 3600.0 *. 1000.0)
+        (now, hoursFromNow)
+      })
     }
   | Day(x) =>
     if x === 7.0 {
@@ -96,9 +87,10 @@ let toBlendPreset = (
     } else if x === 30.0 {
       fromPreset(last30Days)
     } else {
-      let (startDate, endDate) = DateRangeUtils.getLastDaysRange(~now=Date.make(), x)
       let label = `Last ${x->Float.toString->removeTrailingZero} days`
-      makeCustomPreset(~id=DateRangePresetUtils.lastDaysPresetId(x), ~label, ~startDate, ~endDate)
+      makeCustomPreset(~id=DateRangePresetUtils.lastDaysPresetId(x), ~label, ~getRange=() =>
+        DateRangeUtils.getLastDaysRange(~now=Date.make(), x)
+      )
     }
   }
 }
