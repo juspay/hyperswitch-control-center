@@ -361,3 +361,9 @@ let mapJsontoCommonType: JSON.t => commonProfileEntity = input => {
       : Some(paymentMethodBlockingDict->paymentMethodBlockingMapper),
   }
 }
+
+let getPaymentResponseHashKeyForRequest = dict =>
+  dict
+  ->getOptionString("payment_response_hash_key")
+  ->Option.filter(PaymentSettingsUtils.isValidPaymentResponseHashKey)
+  ->convertOptionalStringToOptionalJson

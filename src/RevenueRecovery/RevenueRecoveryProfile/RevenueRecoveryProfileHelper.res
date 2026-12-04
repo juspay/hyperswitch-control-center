@@ -308,12 +308,10 @@ module PaymentResponseHashKey = {
   let make = (~hashKey) =>
     <div className="flex flex-col gap-2">
       <h4 className="text-nd_gray-400"> {"Payment Response Hash Key"->React.string} </h4>
-      <HelperComponents.CopyTextCustomComp
-        displayValue={Some(hashKey)}
-        customTextCss={`break-all truncate md:whitespace-normal ${body.md.regular} text-nd_gray-800`}
-        customParentClass="flex items-center gap-5"
-        customIconCss="text-nd_gray-700"
-      />
+      <div
+        className={`break-all truncate md:whitespace-normal ${body.md.regular} text-nd_gray-800`}>
+        {hashKey->PaymentSettingsUtils.maskPaymentResponseHashKey->React.string}
+      </div>
     </div>
 }
 
