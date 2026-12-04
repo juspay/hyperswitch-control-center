@@ -61,9 +61,7 @@ let make = () => {
         />
       </AccessControl>
     | list{"3ds-authenticators", ...remainingPath} =>
-      <AccessControl
-        authorization={userHasAccess(~groupAccess=ConnectorsView)}
-        isEnabled={featureFlagDetails.threedsAuthenticator}>
+      <AccessControl authorization={userHasAccess(~groupAccess=ConnectorsView)}>
         <EntityScaffold
           entityName="3DS Authenticator"
           remainingPath
@@ -146,9 +144,7 @@ let make = () => {
         />
       </AccessControl>
     | list{"configure-pmts", ...remainingPath} =>
-      <AccessControl
-        authorization={userHasAccess(~groupAccess=ConnectorsView)}
-        isEnabled={featureFlagDetails.configurePmts}>
+      <AccessControl authorization={userHasAccess(~groupAccess=ConnectorsView)}>
         <FilterContext key="ConfigurePmts" index="ConfigurePmts">
           <EntityScaffold
             entityName="ConfigurePMTs" remainingPath renderList={() => <PaymentMethodList />}

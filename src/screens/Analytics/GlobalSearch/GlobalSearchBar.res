@@ -30,7 +30,6 @@ let make = () => {
   let isShowRemoteResults = globalSearch && userHasAccess(~groupAccess=OperationsView) === Access
   let mixpanelEvent = MixpanelHook.useSendEvent()
   let inputRef = React.useRef(Nullable.null)
-  let filtersEnabled = globalSearch
   let (clipboardSuggestion, setClipboardSuggestion) = React.useState(_ => None)
 
   let redirectOnSelect = element => {
@@ -304,10 +303,10 @@ let make = () => {
               onSuggestionClicked
               viewType
               prefix
-              filtersEnabled
+              filtersEnabled=globalSearch
             />
           | FiltersSugsestions =>
-            <RenderIf condition={filtersEnabled}>
+            <RenderIf condition={globalSearch}>
               <ClipboardSuggestion clipboardSuggestion onClipboardSuggestionClicked />
               <FilterResultsComponent
                 categorySuggestions

@@ -283,7 +283,6 @@ let surchargeProcessor = (~userHasResourceAccess, ~surchargeProcessorsList) => {
 let connectors = (
   isConnectorsEnabled,
   ~isFrmEnabled,
-  ~isThreedsConnectorEnabled,
   ~isPMAuthenticationProcessor,
   ~isTaxProcessor,
   ~isBillingProcessor,
@@ -314,13 +313,8 @@ let connectors = (
     let links = [
       paymentProcessor(userHasResourceAccess, ~paymentProcessorsList),
       payoutConnectors(~userHasResourceAccess, ~payoutProcessorsList),
+      threeDsConnector(~userHasResourceAccess, ~threeDsAuthenticatorProcessorsList),
     ]
-
-    if isThreedsConnectorEnabled {
-      links
-      ->Array.push(threeDsConnector(~userHasResourceAccess, ~threeDsAuthenticatorProcessorsList))
-      ->ignore
-    }
 
     if isFrmEnabled {
       links->Array.push(fraudAndRisk(~userHasResourceAccess))->ignore
@@ -667,7 +661,6 @@ let organizationSettings = (userHasAccess, checkUserEntity) => {
 }
 
 let settings = (
-  ~isConfigurePmtsEnabled,
   ~userHasResourceAccess,
   ~userHasAccess,
   ~checkUserEntity,
@@ -679,7 +672,7 @@ let settings = (
 ) => {
   let settingsLinkArray = []
 
-  if isConfigurePmtsEnabled && !isCurrentMerchantPlatform {
+  if !isCurrentMerchantPlatform {
     settingsLinkArray->Array.push(configurePMTs(userHasResourceAccess))->ignore
   }
 
@@ -764,7 +757,6 @@ let offers = userHasResourceAccess => {
 
 let developers = (
   isDevelopersEnabled,
-  ~isWebhooksEnabled,
   ~userHasResourceAccess,
   ~checkUserEntity,
   ~paymentLinkThemeConfigurator,
@@ -785,9 +777,7 @@ let developers = (
     if !isProfileUser {
       defaultDevelopersOptions->Array.push(apiKeys)
     }
-    if isWebhooksEnabled {
-      defaultDevelopersOptions->Array.push(webhooks)
-    }
+    defaultDevelopersOptions->Array.push(webhooks)
     if paymentLinkThemeConfigurator {
       defaultDevelopersOptions->Array.push(paymentLinkTheme)
     }
