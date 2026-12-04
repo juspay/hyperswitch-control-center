@@ -4,7 +4,10 @@
 # recent published Docker image tag, for the Playwright suite.
 #
 #   ./start_hyperswitch.sh                               # newest tag that boots
-#   HYPERSWITCH_TAG=2026.11.20.0 ./start_hyperswitch.sh  # pin a tag
+#   HYPERSWITCH_TAG=2026.11.20.0 ./start_hyperswitch.sh  # prefer a tag, fall back if it fails
+#   ./start_hyperswitch.sh --no-boot                     # pick + check out a tag without booting
+#
+# Hotfix tags are skipped. The chosen tag is written to $GITHUB_OUTPUT as `tag`.
 
 set -u
 
@@ -16,6 +19,8 @@ MAX_TRIES=5   # boot attempts before giving up on auto-discovery
 MAX_SCAN=25   # tags to look at (tags without an image are skipped for free)
 KNOWN_GOOD_TAG="${HYPERSWITCH_KNOWN_GOOD_TAG:-2026.11.20.0}"   # last resort
 OVERRIDE_TAG="${HYPERSWITCH_TAG:-}"
+NO_BOOT=false
+[ "${1:-}" = "--no-boot" ] && NO_BOOT=true
 
 # --- Preflight ---------------------------------------------------------------
 
@@ -48,6 +53,12 @@ cleanup() {
   docker network rm -f hyperswitch_router_net >/dev/null 2>&1 || true
 }
 
+report_tag() {
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    echo "tag=$1" >> "$GITHUB_OUTPUT"
+  fi
+}
+
 # Returns 0 on success, 2 if the tag has no image, 1 if it failed to boot.
 try_tag() {
   tag="$1"
@@ -60,6 +71,12 @@ try_tag() {
 
   git reset --hard --quiet
   git checkout --quiet "$tag"
+
+  if [ "$NO_BOOT" = true ]; then
+    echo "SELECTED (not booted): $tag"
+    report_tag "$tag"
+    return 0
+  fi
 
   # The router refuses to start without this config row.
   printf '%s\n' "INSERT INTO configs (key, config) VALUES ('payment_callback', '{\"mode\":\"enforced\"}') ON CONFLICT (key) DO UPDATE SET config = EXCLUDED.config;" > seed_configs.sql
@@ -86,6 +103,7 @@ try_tag() {
   if docker compose up -d pg redis-standalone migration_runner hyperswitch-server hyperswitch-web mailhog \
      && docker ps --format '{{.Names}}' | grep -q hyperswitch-server; then
     echo "SUCCESS: Working version -> $tag"
+    report_tag "$tag"
     return 0
   fi
 
@@ -99,15 +117,15 @@ try_tag() {
 if [ -n "$OVERRIDE_TAG" ]; then
   echo "HYPERSWITCH_TAG set -> using $OVERRIDE_TAG"
   try_tag "$OVERRIDE_TAG" && exit 0
-  echo "Override tag $OVERRIDE_TAG failed to boot"
-  exit 1
+  echo "Override tag $OVERRIDE_TAG failed, falling back to auto-discovery"
 fi
 
 attempts=0
 scanned=0
-for tag in $(git tag --sort=-creatordate); do
+for tag in $(git tag --sort=-creatordate | grep -v -- '-hotfix'); do
   [ "$attempts" -ge "$MAX_TRIES" ] && break
   [ "$scanned" -ge "$MAX_SCAN" ] && break
+  [ "$tag" = "$OVERRIDE_TAG" ] && continue
   scanned=$((scanned+1))
 
   try_tag "$tag"

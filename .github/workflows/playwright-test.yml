@@ -65,8 +65,36 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium --with-deps
 
+  wasm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Pick backend tag
+        id: tag
+        continue-on-error: true
+        env:
+          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+        run: |
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
+          ./playwright-tests/start_hyperswitch.sh --no-boot
+
+      - name: Build euclid wasm for the backend tag
+        if: steps.tag.outputs.tag != ''
+        uses: ./.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.tag.outputs.tag }}
+
   playwright-tests:
-    needs: setup
+    needs: [setup, wasm]
+    if: ${{ !cancelled() && needs.setup.result == 'success' }}
     runs-on: ubuntu-latest
 
     strategy:
@@ -81,10 +109,11 @@ jobs:
           persist-credentials: false
 
       - name: Start backend services
+        id: backend
         env:
-          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+          HYPERSWITCH_TAG: ${{ needs.wasm.outputs.tag || vars.HYPERSWITCH_TAG }}
         run: |
-          chmod +x playwright-tests/start_hyperswitch.sh
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
           ./playwright-tests/start_hyperswitch.sh
 
       - name: Set up Node.js
@@ -101,6 +130,14 @@ jobs:
         with:
           name: playwright-dist
           path: dist/
+
+      - name: Use euclid wasm for the backend tag
+        if: steps.backend.outputs.tag != ''
+        uses: ./.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.backend.outputs.tag }}
+          build: ${{ steps.backend.outputs.tag != needs.wasm.outputs.tag }}
+          install-dir: dist/hyperswitch/wasm
 
       - name: Restore Playwright browsers
         id: playwright-cache
@@ -195,10 +232,10 @@ jobs:
           retention-days: 1
 
   visual-tests:
-    needs: setup
+    needs: [setup, wasm]
     runs-on: ubuntu-latest
     # Skip the visual suite when a single shard is re-run via workflow_dispatch.
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.shard != 'all') }}
+    if: ${{ !cancelled() && needs.setup.result == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.shard != 'all') }}
 
     steps:
       - name: Checkout code
@@ -207,10 +244,11 @@ jobs:
           persist-credentials: false
 
       - name: Start backend services
+        id: backend
         env:
-          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+          HYPERSWITCH_TAG: ${{ needs.wasm.outputs.tag || vars.HYPERSWITCH_TAG }}
         run: |
-          chmod +x playwright-tests/start_hyperswitch.sh
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
           ./playwright-tests/start_hyperswitch.sh
 
       - name: Set up Node.js
@@ -227,6 +265,14 @@ jobs:
         with:
           name: playwright-dist
           path: dist/
+
+      - name: Use euclid wasm for the backend tag
+        if: steps.backend.outputs.tag != ''
+        uses: ./.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.backend.outputs.tag }}
+          build: ${{ steps.backend.outputs.tag != needs.wasm.outputs.tag }}
+          install-dir: dist/hyperswitch/wasm
 
       - name: Restore Playwright browsers
         id: playwright-cache
