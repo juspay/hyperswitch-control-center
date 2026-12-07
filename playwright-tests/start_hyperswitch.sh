@@ -6,8 +6,10 @@
 #   ./start_hyperswitch.sh                               # newest tag that boots
 #   HYPERSWITCH_TAG=2026.11.20.0 ./start_hyperswitch.sh  # prefer a tag, fall back if it fails
 #   ./start_hyperswitch.sh --no-boot                     # pick + check out a tag without booting
+#   BUILD_WASM=false ./start_hyperswitch.sh              # skip the euclid wasm build
 #
 # Hotfix tags are skipped. The chosen tag is written to $GITHUB_OUTPUT as `tag`.
+# Outside CI the euclid wasm for that tag is built into ./.euclid-wasm for `npm run build:test`.
 
 set -u
 
@@ -21,6 +23,9 @@ KNOWN_GOOD_TAG="${HYPERSWITCH_KNOWN_GOOD_TAG:-2026.11.20.0}"   # last resort
 OVERRIDE_TAG="${HYPERSWITCH_TAG:-}"
 NO_BOOT=false
 [ "${1:-}" = "--no-boot" ] && NO_BOOT=true
+[ -n "${GITHUB_ACTIONS:-}" ] && BUILD_WASM="${BUILD_WASM:-false}"   # CI uses the euclid-wasm action
+BUILD_WASM="${BUILD_WASM:-true}"
+WASM_DIR="$PWD/.euclid-wasm"
 
 # --- Preflight ---------------------------------------------------------------
 
@@ -59,6 +64,19 @@ report_tag() {
   fi
 }
 
+# Builds the euclid wasm for a tag into $WASM_DIR, unless it is already there.
+# A failed build is not fatal: the dashboard then uses the committed wasm.
+build_wasm() {
+  [ "$BUILD_WASM" = true ] || return 0
+  [ "$(cat "$WASM_DIR/.tag" 2>/dev/null)" = "$1" ] && return 0
+  rm -rf "$WASM_DIR"
+  if (cd .. && ./playwright-tests/build_wasm.sh "$WASM_DIR"); then
+    echo "$1" > "$WASM_DIR/.tag"
+  else
+    echo "Warning: euclid wasm build failed; using the committed wasm" >&2
+  fi
+}
+
 # Returns 0 on success, 2 if the tag has no image, 1 if it failed to boot.
 try_tag() {
   tag="$1"
@@ -75,6 +93,7 @@ try_tag() {
   if [ "$NO_BOOT" = true ]; then
     echo "SELECTED (not booted): $tag"
     report_tag "$tag"
+    build_wasm "$tag"
     return 0
   fi
 
@@ -104,6 +123,7 @@ try_tag() {
      && docker ps --format '{{.Names}}' | grep -q hyperswitch-server; then
     echo "SUCCESS: Working version -> $tag"
     report_tag "$tag"
+    build_wasm "$tag"
     return 0
   fi
 

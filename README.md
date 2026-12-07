@@ -483,6 +483,8 @@ npx playwright install chromium --with-deps
 sh playwright-tests/start_hyperswitch.sh
 ```
 
+It also builds the euclid wasm for that backend tag (needs `wasm-pack`, the `wasm32-unknown-unknown` Rust target and, on macOS, Homebrew `llvm`), which `npm run build:test` then uses. Skip it with `BUILD_WASM=false`.
+
 ### 6. Running Playwright Tests
 
 Open a second terminal and run the following commands
