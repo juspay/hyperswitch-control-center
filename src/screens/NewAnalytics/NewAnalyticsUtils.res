@@ -62,7 +62,7 @@ let getGranularityOptions = (~startTime, ~endTime) => {
 
 let getDefaultGranularity = (~startTime, ~endTime) => {
   let options = getGranularityOptions(~startTime, ~endTime)
-  options->Array.get(options->Array.length - 1)->Option.getOr(defaultGranularity)
+  options->getValueFromArray(options->Array.length - 1, defaultGranularity)
 }
 
 let getGranularityGap = option => {

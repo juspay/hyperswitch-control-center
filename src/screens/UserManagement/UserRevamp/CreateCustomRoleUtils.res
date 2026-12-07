@@ -36,7 +36,7 @@ let validateCustomRoleForm = (values, ~permissionModules=[]) => {
     Dict.set(errors, "role_name", "Role name should be less than 64 characters"->JSON.Encode.string)
   }
 
-  if permissionModules->Array.length > 0 {
+  if permissionModules->isNonEmptyArray {
     let selectedParentGroups =
       valuesDict
       ->getArrayFromDict("parent_groups", [])
