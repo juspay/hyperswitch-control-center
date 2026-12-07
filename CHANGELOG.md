@@ -3,6 +3,17 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.07.0
+
+### Features
+
+- Add payment response hash key update section ([#5835](https://github.com/juspay/hyperswitch-control-center/pull/5835)) ([`232a6e5`](https://github.com/juspay/hyperswitch-control-center/commit/232a6e54eb957827f555ac1a535be5ef05169dea))
+- Add Payhound connector in dashboard ([#5839](https://github.com/juspay/hyperswitch-control-center/pull/5839)) ([`7d7e5f2`](https://github.com/juspay/hyperswitch-control-center/commit/7d7e5f21a46052fe7b0d9bab0bdebf93b51e75a8))
+
+**Full Changelog:** [`2026.12.04.0...2026.12.07.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.04.0...2026.12.07.0)
+
+- - -
+
 ## 2026.12.04.0
 
 ### Features
