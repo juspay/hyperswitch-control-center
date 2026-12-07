@@ -56,5 +56,5 @@ runs:
         if [ -n "$INSTALL_DIR" ]; then
           rm -f "$INSTALL_DIR"/*.br "$INSTALL_DIR"/*.gz
           cp .euclid-wasm/euclid* "$INSTALL_DIR"/
-          echo "Euclid wasm built from hyperswitch \`$TAG\`." >> "$GITHUB_STEP_SUMMARY"
+          echo "Euclid wasm built from hyperswitch $TAG"
         fi

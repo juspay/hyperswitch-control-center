@@ -88,7 +88,7 @@ jobs:
 
       - name: Build euclid wasm for the backend tag
         if: steps.tag.outputs.tag != ''
-        uses: ./.github/actions/euclid-wasm
+        uses: $/.github/actions/euclid-wasm
         with:
           tag: ${{ steps.tag.outputs.tag }}
 
@@ -133,7 +133,7 @@ jobs:
 
       - name: Use euclid wasm for the backend tag
         if: steps.backend.outputs.tag != ''
-        uses: ./.github/actions/euclid-wasm
+        uses: $/.github/actions/euclid-wasm
         with:
           tag: ${{ steps.backend.outputs.tag }}
           build: ${{ steps.backend.outputs.tag != needs.wasm.outputs.tag }}
@@ -268,7 +268,7 @@ jobs:
 
       - name: Use euclid wasm for the backend tag
         if: steps.backend.outputs.tag != ''
-        uses: ./.github/actions/euclid-wasm
+        uses: $/.github/actions/euclid-wasm
         with:
           tag: ${{ steps.backend.outputs.tag }}
           build: ${{ steps.backend.outputs.tag != needs.wasm.outputs.tag }}
