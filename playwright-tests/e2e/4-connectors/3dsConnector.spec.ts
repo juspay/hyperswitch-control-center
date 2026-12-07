@@ -421,6 +421,7 @@ test.describe("3DS Authenticator management", () => {
     for (const name of [
       "Enter Merchant Country Code",
       "Enter Merchant Name",
+      "Enter ThreeDS request id",
       "Enter Merchant Category Code",
     ]) {
       await page.getByRole("textbox", { name }).fill("test_value");

@@ -1578,7 +1578,7 @@ test.describe("Least cost routing", () => {
       .getByRole("button", { name: "Manage" })
       .click();
     await expect(
-      page.getByText(
+      paymentRouting.leastCostRoutingActiveCard.getByText(
         "Are you sure you want to deactivate the Least Cost Routing configuration?",
       ),
     ).toBeVisible();

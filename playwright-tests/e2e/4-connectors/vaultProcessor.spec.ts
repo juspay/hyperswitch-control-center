@@ -114,6 +114,8 @@ test.describe("Vault Processor management", () => {
       () => gotoVault(page),
       label,
       "vgs_updated",
+      true,
+      ["key1", "api_secret"],
     );
   });
 

@@ -2137,6 +2137,7 @@ export async function fillConnectorFields(
     )
     .locator("visible=true");
 
+  await inputs.first().waitFor({ state: "visible", timeout: 10000 });
   const count = await inputs.count();
   for (let i = 0; i < count; i++) {
     const input = inputs.nth(i);
@@ -2677,11 +2678,23 @@ async function openConnectorPreview(
 
 export async function editConnectorFromPreview(
   page: Page,
-  { apiKey, connectorLabel }: { apiKey?: string; connectorLabel?: string },
+  {
+    apiKey,
+    connectorLabel,
+    authKeys = [],
+  }: {
+    apiKey?: string;
+    connectorLabel?: string;
+    authKeys?: string[];
+  },
 ): Promise<void> {
   const connector = new PaymentConnector(page);
   await connector.editCredentialsButton.click();
   if (apiKey) await connector.apiKeyInput.fill(apiKey);
+  for (const key of authKeys)
+    await page
+      .locator(`[name="connector_account_details.${key}"]`)
+      .fill("test_value");
   if (connectorLabel)
     await connector.connectorLabelTextbox.fill(connectorLabel);
   await connector.submitButton.click();
@@ -2694,11 +2707,13 @@ export async function assertConnectorEditPersists(
   connectorLabel: string,
   updatedLabel: string,
   rotateApiKey = true,
+  authKeys: string[] = [],
 ): Promise<void> {
   await openConnectorPreview(page, gotoList, connectorLabel);
   await editConnectorFromPreview(page, {
     apiKey: rotateApiKey ? "rotated_key_value" : undefined,
     connectorLabel: updatedLabel,
+    authKeys,
   });
   if (rotateApiKey) {
     await expect(

@@ -142,6 +142,8 @@ test.describe("PM Auth Processor management", () => {
       () => gotoPmAuth(page),
       label,
       "plaid_updated",
+      true,
+      ["key1"],
     );
   });
 

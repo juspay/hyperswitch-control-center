@@ -123,6 +123,8 @@ test.describe("Payout Connector management", () => {
       () => gotoList(page),
       label,
       "adyen_payout_updated",
+      true,
+      ["key1", "api_secret"],
     );
   });
 

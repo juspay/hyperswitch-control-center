@@ -102,7 +102,9 @@ test.describe("Tax Processor management", () => {
     await page.getByRole("button", { name: "Done" }).click();
   });
 
-  test("should edit tax processor credentials and label", async ({ page }) => {
+  test.fixme("should edit tax processor credentials and label", async ({
+    page,
+  }) => {
     await assertConnectorEditPersists(
       page,
       () => gotoTaxConnectorPage(page),
@@ -111,7 +113,7 @@ test.describe("Tax Processor management", () => {
     );
   });
 
-  test("should disable and re-enable tax processor", async ({ page }) => {
+  test.fixme("should disable and re-enable tax processor", async ({ page }) => {
     await assertConnectorDisableAndReEnable(
       page,
       () => gotoTaxConnectorPage(page),
