@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.07.1
+
+### Miscellaneous Tasks
+
+- **deps:** Bump dompurify override to ^3.5.0 ([#5844](https://github.com/juspay/hyperswitch-control-center/pull/5844)) ([`0818429`](https://github.com/juspay/hyperswitch-control-center/commit/0818429cc7db3605b8c5da37340320df9b0d5936))
+
+**Full Changelog:** [`2026.12.07.0...2026.12.07.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.07.0...2026.12.07.1)
+
+- - -
+
 ## 2026.12.07.0
 
 ### Features
