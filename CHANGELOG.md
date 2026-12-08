@@ -3,6 +3,21 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.08.0
+
+### Bug Fixes
+
+- Normalise domain handling in config server ([#5842](https://github.com/juspay/hyperswitch-control-center/pull/5842)) ([`4376098`](https://github.com/juspay/hyperswitch-control-center/commit/4376098ef0f8c0f927d3c8eb0bd3bbb0e59dc6ec))
+- Reload stale tabs when the session changes in another tab ([#5845](https://github.com/juspay/hyperswitch-control-center/pull/5845)) ([`2ef1d61`](https://github.com/juspay/hyperswitch-control-center/commit/2ef1d614725e91dcd5a097190ca2129d1e51db03))
+
+### Miscellaneous Tasks
+
+- Remove unused feature flags and merge always-on flags ([#5841](https://github.com/juspay/hyperswitch-control-center/pull/5841)) ([`8914ad4`](https://github.com/juspay/hyperswitch-control-center/commit/8914ad493e3da59cffaf9b99571c20d078898fe1))
+
+**Full Changelog:** [`2026.12.07.1...2026.12.08.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.07.1...2026.12.08.0)
+
+- - -
+
 ## 2026.12.07.1
 
 ### Miscellaneous Tasks
