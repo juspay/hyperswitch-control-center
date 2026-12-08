@@ -4,6 +4,8 @@ type listener<'ev> = 'ev => unit
 
 type event = {data: string}
 
+type storageEvent = {key: Nullable.t<string>}
+
 @val @scope("window")
 external parent: 't = "parent"
 
