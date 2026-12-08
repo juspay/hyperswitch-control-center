@@ -61,12 +61,12 @@ module WebhooksConfiguration = {
         <RenderIf condition={paymentResponseHashKey->LogicUtils.isNonEmptyString}>
           <div className="flex flex-col gap-2 mt-6">
             <h4 className="text-nd_gray-400"> {"Payment Response Hash Key"->React.string} </h4>
-            <HelperComponents.CopyTextCustomComp
-              displayValue={Some(paymentResponseHashKey)}
-              customTextCss={`break-all truncate md:whitespace-normal ${body.md.regular} text-nd_gray-800`}
-              customParentClass="flex items-center gap-5"
-              customIconCss="text-nd_gray-700"
-            />
+            <div
+              className={`break-all truncate md:whitespace-normal ${body.md.regular} text-nd_gray-800`}>
+              {paymentResponseHashKey
+              ->PaymentSettingsUtils.maskPaymentResponseHashKey
+              ->React.string}
+            </div>
           </div>
         </RenderIf>
       </div>

@@ -26,7 +26,7 @@ export class PaymentSettings {
   }
 
   get paymentResponseHashKey(): Locator {
-    return this.page.getByText("Payment Response Hash Key");
+    return this.page.getByText("Payment Response Hash Key").first();
   }
 
   // Tabs

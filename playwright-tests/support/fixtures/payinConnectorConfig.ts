@@ -4156,4 +4156,26 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
       },
     },
   },
+
+  payhound: {
+    label: "payhound",
+    fields: {
+      default: "test_value",
+      overrides: {
+        "Enter Connector label": "payhound_default",
+      },
+      fieldLabels: [
+        "API Key *",
+        "API Secret *",
+        "Source verification key",
+        "Connector label *",
+      ],
+    },
+    paymentSections: {
+      Crypto: {
+        label: "Crypto",
+        methods: ["crypto_currency"],
+      },
+    },
+  },
 };
