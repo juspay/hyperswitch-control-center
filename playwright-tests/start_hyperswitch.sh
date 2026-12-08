@@ -4,7 +4,7 @@
 # recent published Docker image tag, for the Playwright suite.
 #
 #   ./start_hyperswitch.sh                               # newest tag that boots
-#   HYPERSWITCH_TAG=2026.12.02.0 ./start_hyperswitch.sh  # prefer a tag, fall back if it fails
+#   HYPERSWITCH_TAG=2026.12.08.0 ./start_hyperswitch.sh  # prefer a tag, fall back if it fails
 #   ./start_hyperswitch.sh --no-boot                     # pick + check out a tag without booting
 #   BUILD_WASM=false ./start_hyperswitch.sh              # skip the euclid wasm build
 #
@@ -19,7 +19,7 @@ IMAGE="docker.juspay.io/${IMAGE_REPO}"
 
 MAX_TRIES=5   # boot attempts before giving up on auto-discovery
 MAX_SCAN=25   # tags to look at (tags without an image are skipped for free)
-KNOWN_GOOD_TAG="${HYPERSWITCH_KNOWN_GOOD_TAG:-2026.12.02.0}"   # last resort
+KNOWN_GOOD_TAG="${HYPERSWITCH_KNOWN_GOOD_TAG:-2026.12.08.0}"   # last resort
 OVERRIDE_TAG="${HYPERSWITCH_TAG:-}"
 NO_BOOT=false
 [ "${1:-}" = "--no-boot" ] && NO_BOOT=true
