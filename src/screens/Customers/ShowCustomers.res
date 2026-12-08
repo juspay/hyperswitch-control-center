@@ -110,6 +110,7 @@ let make = (~id) => {
   open APIUtils
   let getURL = useGetURL()
   let fetchDetails = useGetMethod()
+  let {globalSearch} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let (customersData, setCustomersData) = React.useState(_ => JSON.Encode.null)
 
@@ -145,7 +146,9 @@ let make = (~id) => {
         </div>
       </div>
       <CustomerInfo dict={customersData->LogicUtils.getDictFromJsonObject} />
-      <CustomerDetails id />
+      <RenderIf condition={globalSearch}>
+        <CustomerDetails id />
+      </RenderIf>
     </div>
   </PageLoaderWrapper>
 }
