@@ -2,6 +2,29 @@ import * as Fs from "fs";
 import toml from "@iarna/toml";
 
 const MAX_REQUEST_BODY_BYTES = 16 * 1024;
+const DEFAULT_DOMAIN = "default";
+const DOMAIN_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+
+const getValidDomain = (domain) =>
+  typeof domain === "string" && DOMAIN_PATTERN.test(domain)
+    ? domain
+    : DEFAULT_DOMAIN;
+
+const getDomainSection = (config, domain) =>
+  Object.prototype.hasOwnProperty.call(config, domain)
+    ? config[domain]
+    : undefined;
+
+const isDomainConfiguredInEnv = (domain) => {
+  const isEnabled = process.env[`${domain}__enabled`] || process.env[domain];
+  const envPrefix = `${domain}__`;
+  return (
+    Boolean(isEnabled) &&
+    Object.keys(process.env).some(
+      (key) => key.startsWith(envPrefix) && key !== `${domain}__enabled`,
+    )
+  );
+};
 
 // Helper function for error handling
 const errorHandler = (res, errorMessage = "something went wrong") => {
@@ -154,19 +177,19 @@ const configHandler = async (
   req,
   res,
   isDeployed = false,
-  domain = "default",
+  requestedDomain = DEFAULT_DOMAIN,
   configPath = "dist/server/config/config.toml",
 ) => {
   const filePath = isDeployed ? configPath : "config/config.toml";
+  const domain = getValidDomain(requestedDomain);
   try {
     const config = await readTomlConfig(filePath, res);
     let merchantConfig = config.default;
-    let isDomainExitsInEnv =
-      process.env[`${domain}__enabled`] || process.env[`${domain}`];
+    const domainSection = getDomainSection(config, domain);
 
-    if (config[domain] && Object.keys(config[domain]).length > 0) {
-      merchantConfig = updateConfigWithEnv(config[domain], domain, "theme");
-    } else if (domain.length > 0 && isDomainExitsInEnv) {
+    if (domainSection && Object.keys(domainSection).length > 0) {
+      merchantConfig = updateConfigWithEnv(domainSection, domain, "theme");
+    } else if (domain !== DEFAULT_DOMAIN && isDomainConfiguredInEnv(domain)) {
       merchantConfig = updateConfigWithEnv(config.default, domain, "theme");
     } else {
       merchantConfig = updateConfigWithEnv(merchantConfig, "default", "");
@@ -252,15 +275,17 @@ const merchantConfigHandler = async (
   req,
   res,
   isDeployed = false,
-  domain = "default",
+  requestedDomain = DEFAULT_DOMAIN,
   configPath = "dist/server/config/config.toml",
 ) => {
   const filePath = isDeployed ? configPath : "config/config.toml";
+  const domain = getValidDomain(requestedDomain);
   try {
     const body = await getRequestBody(req);
     const config = await readTomlConfig(filePath, res);
     const merchantConfig =
-      config[domain]?.merchant_config || config.default.merchant_config;
+      getDomainSection(config, domain)?.merchant_config ||
+      config.default.merchant_config;
     const data = updateMerchantConfigWithEnv(merchantConfig, body, domain);
 
     res.writeHead(200, {

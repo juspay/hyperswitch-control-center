@@ -17,7 +17,6 @@ let make = () => {
   let getURL = useGetURL()
   let updateDetails = useUpdateMethod()
   let (sharedData, setSharedData) = React.useState(_ => JSON.Encode.null)
-  let featureFlag = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let granularityOptions = getGranularityOptions(~startTime=startTimeVal, ~endTime=endTimeVal)
   let (granularityTabState, setGranularityTabState) = React.useState(_ =>
     RoutingAnalyticsUtils.defaultGranularityOptionsObject
@@ -59,7 +58,6 @@ let make = () => {
           }->Identity.genericTypeToJson,
           ~granularity=granularityValue,
           ~isoStringToCustomTimeZone,
-          ~granularityEnabled=featureFlag.granularity,
         )
         setSharedData(_ => processedModifiedData->Identity.genericTypeToJson)
         setScreenState(_ => PageLoaderWrapper.Success)
@@ -71,11 +69,7 @@ let make = () => {
 
   React.useEffect(_ => {
     if startTimeVal->isNonEmptyString && endTimeVal->isNonEmptyString {
-      let defaultGranularity = getDefaultGranularity(
-        ~startTime=startTimeVal,
-        ~endTime=endTimeVal,
-        ~granularity=featureFlag.granularity,
-      )
+      let defaultGranularity = getDefaultGranularity(~startTime=startTimeVal, ~endTime=endTimeVal)
       setGranularityTabState(_ => defaultGranularity)
       getMetricData(~granularityValue=defaultGranularity.value)->ignore
     }
