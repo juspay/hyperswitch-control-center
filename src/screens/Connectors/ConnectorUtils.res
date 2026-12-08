@@ -2123,6 +2123,7 @@ let checkPayloadFields = (dict, valuesFlattenJson) => {
 }
 
 let validateConnectorRequiredFields = (
+  ~metaDataInputKeysToIgnore=ConnectorMetaDataUtils.metaDataInputKeysToIgnore,
   connector: connectorTypes,
   valuesFlattenJson,
   connectorAccountFields,
@@ -2176,7 +2177,7 @@ let validateConnectorRequiredFields = (
 
   {
     connectorMetaDataFields
-    ->ConnectorMetaDataUtils.getMetadataInputFields
+    ->ConnectorMetaDataUtils.getMetadataInputFields(~keysToIgnore=metaDataInputKeysToIgnore)
     ->Array.forEach(({\"type", name, required, label}) => {
       let key = `metadata.${name}`
       let value = switch \"type" {
@@ -2204,7 +2205,11 @@ let validateConnectorRequiredFields = (
     })
   }
 
-  ConnectorMetaDataUtils.validateMetadataGroups(~connectorMetaDataFields, ~valuesFlattenJson)
+  ConnectorMetaDataUtils.validateMetadataGroups(
+    ~connectorMetaDataFields,
+    ~valuesFlattenJson,
+    ~keysToIgnore=metaDataInputKeysToIgnore,
+  )
   ->Dict.toArray
   ->Array.forEach(((key, error)) => newDict->Dict.set(key, error))
 

@@ -56,10 +56,6 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
     connectorLabelDetailField,
     connectorAdditionalMerchantData,
   } = getConnectorFields(connectorDetails)
-  let connectorMetaDataFields =
-    connectorMetaDataFields->ConnectorMetaDataUtils.omitCustomMetadataStepKeys(
-      ~connector=connectorTypeFromName,
-    )
 
   let (showModal, setShowModal) = React.useState(_ => false)
 
@@ -187,6 +183,7 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
     }
 
     validateConnectorRequiredFields(
+      ~metaDataInputKeysToIgnore=connectorTypeFromName->ConnectorMetaDataUtils.getMetaDataInputKeysToIgnore,
       connectorTypeFromName,
       valuesFlattenJson,
       connectorAccountFields,

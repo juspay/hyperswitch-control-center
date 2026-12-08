@@ -12,6 +12,14 @@ let metaDataInputKeysToIgnore = [
   "pix_automatico_push",
 ]
 
+let jpmorganMerchantIdKey = "merchant_id"
+
+let getMetaDataInputKeysToIgnore = (connector: ConnectorTypes.connectorTypes) =>
+  switch connector {
+  | Processors(JPMORGAN) => metaDataInputKeysToIgnore->Array.concat([jpmorganMerchantIdKey])
+  | _ => metaDataInputKeysToIgnore
+  }
+
 // A metadata key whose value is a set of inputs rather than one input, e.g. JPMorgan's
 // `merchant_id` keyed by currency. Its inputs submit as `metadata.<key>.<name>`.
 let getMetadataGroupFields = (key, dict): array<CommonConnectorTypes.inputField> => {
@@ -33,21 +41,21 @@ let getMetadataGroupFields = (key, dict): array<CommonConnectorTypes.inputField>
   }
 }
 
-let getMetadataInputDicts = connectorMetaDataFields => {
+let getMetadataInputDicts = (connectorMetaDataFields, ~keysToIgnore=metaDataInputKeysToIgnore) => {
   open LogicUtils
   connectorMetaDataFields
   ->Dict.keysToArray
-  ->Array.filter(key => !Array.includes(metaDataInputKeysToIgnore, key))
+  ->Array.filter(key => !Array.includes(keysToIgnore, key))
   ->Array.map(key => (
     key,
     connectorMetaDataFields->getDictfromDict(key)->JSON.Encode.object->convertMapObjectToDict,
   ))
 }
 
-let getMetadataInputFields = connectorMetaDataFields => {
+let getMetadataInputFields = (connectorMetaDataFields, ~keysToIgnore=metaDataInputKeysToIgnore) => {
   let (fields, groupFields) =
     connectorMetaDataFields
-    ->getMetadataInputDicts
+    ->getMetadataInputDicts(~keysToIgnore)
     ->Array.reduce(([], []), ((fields, groupFields), (key, dict)) => {
       switch getMetadataGroupFields(key, dict) {
       | [] => (fields->Array.concat([dict->CommonConnectorUtils.inputFieldMapper]), groupFields)
@@ -58,11 +66,15 @@ let getMetadataInputFields = connectorMetaDataFields => {
   fields->Array.concat(groupFields)
 }
 
-let validateMetadataGroups = (~connectorMetaDataFields, ~valuesFlattenJson) => {
+let validateMetadataGroups = (
+  ~connectorMetaDataFields,
+  ~valuesFlattenJson,
+  ~keysToIgnore=metaDataInputKeysToIgnore,
+) => {
   open LogicUtils
   let errors = Dict.make()
   connectorMetaDataFields
-  ->getMetadataInputDicts
+  ->getMetadataInputDicts(~keysToIgnore)
   ->Array.forEach(((key, dict)) => {
     switch getMetadataGroupFields(key, dict) {
     | [] => ()
@@ -106,20 +118,6 @@ let connectorMetaDataValueInput = (~connectorMetaDataFields: CommonConnectorType
   let formName = connectorMetaDataNameMapper(name)
 
   getField(~inputType, ~name=formName, ~connectorMetaDataFields)
-}
-
-let jpmorganMerchantIdKey = "merchant_id"
-
-let getCustomMetadataStepKeys = (connector: ConnectorTypes.connectorTypes) =>
-  switch connector {
-  | Processors(JPMORGAN) => [jpmorganMerchantIdKey]
-  | _ => []
-  }
-
-let omitCustomMetadataStepKeys = (connectorMetaDataFields, ~connector) => {
-  let fields = connectorMetaDataFields->Dict.copy
-  fields->LogicUtils.deleteNestedKeys(connector->getCustomMetadataStepKeys)
-  fields
 }
 
 let validateMetadataRequiredFields = (
