@@ -34,10 +34,7 @@ let make = () => {
   <PageLoaderWrapper screenState sectionHeight="h-40-vh">
     <div className="mt-10">
       <div className="flex items-center pb-3">
-        <h2
-          className="font-bold text-xl text-black text-opacity-75 dark:text-white dark:text-opacity-75">
-          {"Publishable Key"->React.string}
-        </h2>
+        <p className={Typography.heading.sm.semibold}> {"Publishable Key"->React.string} </p>
         <div className="ml-1 mt-0.5 h-5 w-5">
           <ToolTip
             description="Visit Dev Docs"
