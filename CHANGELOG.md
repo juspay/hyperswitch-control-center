@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.09.0
+
+### Miscellaneous Tasks
+
+- Remove payment response hash key from API keys page ([#5846](https://github.com/juspay/hyperswitch-control-center/pull/5846)) ([`053ed47`](https://github.com/juspay/hyperswitch-control-center/commit/053ed4765a97e558f9c01cd2a9cf9cd40717a03b))
+
+**Full Changelog:** [`2026.12.08.0...2026.12.09.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.08.0...2026.12.09.0)
+
+- - -
+
 ## 2026.12.08.0
 
 ### Bug Fixes
