@@ -97,7 +97,9 @@ let make = () => {
       </div>
     </div>
     {selectedRule->mapOptionOrDefault(React.null, rule =>
-      <ReconEngineExceptionsReportModal showModal=reportModal setShowModal=setReportModal rule />
+      <ReconEngineGenerateReportModal
+        showModal=reportModal setShowModal=setReportModal rule variant=Exceptions
+      />
     )}
     <ReconEngineHelper.GlobalDateFilterBanner />
     <PageLoaderWrapper screenState>

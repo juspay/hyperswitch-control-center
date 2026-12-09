@@ -3,60 +3,28 @@ open ReconEngineGenerateReportTypes
 
 let linkedReportMaxDays = 7
 
-let transactionReportConfig: reportConfig = {
-  endpoint: #GENERATE_TRANSACTION_REPORT,
-  dateRangeLimit: 180,
-  predefinedDays: [Today, Yesterday, ThisMonth, LastMonth],
-  description: "The generated report will be emailed to you and is limited to 100,000 rows. Narrow the date range if needed.",
-}
-
-let exceptionReportConfig = {...transactionReportConfig, endpoint: #GENERATE_EXCEPTION_REPORT}
-
-let flowReportConfig: reportConfig = {
-  endpoint: #GENERATE_LINKED_REPORT,
-  dateRangeLimit: linkedReportMaxDays,
-  predefinedDays: [Today, Yesterday, Day(linkedReportMaxDays->Int.toFloat)],
-  description: "Flows will be emailed to you. Choose a date range of up to 7 days.",
-}
-
-let getReportInitialValues = (
-  ~globalDateFilters: ReconEngineFilterTypes.globalDateFilter,
-  ~ruleId,
-) => {
-  let defaultDate = HSwitchRemoteFilter.getDateFilteredObject(
-    ~range=HSwitchRemoteFilter.last30DaysRange,
-  )
-  let (startTime, endTime) = ReconEngineFilterUtils.hasGlobalDateFilterValue(~globalDateFilters)
-    ? (globalDateFilters.startTime, globalDateFilters.endTime)
-    : (defaultDate.start_time, defaultDate.end_time)
-  {
-    "rule_id": ruleId,
-    "start_time": startTime,
-    "end_time": endTime,
-  }->Identity.genericTypeToJson
-}
-
-// Form values carry the request fields; only the times need the recon API format.
-let getReportBody = formValues => {
-  open ReconEngineFilterUtils
-  let reportBody = formValues->Dict.copy
-  ["start_time", "end_time"]->Array.forEach(key =>
-    reportBody->Dict.set(key, formValues->getString(key, "")->toReconTimeString->JSON.Encode.string)
-  )
-  reportBody->Dict.delete("opt")
-  reportBody
-}
-
-let getReportEventMetadata = (reportBody, ~reportEventType) =>
-  {
-    "report_type": reportEventType,
-    "start_time": reportBody->getString("start_time", ""),
-    "end_time": reportBody->getString("end_time", ""),
-  }->Identity.genericTypeToJson
-
-let flowConfigItemToObjMapper = (dict): flowConfig => {
-  flow_config_id: dict->getString("flow_config_id", ""),
-  name: dict->getString("name", ""),
+let getReportConfig = (variant, reportType): reportConfig => {
+  let (modalHeading, endpoint) = switch variant {
+  | Transactions => ("Generate Report", #GENERATE_TRANSACTION_REPORT)
+  | Exceptions => ("Generate Exception Report", #GENERATE_EXCEPTION_REPORT)
+  }
+  let config = {
+    modalHeading,
+    endpoint,
+    dateRangeLimit: 180,
+    predefinedDays: [Today, Yesterday, ThisMonth, LastMonth],
+    description: "The generated report will be emailed to you and is limited to 100,000 rows. Narrow the date range if needed.",
+  }
+  switch (variant, reportType) {
+  | (Transactions, LinkedReport) => {
+      ...config,
+      endpoint: #GENERATE_LINKED_REPORT,
+      dateRangeLimit: linkedReportMaxDays,
+      predefinedDays: [Today, Yesterday, Day(linkedReportMaxDays->Int.toFloat)],
+      description: "Flows will be emailed to you. Choose a date range of up to 7 days.",
+    }
+  | (Transactions, TransactionReport) | (Exceptions, _) => config
+  }
 }
 
 // Match the pickers' inclusive calendar-day limits, including inherited form values.
@@ -81,3 +49,27 @@ let getReportDateRangeError = (~limit, values) => {
       : None
   }
 }
+
+let getReportEventType = (variant, reportType) =>
+  switch (variant, reportType) {
+  | (Transactions, TransactionReport) => "transactions"
+  | (Transactions, LinkedReport) => "flows"
+  | (Exceptions, _) => "exceptions"
+  }
+
+let getReportTabIndex = reportType =>
+  switch reportType {
+  | TransactionReport => 0
+  | LinkedReport => 1
+  }
+
+let flowConfigItemToObjMapper = (dict): flowConfig => {
+  flow_config_id: dict->getString("flow_config_id", ""),
+  name: dict->getString("name", ""),
+}
+
+let getReportTabTitle = reportType =>
+  switch reportType {
+  | TransactionReport => "Transactions"
+  | LinkedReport => "Flows"
+  }
