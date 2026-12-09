@@ -22,7 +22,10 @@ for (const linking of ["Running", "Stopped"]) {
   }
 }
 
-for (const unavailable of [undefined, status("UnknownReconProcessorStatus", 5)]) {
+for (const unavailable of [
+  undefined,
+  status("UnknownReconProcessorStatus", 5),
+]) {
   test(`Flows is unavailable for ${JSON.stringify(unavailable)}`, () => {
     assert.equal(combineFlows(unavailable, status("Running", 10)), undefined);
     assert.equal(combineFlows(status("Running", 10), unavailable), undefined);
