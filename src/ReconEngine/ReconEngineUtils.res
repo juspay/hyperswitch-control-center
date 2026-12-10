@@ -1237,13 +1237,19 @@ let combineFlows = (
 ): option<processorQueueStatus> => {
   switch (linking, flow) {
   | (Some(linking), Some(flow)) =>
-    switch (linking.processor_status, flow.processor_status) {
-    | (UnknownReconProcessorStatus, _) | (_, UnknownReconProcessorStatus) => None
-    | (linkingStatus, flowStatus) =>
+    let hasUnknownStatus =
+      linking.processor_status == UnknownReconProcessorStatus ||
+        flow.processor_status == UnknownReconProcessorStatus
+
+    if !hasUnknownStatus {
+      let bothRunning = linking.processor_status == Running && flow.processor_status == Running
+
       Some({
-        processor_status: linkingStatus == Running && flowStatus == Running ? Running : Stopped,
+        processor_status: bothRunning ? Running : Stopped,
         pending_entries: linking.pending_entries + flow.pending_entries,
       })
+    } else {
+      None
     }
   | _ => None
   }
