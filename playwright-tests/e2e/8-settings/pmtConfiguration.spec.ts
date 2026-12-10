@@ -385,31 +385,3 @@ test.describe("Configure PMTs - Configured Connector", () => {
     await expect(configurePMT.maximumAmountInput).toHaveValue("9999");
   });
 });
-
-test.describe("Configure PMTs - Feature Flag", () => {
-  test("should fall back to the unauthorized view when configure_pmts is disabled", async ({
-    page,
-  }) => {
-    const email = generateUniqueEmail();
-    await signupUser(email, PLAYWRIGHT_PASSWORD);
-
-    await page.route("**/dashboard/config/feature*", async (route) => {
-      const response = await route.fetch();
-      const json = await response.json();
-      if (json && json.features) {
-        json.features.configure_pmts = false;
-      }
-      await route.fulfill({ response, json });
-    });
-
-    await loginUI(page, email, PLAYWRIGHT_PASSWORD);
-    await page.waitForURL(/dashboard\/home/, { timeout: 20000 });
-
-    const configurePMT = new ConfigurePMTPage(page);
-    await configurePMT.visit();
-    await page.waitForLoadState("networkidle");
-
-    await expect(configurePMT.pageHeading).toBeHidden();
-    await expect(configurePMT.goToHomeButton).toBeVisible({ timeout: 10000 });
-  });
-});

@@ -165,6 +165,7 @@ type processorTypes =
   | PAYDOTCOM
   | ELAVON_PG
   | GLOBALPAYMENTS_HEARTLAND
+  | PAYHOUND
 
 type payoutProcessorTypes =
   | ADYEN

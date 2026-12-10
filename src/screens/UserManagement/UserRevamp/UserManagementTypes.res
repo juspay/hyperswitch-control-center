@@ -114,11 +114,6 @@ type groupAccessJsonType = {
   monitoringManage: authorization,
 }
 
-type getInfoType = {
-  module_: string,
-  description: string,
-}
-
 type userModuleType = {
   parentGroup: string,
   description: string,

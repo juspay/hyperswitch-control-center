@@ -4,6 +4,8 @@ type listener<'ev> = 'ev => unit
 
 type event = {data: string}
 
+type storageEvent = {key: Nullable.t<string>}
+
 @val @scope("window")
 external parent: 't = "parent"
 
@@ -257,6 +259,10 @@ module Crypto = {
     @val @scope(("window", "crypto", "subtle"))
     external decrypt: ({..}, string, ArrayBuffer.t) => Promise.t<string> = "decrypt"
   }
+
+  @val @scope(("window", "crypto"))
+  external getRandomValues: Js.TypedArray2.Uint8Array.t => Js.TypedArray2.Uint8Array.t =
+    "getRandomValues"
 }
 
 @val @scope("window")

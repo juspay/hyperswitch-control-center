@@ -116,6 +116,12 @@ module Landing = {
           <p className={body.md.semibold}> {"Choose Configuration Method"->React.string} </p>
           <DirectFlowLandingCard setGooglePayIntegrationType googlePayIntegrationType />
         </>
+      | Processors(FISERVCOMMERCEHUB) =>
+        <>
+          <p className={body.md.semibold}> {"Choose Configuration Method"->React.string} </p>
+          <DirectFlowLandingCard setGooglePayIntegrationType googlePayIntegrationType />
+          <PaymentGatewayPreDecryptFlow setGooglePayIntegrationType googlePayIntegrationType />
+        </>
       | Processors(NUVEI) | Processors(NMI) =>
         <>
           <p className={body.md.semibold}> {"Choose Configuration Method"->React.string} </p>

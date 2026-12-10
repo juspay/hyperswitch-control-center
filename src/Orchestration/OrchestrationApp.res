@@ -42,7 +42,7 @@ let make = () => {
       </AccessControl>
     | list{"payment-settings", ..._} => <ConnectorContainer />
     | list{"webhooks", ...remainingPath} =>
-      <AccessControl isEnabled={featureFlagDetails.devWebhooks} authorization=Access>
+      <AccessControl authorization=Access>
         <FilterContext key="webhooks" index="webhooks">
           <EntityScaffold
             entityName="Webhooks"
@@ -108,7 +108,7 @@ let make = () => {
             entityName="Customers"
             remainingPath
             access=Access
-            renderList={() => featureFlagDetails.devCustomer ? <CustomerV2 /> : <Customers />}
+            renderList={() => <CustomerV2 />}
             renderShow={(id, _) => <ShowCustomers id />}
           />
         </FilterContext>
