@@ -4,6 +4,7 @@ import { updateConfigWithEnv } from "./config.mjs";
 
 const PROBE_TIMEOUT_MS = 3000;
 const DEPENDENCIES_CACHE_MS = 30000;
+const REQUIRED_DEPENDENCIES = ["router", "assets"];
 
 const getDependencyTargets = (apiUrl) => ({
   router: { url: `${apiUrl}/health/ready` },
@@ -59,8 +60,8 @@ const checkDependencies = async (apiUrl) => {
       ),
     ),
   );
-  const isHealthy = Object.values(checks).every(
-    (check) => check.status === "healthy",
+  const isHealthy = REQUIRED_DEPENDENCIES.every(
+    (name) => checks[name].status === "healthy",
   );
   return { isHealthy, checks };
 };
@@ -123,10 +124,10 @@ const checkHealth = async (res, configFilePath, indexFilePath) => {
   }
 
   const isAppHealthy = !Object.values(output).includes(false);
-  const { isHealthy, checks } = await getDependencies(apiUrl);
-  output.dependencies = checks;
+  const dependencies = apiUrl ? await getDependencies(apiUrl) : undefined;
+  output.dependencies = dependencies?.checks;
 
-  if (!isAppHealthy || !isHealthy) {
+  if (!isAppHealthy || !dependencies?.isHealthy) {
     console.error("health: readiness check failed", output);
     errorHandler(res, output);
     return;
