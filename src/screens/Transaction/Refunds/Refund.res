@@ -35,7 +35,7 @@ let make = () => {
     updateExistingKeys(Dict.fromArray([("end_time", {prevStartdate})]))
   }
 
-  let hasSearchText = searchText->isNonEmptyString
+  let hasSearchText = searchText->String.trim->isNonEmptyString
   let fetchRefunds = () => {
     switch filters {
     | Some(dict) =>

@@ -32,10 +32,14 @@ let getAdvancedPaymentViewDescription = view =>
   | _ => ""
   }
 
-let dateTimeFormat = "MMM DD, YYYY hh:mm A"
+let viewsDateTimeFormat = "MMM DD, YYYY hh:mm A"
 
 let getDateRangeLabel = (~startTime, ~endTime, ~isoStringToCustomTimeZone) => {
-  let formatTime = DateRangeUtils.convertTimeStamp(~isoStringToCustomTimeZone, _, dateTimeFormat)
+  let formatTime = DateRangeUtils.convertTimeStamp(
+    ~isoStringToCustomTimeZone,
+    _,
+    viewsDateTimeFormat,
+  )
   startTime->isNonEmptyString && endTime->isNonEmptyString
     ? `${startTime->formatTime} - ${endTime->formatTime}`
     : ""

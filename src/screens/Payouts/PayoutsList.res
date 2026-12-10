@@ -107,7 +107,7 @@ let make = () => {
         <TransactionView
           entity=TransactionViewTypes.Payouts
           allStatuses=transactionViewStatuses
-          hasSearchText={searchText->isNonEmptyString}
+          hasSearchText={searchText->String.trim->isNonEmptyString}
         />
       </RenderIf>
       <div className="flex justify-between gap-3">

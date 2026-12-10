@@ -163,7 +163,7 @@ let make = () => {
       <TransactionView
         entity=TransactionViewTypes.Disputes
         allStatuses=transactionViewStatuses
-        hasSearchText={searchText->isNonEmptyString}
+        hasSearchText={searchText->String.trim->isNonEmptyString}
       />
     </RenderIf>
     <div className="flex-1"> {filtersUI} </div>
