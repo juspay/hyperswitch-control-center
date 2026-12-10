@@ -24,6 +24,24 @@ test("gate always runs and depends on all required jobs", () => {
   ]);
 });
 
+test("build runs independently of the Recon filter; browser suites remain conditional", () => {
+  assert.equal(workflow.jobs.setup.if, undefined);
+  assert.ok(
+    workflow.jobs.setup.steps.some(
+      (step) => step.run === "npm run build:test" && !step.if,
+    ),
+  );
+  for (const job of ["playwright-tests", "visual-tests"]) {
+    assert.ok(workflow.jobs[job].needs.includes("setup"));
+    assert.ok(workflow.jobs[job].needs.includes("changes"));
+    assert.ok(
+      workflow.jobs[job].if.includes(
+        "needs.changes.outputs.run-tests == 'true'",
+      ),
+    );
+  }
+});
+
 const cases = [
   [
     "normal success",
@@ -35,7 +53,7 @@ const cases = [
   [
     "Recon-only skip",
     "false",
-    ["success", "skipped", "skipped", "skipped"],
+    ["success", "success", "skipped", "skipped"],
     false,
     true,
   ],
@@ -84,11 +102,20 @@ const cases = [
   [
     "unexpected execution on Recon-only skip",
     "false",
-    ["success", "success", "skipped", "skipped"],
+    ["success", "success", "success", "skipped"],
     false,
     false,
   ],
 ];
+for (const result of ["skipped", "failure", "cancelled"]) {
+  cases.push([
+    `Recon-only build ${result}`,
+    "false",
+    ["success", result, "skipped", "skipped"],
+    false,
+    false,
+  ]);
+}
 for (const result of ["failure", "cancelled"]) {
   for (let index = 0; index < gate.needs.length; index++) {
     const results = ["success", "success", "success", "success"];

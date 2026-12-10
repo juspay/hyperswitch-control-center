@@ -70,7 +70,6 @@ jobs:
 
   setup:
     needs: changes
-    if: needs.changes.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -92,6 +91,7 @@ jobs:
         run: npm run build:test
 
       - name: Upload build artifact
+        if: needs.changes.outputs.run-tests == 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: playwright-dist
@@ -100,6 +100,7 @@ jobs:
           retention-days: 1
 
       - name: Cache Playwright browsers
+        if: needs.changes.outputs.run-tests == 'true'
         id: playwright-cache
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
@@ -109,11 +110,12 @@ jobs:
             playwright-${{ runner.os }}-
 
       - name: Install Playwright Browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.run-tests == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium --with-deps
 
   playwright-tests:
-    needs: setup
+    needs: [changes, setup]
+    if: needs.changes.outputs.run-tests == 'true'
     runs-on: ubuntu-latest
 
     strategy:
@@ -242,10 +244,10 @@ jobs:
           retention-days: 1
 
   visual-tests:
-    needs: setup
+    needs: [changes, setup]
     runs-on: ubuntu-latest
     # Skip the visual suite when a single shard is re-run via workflow_dispatch.
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.shard != 'all') }}
+    if: ${{ needs.changes.outputs.run-tests == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.shard != 'all') }}
 
     steps:
       - name: Checkout code
@@ -379,9 +381,11 @@ jobs:
 
           run_tests = needs["changes"]["outputs"].get("run-tests")
           if run_tests == "false":
-              if any(results[name] != "skipped" for name in ("setup", "playwright-tests", "visual-tests")):
+              if results["setup"] != "success":
+                  sys.exit("The application build did not succeed.")
+              if any(results[name] != "skipped" for name in ("playwright-tests", "visual-tests")):
                   sys.exit("Unexpected job results for a Recon-only skip.")
-              print("Passed: Playwright intentionally skipped for Recon-only changes.")
+              print("Passed: application built; Playwright intentionally skipped for Recon-only changes.")
           elif run_tests == "true":
               expected_visual = "skipped" if os.environ["SINGLE_SHARD"] == "true" else "success"
               if results["setup"] != "success" or results["playwright-tests"] != "success" or results["visual-tests"] != expected_visual:
