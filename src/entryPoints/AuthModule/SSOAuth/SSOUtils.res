@@ -7,6 +7,7 @@ let authMethodsNameToVariantMapper = value => {
   | "okta" => #Okta
   | "google" => #Google
   | "github" => #Github
+  | "microsoft_entra_id" => #Microsoft_Entra_Id
   | _ => #Password
   }
 }
@@ -45,6 +46,61 @@ let getAuthVariants = auth_methods => {
     let dictFromJson = item->getDictFromJsonObject
     dictFromJson->getTypedValueFromResponse
   })
+}
+
+let getTypedValueFromAuthConfig = (dict, ~ownerName): SSOTypes.authMethodResponseType => {
+  open LogicUtils
+  let methodType = dict->getString("type", "")
+  let (authType, authName) = switch methodType {
+  | "sso" => (OPEN_ID_CONNECT, dict->getString("value", "")->authMethodsNameToVariantMapper)
+  | "magic_link" => (MAGIC_LINK, #Magic_Link)
+  | _ => (INVALID, #Password)
+  }
+  {
+    id: None,
+    auth_id: ownerName,
+    auth_method: {
+      \"type": authType,
+      name: authName,
+    },
+    allow_signup: false,
+  }
+}
+
+let getAuthVariantsFromConfig = (auth_methods, ~ownerName) => {
+  open LogicUtils
+  auth_methods->Array.map(item => {
+    let dictFromJson = item->getDictFromJsonObject
+    dictFromJson->getTypedValueFromAuthConfig(~ownerName)
+  })
+}
+
+let getAuthNameDisplayText = (name: authNameTypes) =>
+  switch name {
+  | #Microsoft_Entra_Id => "Microsoft Entra ID"
+  | _ => (name :> string)
+  }
+
+let getSsoTypeForV2 = (method: authMethodResponseType) =>
+  switch method.auth_method.\"type" {
+  | OPEN_ID_CONNECT => Some((method.auth_method.name :> string)->String.toLowerCase)
+  | _ => None
+  }
+
+let getSsoAuthUrlV2 = (~ssoType, ~authId) =>
+  `${Window.env.apiBaseUrl}/user/auth/v2/url?sso_type=${ssoType}&auth_owner_name=${authId}`
+
+let isValidWorkspaceName = name => %re("/^[a-z0-9._-]{1,64}$/")->RegExp.test(name)
+
+let getAuthSelectV2Body = (method: authMethodResponseType, ~authId) => {
+  open LogicUtils
+  let authType = switch method->getSsoTypeForV2 {
+  | Some(ssoType) => [("type", "sso"->JSON.Encode.string), ("value", ssoType->JSON.Encode.string)]
+  | None => [("type", "magic_link"->JSON.Encode.string)]
+  }
+  let body = [("auth_type", authType->getJsonFromArrayOfJson)]->Dict.fromArray
+  body->setOptionString("auth_owner_name", authId->getNonEmptyString)
+  body->JSON.Encode.object
 }
 
 let ssoDefaultValue = (values: AuthProviderTypes.preLoginType): AuthProviderTypes.preLoginType => {

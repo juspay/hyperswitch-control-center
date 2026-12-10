@@ -8,6 +8,10 @@ let setSessionData = (~key, ~searchParams) => {
   }
 }
 
+let setAuthIdInSession = authId => sessionStorage.setItem("auth_id", authId)
+
+let removeAuthIdFromSession = () => sessionStorage.removeItem("auth_id")
+
 let getSessionData = (~key, ~defaultValue="") => {
   let result = sessionStorage.getItem(key)->Nullable.toOption->Option.getOr("")->getNonEmptyString
   switch result {

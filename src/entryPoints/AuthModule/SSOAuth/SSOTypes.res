@@ -1,6 +1,6 @@
 type authMethodTypes = PASSWORD | MAGIC_LINK | OPEN_ID_CONNECT | INVALID
 
-type authNameTypes = [#Magic_Link | #Password | #Okta | #Google | #Github]
+type authNameTypes = [#Magic_Link | #Password | #Okta | #Google | #Github | #Microsoft_Entra_Id]
 
 type okta = {
   code: option<string>,

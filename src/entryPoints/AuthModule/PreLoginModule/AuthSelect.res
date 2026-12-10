@@ -43,6 +43,27 @@ let make = (~setSelectedAuthId) => {
     }
   }
 
+  let handleTerminateSSOV2 = async (method: SSOTypes.authMethodResponseType) => {
+    open AuthUtils
+    try {
+      let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+      let body = method->SSOUtils.getAuthSelectV2Body(~authId)
+      let terminateURL = getURL(~entityName=V1(USERS), ~userType=#AUTH_SELECT_V2, ~methodType=Post)
+      let response = await updateDetails(terminateURL, body, Post)
+      setSelectedAuthId(_ => method->SSOUtils.getSsoTypeForV2)
+      setAuthStatus(PreLogin(getPreLoginInfo(response)))
+    } catch {
+    | _ => setAuthStatus(LoggedOut)
+    }
+  }
+
+  let onAuthMethodClick = (method: SSOTypes.authMethodResponseType) =>
+    if featureFlagValues.authV2 {
+      handleTerminateSSOV2(method)->ignore
+    } else {
+      handleTerminateSSO(method.id)->ignore
+    }
+
   React.useEffect(() => {
     getAuthMethods()->ignore
     None
@@ -59,15 +80,15 @@ let make = (~setSelectedAuthId) => {
         buttonType={Primary}
         buttonSize={Large}
         customButtonStyle="!w-full"
-        onClick={_ => handleTerminateSSO(method.id)->ignore}
+        onClick={_ => onAuthMethodClick(method)}
       />
-    | (OPEN_ID_CONNECT, #Okta) | (OPEN_ID_CONNECT, #Google) | (OPEN_ID_CONNECT, #Github) =>
+    | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
-        text={`Login with ${(authMethodName :> string)}`}
+        text={`Login with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
         buttonType={PrimaryOutline}
         buttonSize={Large}
         customButtonStyle="!w-full"
-        onClick={_ => handleTerminateSSO(method.id)->ignore}
+        onClick={_ => onAuthMethodClick(method)}
       />
     | (MAGIC_LINK, #Magic_Link) =>
       <RenderIf condition={isMagicLinkEnabled() && !isPasswordEnabled()}>
@@ -76,7 +97,7 @@ let make = (~setSelectedAuthId) => {
           buttonType={Primary}
           buttonSize={Large}
           customButtonStyle="!w-full"
-          onClick={_ => handleTerminateSSO(method.id)->ignore}
+          onClick={_ => onAuthMethodClick(method)}
         />
       </RenderIf>
     | (_, _) => React.null

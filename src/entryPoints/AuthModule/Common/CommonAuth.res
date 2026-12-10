@@ -46,7 +46,7 @@ module Header = {
     let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
     let {isSignUpAllowed} = AuthModuleHooks.useAuthMethods()
     let form = ReactFinalForm.useForm()
-    let {email: isMagicLinkEnabled, signupDisabled} =
+    let {email: isMagicLinkEnabled, signupDisabled, authV2} =
       HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
 
@@ -60,7 +60,10 @@ module Header = {
     }
 
     let cardHeaderText = switch authType {
-    | LoginWithPassword | LoginWithEmail => "Hey there, Welcome back!"
+    | LoginWithPassword | LoginWithEmail =>
+      authV2 && authId->LogicUtils.isNonEmptyString
+        ? authId->AuthUtils.getWorkspaceSignInText
+        : "Hey there, Welcome back!"
     | MagicLinkFallback => "Verify your email"
     | SignUP => "Welcome to Hyperswitch"
     | MagicLinkEmailSent

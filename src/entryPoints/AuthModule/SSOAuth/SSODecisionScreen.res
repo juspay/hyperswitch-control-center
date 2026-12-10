@@ -5,6 +5,7 @@ module SSOFromRedirect = {
     open APIUtils
     let updateDetails = useUpdateMethod()
     let getURL = useGetURL()
+    let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
     let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
 
@@ -15,7 +16,11 @@ module SSOFromRedirect = {
         | SSO_FROM_REDIRECT(#Okta(data)) => data->Identity.genericTypeToJson
         | _ => Dict.make()->JSON.Encode.object
         }
-        let ssoUrl = getURL(~entityName=V1(USERS), ~userType=#SIGN_IN_WITH_SSO, ~methodType=Post)
+        let ssoUrl = getURL(
+          ~entityName=V1(USERS),
+          ~userType=authV2 ? #SIGN_IN_WITH_SSO_V2 : #SIGN_IN_WITH_SSO,
+          ~methodType=Post,
+        )
         let response = await updateDetails(ssoUrl, body, Post)
         setAuthStatus(PreLogin(getPreLoginInfo(response)))
       } catch {
@@ -42,13 +47,14 @@ let make = (~auth_id: option<string>) => {
   let url = RescriptReactRouter.useUrl()
   let path = url.path->List.toArray->Array.joinWith("/")
   let (localSSOState, setLocalSSOState) = React.useState(_ => LOADING)
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
   let oktaMethod = () => {
     open LogicUtils
     let dict = url.search->getDictFromUrlSearchParams
     let okta = {
-      code: dict->Dict.get("code"),
-      state: dict->Dict.get("state"),
+      code: dict->Dict.get("code")->Option.map(decodeURIComponent),
+      state: dict->Dict.get("state")->Option.map(decodeURIComponent),
     }
     setLocalSSOState(_ => SSO_FROM_REDIRECT(#Okta(okta)))
   }
@@ -56,7 +62,14 @@ let make = (~auth_id: option<string>) => {
   React.useEffect(() => {
     switch (url.path, auth_id) {
     | (list{"redirect", "oidc", "okta"}, _) => oktaMethod()
-    | (_, Some(str)) => Window.Location.replace(`${Window.env.apiBaseUrl}/user/auth/url?id=${str}`)
+    | (list{"redirect", "oidc", "google" | "microsoft_entra_id"}, _) if authV2 => oktaMethod()
+    | (_, Some(str)) =>
+      if authV2 {
+        let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+        Window.Location.replace(SSOUtils.getSsoAuthUrlV2(~ssoType=str, ~authId))
+      } else {
+        Window.Location.replace(`${Window.env.apiBaseUrl}/user/auth/url?id=${str}`)
+      }
     | _ => ()
     }
     None

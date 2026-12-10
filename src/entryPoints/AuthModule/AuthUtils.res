@@ -75,6 +75,20 @@ let defaultListOfAuth: array<SSOTypes.authMethodResponseType> = [
   },
 ]
 
+let defaultListOfAuthV2: array<SSOTypes.authMethodResponseType> = [
+  {
+    id: None,
+    auth_id: "defaultmagicLinkId",
+    auth_method: {
+      \"type": MAGIC_LINK,
+      name: #Magic_Link,
+    },
+    allow_signup: true,
+  },
+]
+
+let getWorkspaceSignInText = authId => `Sign in to ${authId}`
+
 let redirectToLogin = () => {
   open HyperSwitchEntryUtils
   open GlobalVars

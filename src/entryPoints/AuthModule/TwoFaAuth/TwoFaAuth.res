@@ -46,12 +46,25 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   }
   let getUserWithEmail = async body => {
     try {
-      let url = getURL(
-        ~entityName=V1(USERS),
-        ~userType=#CONNECT_ACCOUNT,
-        ~methodType=Post,
-        ~queryParameters=Some(`auth_id=${authId}&domain=${domain}&theme_id=${themeId}`), // todo: domain shall be removed from query params later
-      )
+      let url = if featureFlagValues.authV2 {
+        getURL(
+          ~entityName=V1(USERS),
+          ~userType=#CONNECT_ACCOUNT_V2,
+          ~methodType=Post,
+          ~queryParameters=Some(
+            authId->isNonEmptyString
+              ? `auth_owner_name=${authId}&theme_id=${themeId}`
+              : `theme_id=${themeId}`,
+          ),
+        )
+      } else {
+        getURL(
+          ~entityName=V1(USERS),
+          ~userType=#CONNECT_ACCOUNT,
+          ~methodType=Post,
+          ~queryParameters=Some(`auth_id=${authId}&domain=${domain}&theme_id=${themeId}`), // todo: domain shall be removed from query params later
+        )
+      }
       let res = await updateDetails(url, body, Post)
       let valuesDict = res->getDictFromJsonObject
       let magicLinkSent = valuesDict->LogicUtils.getBool("is_email_sent", false)
@@ -317,7 +330,10 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
               </RenderIf>
             </>
 
-          | LoginWithEmail => isMagicLinkEnabled() ? <EmailForm /> : <EmailPasswordForm />
+          | LoginWithEmail =>
+            isMagicLinkEnabled() || featureFlagValues.passwordDisabled
+              ? <EmailForm />
+              : <EmailPasswordForm />
           | MagicLinkFallback => <EmailForm />
           | ResetPassword => <ResetPasswordForm />
           | MagicLinkEmailSent

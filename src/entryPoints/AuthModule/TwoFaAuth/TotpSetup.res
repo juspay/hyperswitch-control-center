@@ -128,6 +128,7 @@ module ConfigureTotpScreen = {
     open TwoFaTypes
 
     let verifyTotpLogic = TotpHooks.useVerifyTotp()
+    let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
     let showToast = ToastAdapter.useShowToast()
     let (otp, setOtp) = React.useState(_ => "")
@@ -143,7 +144,7 @@ module ConfigureTotpScreen = {
           let methodType: Fetch.requestMethod = twoFaStatus === TWO_FA_SET ? Post : Put
           let _ = await verifyTotpLogic(body, methodType)
 
-          if twoFaStatus === TWO_FA_SET {
+          if twoFaStatus === TWO_FA_SET || passwordDisabled {
             terminateTwoFactorAuth(~skip_2fa=false)->ignore
           } else {
             setTwoFaPageState(_ => TwoFaTypes.TOTP_SHOW_RC)
@@ -226,7 +227,7 @@ module ConfigureTotpScreen = {
           <TwoFaElements.TotpInput
             otp setOtp hasError={hasOtpError} isLoginFlow={twoFaStatus === TWO_FA_SET}
           />
-          <RenderIf condition={twoFaStatus === TWO_FA_SET && !showOnlyTotp}>
+          <RenderIf condition={twoFaStatus === TWO_FA_SET && !showOnlyTotp && !passwordDisabled}>
             <p className={`${p2Regular} text-jp-gray-700`}>
               {"Didn't get a code? "->React.string}
               <span

@@ -57,6 +57,9 @@ let make = (~children) => {
     AuthInfoProvider.authStatusContext,
   )
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Success)
+  let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let isWorkspaceLogin = authV2 && authId->isNonEmptyString
 
   let getAuthDetails = () => {
     let preLoginInfo = getPreLoginDetailsFromLocalStorage()
@@ -108,11 +111,18 @@ let make = (~children) => {
     }
   }
 
-  let handleLoginWithSso = id => {
-    switch id {
-    | Some(method_id) =>
-      Window.Location.replace(`${Window.env.apiBaseUrl}/user/auth/url?id=${method_id}`)
-    | _ => ()
+  let handleLoginWithSso = (method: SSOTypes.authMethodResponseType) => {
+    if authV2 {
+      switch method->SSOUtils.getSsoTypeForV2 {
+      | Some(ssoType) => Window.Location.replace(SSOUtils.getSsoAuthUrlV2(~ssoType, ~authId))
+      | None => ()
+      }
+    } else {
+      switch method.id {
+      | Some(method_id) =>
+        Window.Location.replace(`${Window.env.apiBaseUrl}/user/auth/url?id=${method_id}`)
+      | _ => ()
+      }
     }
   }
 
@@ -140,7 +150,10 @@ let make = (~children) => {
       let _ = await fetchAuthMethods()
       setScreenState(_ => Success)
     } catch {
-    | _ => setScreenState(_ => Success)
+    | _ => {
+        AuthUtils.redirectToLogin()
+        setScreenState(_ => Success)
+      }
     }
   }
 
@@ -156,12 +169,12 @@ let make = (~children) => {
     let authMethodType = method.auth_method.\"type"
     let authMethodName = method.auth_method.name
     switch (authMethodType, authMethodName) {
-    | (OPEN_ID_CONNECT, #Okta) | (OPEN_ID_CONNECT, #Google) | (OPEN_ID_CONNECT, #Github) =>
+    | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
-        text={`Continue with ${(authMethodName :> string)}`}
+        text={`Continue with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
         buttonType={PrimaryOutline}
         customButtonStyle="!w-full"
-        onClick={_ => handleLoginWithSso(method.id)}
+        onClick={_ => handleLoginWithSso(method)}
       />
     | (_, _) => React.null
     }
@@ -172,8 +185,13 @@ let make = (~children) => {
     | LoggedOut =>
       <PageLoaderWrapper screenState sectionHeight="h-screen">
         <AuthHeaderWrapper childrenStyle="flex flex-col gap-4">
+          <RenderIf condition={isWorkspaceLogin && !checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
+            <h1 className="font-semibold text-xl md:text-2xl">
+              {authId->AuthUtils.getWorkspaceSignInText->React.string}
+            </h1>
+          </RenderIf>
           <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
-            <TwoFaAuthScreen setAuthStatus />
+            <TwoFaAuthScreen key=authId setAuthStatus />
           </RenderIf>
           <RenderIf condition={checkAuthMethodExists([OPEN_ID_CONNECT])}>
             <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
@@ -186,6 +204,12 @@ let make = (~children) => {
               </React.Fragment>
             )
             ->React.array}
+          </RenderIf>
+          <RenderIf condition={authV2 && authId->isEmptyString}>
+            <WorkspaceLogin />
+          </RenderIf>
+          <RenderIf condition=isWorkspaceLogin>
+            <WorkspaceLogin.UseDifferentWorkspace />
           </RenderIf>
         </AuthHeaderWrapper>
       </PageLoaderWrapper>
