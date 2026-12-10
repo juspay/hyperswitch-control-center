@@ -23,11 +23,7 @@ let useAuthMethods = (): authMethodProps => {
 
   let {authMethods, setAuthMethods} = React.useContext(AuthInfoProvider.authStatusContext)
 
-  let removePasswordMethods = (methods: array<SSOTypes.authMethodResponseType>) =>
-    featureFlagValues.passwordDisabled
-      ? methods->Array.filter(method => method.auth_method.\"type" != PASSWORD)
-      : methods
-
+  let {passwordDisabled} = featureFlagValues
   let fetchAuthMethodsV1 = async () => {
     try {
       let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
@@ -55,9 +51,12 @@ let useAuthMethods = (): authMethodProps => {
         })
         typedvalue
       }
-      setAuthMethods(_ => methods->removePasswordMethods)
+      setAuthMethods(_ => methods->SSOUtils.removePasswordMethods(~passwordDisabled))
     } catch {
-    | Exn.Error(_) => setAuthMethods(_ => AuthUtils.defaultListOfAuth->removePasswordMethods)
+    | Exn.Error(_) =>
+      setAuthMethods(_ =>
+        AuthUtils.defaultListOfAuth->SSOUtils.removePasswordMethods(~passwordDisabled)
+      )
     }
   }
 

@@ -4,17 +4,13 @@ module UseDifferentWorkspace = {
     let {fetchAuthMethods} = AuthModuleHooks.useAuthMethods()
 
     let leaveWorkspace = async () => {
-      try {
-        HyperSwitchEntryUtils.removeAuthIdFromSession()
-        let _ = await fetchAuthMethods()
-        AuthUtils.redirectToLogin()
-      } catch {
-      | _ => AuthUtils.redirectToLogin()
-      }
+      HyperSwitchEntryUtils.removeAuthIdFromSession()
+      let _ = await fetchAuthMethods()
+      AuthUtils.redirectToLogin()
     }
 
     <div
-      className="text-sm text-center text-grey-650 cursor-pointer hover:underline underline-offset-2"
+      className={`${Typography.body.md.regular} text-center text-grey-650 cursor-pointer hover:underline underline-offset-2`}
       onClick={_ => leaveWorkspace()->ignore}>
       {"Use a different workspace"->React.string}
     </div>
@@ -27,14 +23,11 @@ let make = () => {
   open CommonAuthForm
   let {fetchAuthMethods} = AuthModuleHooks.useAuthMethods()
   let (showWorkspaceInput, setShowWorkspaceInput) = React.useState(_ => false)
-  let (buttonState, setButtonState) = React.useState(_ => Button.Normal)
 
   let onSubmit = async (values, _) => {
     try {
-      setButtonState(_ => Button.Loading)
       HyperSwitchEntryUtils.setAuthIdInSession(values->SSOUtils.getWorkspaceNameFromValues)
       let _ = await fetchAuthMethods()
-      setButtonState(_ => Button.Normal)
       AuthUtils.redirectToLogin()
       Nullable.null
     } catch {
@@ -45,8 +38,9 @@ let make = () => {
         | UR_70 => "Workspace not found"
         | _ => "Something went wrong, Try again"
         }
-        setButtonState(_ => Button.Normal)
-        [("workspace", errorMessage->JSON.Encode.string)]->getJsonFromArrayOfJson->Nullable.make
+        [(CommonInputFields.workspaceFieldName, errorMessage->JSON.Encode.string)]
+        ->getJsonFromArrayOfJson
+        ->Nullable.make
       }
     }
   }
@@ -65,12 +59,13 @@ let make = () => {
             <FormRenderer.FieldRenderer
               field=CommonInputFields.workspaceField labelClass fieldWrapperClass
             />
-            <Button
+            <FormRenderer.SubmitButton
               text="Continue with Workspace"
               buttonType={PrimaryOutline}
-              buttonState
-              type_="submit"
-              customButtonStyle="!w-full"
+              customSubmitButtonStyle="!w-full"
+              userInteractionRequired=true
+              showToolTip=false
+              loadingText="Loading..."
             />
           </form>}
       />

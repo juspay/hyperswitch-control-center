@@ -151,7 +151,7 @@ let make = (~children) => {
       setScreenState(_ => Success)
     } catch {
     | _ => {
-        AuthUtils.redirectToLogin()
+        redirectToLogin()
         setScreenState(_ => Success)
       }
     }
@@ -187,7 +187,7 @@ let make = (~children) => {
         <AuthHeaderWrapper childrenStyle="flex flex-col gap-4">
           <RenderIf condition={isWorkspaceLogin && !checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
             <h1 className="font-semibold text-xl md:text-2xl">
-              {authId->AuthUtils.getWorkspaceSignInText->React.string}
+              {authId->getWorkspaceSignInText->React.string}
             </h1>
           </RenderIf>
           <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>

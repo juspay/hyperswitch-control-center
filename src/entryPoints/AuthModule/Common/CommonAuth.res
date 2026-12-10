@@ -43,6 +43,7 @@ module Header = {
   @react.component
   let make = (~authType, ~setAuthType, ~email) => {
     open CommonAuthTypes
+    open LogicUtils
     let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
     let {isSignUpAllowed} = AuthModuleHooks.useAuthMethods()
     let form = ReactFinalForm.useForm()
@@ -61,7 +62,7 @@ module Header = {
 
     let cardHeaderText = switch authType {
     | LoginWithPassword | LoginWithEmail =>
-      authV2 && authId->LogicUtils.isNonEmptyString
+      authV2 && authId->isNonEmptyString
         ? authId->AuthUtils.getWorkspaceSignInText
         : "Hey there, Welcome back!"
     | MagicLinkFallback => "Verify your email"

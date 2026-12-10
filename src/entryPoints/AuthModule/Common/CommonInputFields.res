@@ -17,9 +17,11 @@ let emailField = FormRenderer.makeFieldInfo(
     ),
 )
 
+let workspaceFieldName = "workspace"
+
 let workspaceField = FormRenderer.makeFieldInfo(
   ~label="Workspace",
-  ~name="workspace",
+  ~name=workspaceFieldName,
   ~placeholder="Enter your Workspace",
   ~isRequired=false,
   ~customInput=InputFields.textInput(~autoComplete="off", ~autoFocus=true),

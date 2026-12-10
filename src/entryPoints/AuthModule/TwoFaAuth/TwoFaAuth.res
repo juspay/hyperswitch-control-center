@@ -40,6 +40,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
     | UR_16 => "Please use a valid email"
     | UR_01 => "Incorrect email or password"
     | UR_67 => "Account locked after too many failed sign in attempts. Please try again later"
+    | UR_70 => "Workspace not found"
     | FE_429 => error.message
     | _ => "Register failed, Try again"
     }
@@ -53,7 +54,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
           ~methodType=Post,
           ~queryParameters=Some(
             authId->isNonEmptyString
-              ? `auth_owner_name=${authId}&theme_id=${themeId}`
+              ? `auth_owner_name=${authId->encodeURIComponent}&theme_id=${themeId}`
               : `theme_id=${themeId}`,
           ),
         )

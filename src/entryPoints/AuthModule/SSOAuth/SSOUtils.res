@@ -67,6 +67,11 @@ let getTypedValueFromAuthConfig = (dict, ~ownerName): SSOTypes.authMethodRespons
   }
 }
 
+let removePasswordMethods = (methods: array<authMethodResponseType>, ~passwordDisabled) =>
+  passwordDisabled
+    ? methods->Array.filter(method => method.auth_method.\"type" != PASSWORD)
+    : methods
+
 let getAuthVariantsFromConfig = (auth_methods, ~ownerName) => {
   open LogicUtils
   auth_methods->Array.map(item => {
@@ -88,13 +93,17 @@ let getSsoTypeForV2 = (method: authMethodResponseType) =>
   }
 
 let getSsoAuthUrlV2 = (~ssoType, ~authId) =>
-  `${Window.env.apiBaseUrl}/user/auth/v2/url?sso_type=${ssoType}&auth_owner_name=${authId}`
+  `${Window.env.apiBaseUrl}/user/auth/v2/url?sso_type=${ssoType}&auth_owner_name=${authId->encodeURIComponent}`
 
 let isValidWorkspaceName = name => %re("/^[a-z0-9._-]{1,64}$/")->RegExp.test(name)
 
 let getWorkspaceNameFromValues = values => {
   open LogicUtils
-  values->getDictFromJsonObject->getString("workspace", "")->String.trim->String.toLowerCase
+  values
+  ->getDictFromJsonObject
+  ->getString(CommonInputFields.workspaceFieldName, "")
+  ->String.trim
+  ->String.toLowerCase
 }
 
 let validateWorkspaceForm = values => {
@@ -102,9 +111,15 @@ let validateWorkspaceForm = values => {
   let errors = Dict.make()
   let name = values->getWorkspaceNameFromValues
   if name->isEmptyString {
-    errors->Dict.set("workspace", "Please enter your Workspace"->JSON.Encode.string)
+    errors->Dict.set(
+      CommonInputFields.workspaceFieldName,
+      "Please enter your Workspace"->JSON.Encode.string,
+    )
   } else if !(name->isValidWorkspaceName) {
-    errors->Dict.set("workspace", "Please enter valid Workspace"->JSON.Encode.string)
+    errors->Dict.set(
+      CommonInputFields.workspaceFieldName,
+      "Please enter valid Workspace"->JSON.Encode.string,
+    )
   }
   errors->JSON.Encode.object
 }
@@ -112,8 +127,11 @@ let validateWorkspaceForm = values => {
 let getAuthSelectV2Body = (method: authMethodResponseType, ~authId) => {
   open LogicUtils
   let authType = switch method->getSsoTypeForV2 {
-  | Some(ssoType) => [("type", "sso"->JSON.Encode.string), ("value", ssoType->JSON.Encode.string)]
-  | None => [("type", "magic_link"->JSON.Encode.string)]
+  | Some(ssoType) => [
+      ("type", (#sso: authConfigTypes :> string)->JSON.Encode.string),
+      ("value", ssoType->JSON.Encode.string),
+    ]
+  | None => [("type", (#magic_link: authConfigTypes :> string)->JSON.Encode.string)]
   }
   let body = [("auth_type", authType->getJsonFromArrayOfJson)]->Dict.fromArray
   body->setOptionString("auth_owner_name", authId->getNonEmptyString)
