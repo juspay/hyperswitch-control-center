@@ -156,11 +156,7 @@ test.describe("Visual Testing - Analytics", () => {
       // NoData custom UI while the page shell still renders.
       await signupAndLogin(page, mockInsightsEmptyAnalytics, {
         new_analytics: true,
-        new_analytics_smart_retries: true,
-        new_analytics_refunds: true,
         sample_data_analytics: true,
-        new_analytics_filters: false,
-        granularity: false,
       });
 
       const homePage = new HomePage(page);
@@ -202,11 +198,7 @@ test.describe("Visual Testing - Analytics", () => {
       // Insights (New Analytics) is gated behind the new_analytics flag family.
       await signupAndLogin(page, mockInsightsAnalytics, {
         new_analytics: true,
-        new_analytics_smart_retries: true,
-        new_analytics_refunds: true,
         sample_data_analytics: true,
-        new_analytics_filters: false,
-        granularity: false,
       });
 
       const homePage = new HomePage(page);
@@ -282,11 +274,7 @@ test.describe("Visual Testing - Analytics", () => {
       // Smart Retries tab shares the new_analytics flag family with Payments.
       await signupAndLogin(page, mockInsightsAnalytics, {
         new_analytics: true,
-        new_analytics_smart_retries: true,
-        new_analytics_refunds: true,
         sample_data_analytics: true,
-        new_analytics_filters: false,
-        granularity: false,
       });
 
       const homePage = new HomePage(page);
@@ -324,11 +312,7 @@ test.describe("Visual Testing - Analytics", () => {
       // Refunds tab shares the new_analytics flag family with Payments.
       await signupAndLogin(page, mockInsightsAnalytics, {
         new_analytics: true,
-        new_analytics_smart_retries: true,
-        new_analytics_refunds: true,
         sample_data_analytics: true,
-        new_analytics_filters: false,
-        granularity: false,
       });
 
       const homePage = new HomePage(page);

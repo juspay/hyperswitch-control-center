@@ -1,3 +1,5 @@
+let userInfoStorageKey = "USER_INFO"
+
 let getAuthInfo = json => {
   open LogicUtils
   open AuthProviderTypes
@@ -48,7 +50,7 @@ let getPreLoginDetailsFromLocalStorage = () => {
 
 let getUserInfoDetailsFromLocalStorage = () => {
   open LogicUtils
-  let json = LocalStorage.getItem("USER_INFO")->getValFromNullableValue("")->safeParse
+  let json = LocalStorage.getItem(userInfoStorageKey)->getValFromNullableValue("")->safeParse
   json->getAuthInfo
 }
 

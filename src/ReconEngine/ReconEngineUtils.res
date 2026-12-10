@@ -1233,6 +1233,39 @@ let linkingProcessorStatusItemToObjMapper = (dict): processorQueueStatus => {
   }
 }
 
+let combineFlows = (
+  linking: option<processorQueueStatus>,
+  flow: option<processorQueueStatus>,
+): option<processorQueueStatus> => {
+  switch (linking, flow) {
+  | (Some(linking), Some(flow)) =>
+    let hasUnknownStatus =
+      linking.processor_status == UnknownReconProcessorStatus ||
+        flow.processor_status == UnknownReconProcessorStatus
+
+    if !hasUnknownStatus {
+      let bothRunning = linking.processor_status == Running && flow.processor_status == Running
+
+      Some({
+        processor_status: bothRunning ? Running : Stopped,
+        pending_entries: linking.pending_entries + flow.pending_entries,
+      })
+    } else {
+      None
+    }
+  | _ => None
+  }
+}
+
+let flowProcessorStatusItemToObjMapper = (dict): processorQueueStatus => {
+  {
+    processor_status: dict
+    ->getString("processor_status", "")
+    ->getReconProcessorStatusVariantFromString,
+    pending_entries: dict->getInt("pending_entry_links", 0),
+  }
+}
+
 let reconBusinessProfileItemToObjMapper = (dict): reconBusinessProfileType => {
   {
     profile_id: dict->getString("profile_id", ""),
