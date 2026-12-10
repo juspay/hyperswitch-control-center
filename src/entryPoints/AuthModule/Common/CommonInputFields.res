@@ -17,6 +17,14 @@ let emailField = FormRenderer.makeFieldInfo(
     ),
 )
 
+let workspaceField = FormRenderer.makeFieldInfo(
+  ~label="Workspace",
+  ~name="workspace",
+  ~placeholder="Enter your Workspace",
+  ~isRequired=false,
+  ~customInput=InputFields.textInput(~autoComplete="off", ~autoFocus=true),
+)
+
 let oldPasswordField = FormRenderer.makeFieldInfo(
   ~label="Old Password",
   ~name="old_password",

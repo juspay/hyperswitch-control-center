@@ -92,6 +92,23 @@ let getSsoAuthUrlV2 = (~ssoType, ~authId) =>
 
 let isValidWorkspaceName = name => %re("/^[a-z0-9._-]{1,64}$/")->RegExp.test(name)
 
+let getWorkspaceNameFromValues = values => {
+  open LogicUtils
+  values->getDictFromJsonObject->getString("workspace", "")->String.trim->String.toLowerCase
+}
+
+let validateWorkspaceForm = values => {
+  open LogicUtils
+  let errors = Dict.make()
+  let name = values->getWorkspaceNameFromValues
+  if name->isEmptyString {
+    errors->Dict.set("workspace", "Please enter your Workspace"->JSON.Encode.string)
+  } else if !(name->isValidWorkspaceName) {
+    errors->Dict.set("workspace", "Please enter valid Workspace"->JSON.Encode.string)
+  }
+  errors->JSON.Encode.object
+}
+
 let getAuthSelectV2Body = (method: authMethodResponseType, ~authId) => {
   open LogicUtils
   let authType = switch method->getSsoTypeForV2 {
