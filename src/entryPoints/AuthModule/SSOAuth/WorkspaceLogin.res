@@ -30,7 +30,7 @@ let make = () => {
   let (workspaceError, setWorkspaceError) = React.useState(_ => "")
   let (buttonState, setButtonState) = React.useState(_ => Button.Normal)
 
-  let onContinueWithSso = async () => {
+  let onContinueWithWorkspace = async () => {
     let name = workspaceName->String.trim->String.toLowerCase
     if !showWorkspaceInput {
       setShowWorkspaceInput(_ => true)
@@ -71,7 +71,7 @@ let make = () => {
         className="flex flex-col gap-1"
         onSubmit={ev => {
           ev->ReactEvent.Form.preventDefault
-          onContinueWithSso()->ignore
+          onContinueWithWorkspace()->ignore
         }}>
         <FormRenderer.FieldWrapper
           label="Workspace"
@@ -101,11 +101,11 @@ let make = () => {
       </form>
     </RenderIf>
     <Button
-      text="Continue with SSO"
+      text="Continue with Workspace"
       buttonType={PrimaryOutline}
       buttonState
       customButtonStyle="!w-full"
-      onClick={_ => onContinueWithSso()->ignore}
+      onClick={_ => onContinueWithWorkspace()->ignore}
     />
   </>
 }
