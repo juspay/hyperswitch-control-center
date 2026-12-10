@@ -132,8 +132,7 @@ module Indicator = {
           </RenderIf>
           <RenderIf condition={hasReconStatus && hasFlowsStatus}>
             <span
-              ariaHidden=true
-              className="w-px shrink-0 self-stretch my-1 bg-nd_gray-300 dark:bg-nd_gray-600 sm:my-2"
+              ariaHidden=true className="w-px shrink-0 self-stretch my-1 bg-nd_gray-300 sm:my-2"
             />
           </RenderIf>
           <RenderIf condition=hasFlowsStatus>
