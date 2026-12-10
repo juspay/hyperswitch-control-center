@@ -162,6 +162,14 @@ module ConfiguratorForm = {
     )
     let updateBusinessProfile = BusinessProfileHook.useUpdateBusinessProfile()
 
+    let savedThemeConfigJson = React.useMemo(
+      () =>
+        businessProfileRecoilVal.payment_link_config->getStyleConfigJsonString(
+          ~styleId=selectedStyleId,
+        ),
+      (businessProfileRecoilVal.payment_link_config, selectedStyleId),
+    )
+
     let generatePreview = (~values) => {
       let publishableKey = merchantDetailsTypedValue.publishable_key
       try {
@@ -301,8 +309,22 @@ module ConfiguratorForm = {
     <RenderIf condition={selectedStyleId->isNonEmptyString}>
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8 w-full bg-white rounded-lg">
         <div className="flex flex-col">
-          <div className={`flex items-center text-nd_gray-700 ${body.xl.semibold} h-10 mb-3`}>
-            {"Payment Link Settings"->React.string}
+          <div className="flex items-center justify-between h-10 mb-3">
+            <div className={`text-nd_gray-700 ${body.xl.semibold}`}>
+              {"Payment Link Settings"->React.string}
+            </div>
+            {savedThemeConfigJson->Option.mapOr(React.null, json =>
+              <Button
+                text="Copy Theme Config JSON"
+                leftIcon={CustomIcon(<Icon name="nd-copy" className="cursor-pointer" />)}
+                buttonType=Secondary
+                buttonSize=Small
+                onClick={_ => {
+                  Clipboard.writeText(json)
+                  showToast(~message="Copied to Clipboard!", ~toastType=ToastSuccess)
+                }}
+              />
+            )}
           </div>
           <Form formClass="space-y-4" initialValues onSubmit=handleSave>
             <HelperComponents.AutoSubmitter
@@ -475,7 +497,7 @@ module CreateNewStyleID = {
     let updateBusinessProfile = BusinessProfileHook.useUpdateBusinessProfile()
 
     let styleIdField = makeFieldInfo(
-      ~label="Payment Link Config ID",
+      ~label="Payment Link Style ID",
       ~name="payment_link_config_id",
       ~customInput=(~input, ~placeholder as _) =>
         InputFields.textInput()(
@@ -487,7 +509,7 @@ module CreateNewStyleID = {
               ->Identity.stringToFormReactEvent
               ->input.onChange,
           },
-          ~placeholder="Eg: my_payment_link_config_id",
+          ~placeholder="Eg: my_payment_link_style_id",
         ),
       ~isRequired=true,
     )
@@ -504,14 +526,14 @@ module CreateNewStyleID = {
         styleId->isNonEmptyString ? setSelectedStyleId(_ => styleId) : ()
         showToast(
           ~toastType=ToastSuccess,
-          ~message="Payment Link Config ID Created Successfully!",
+          ~message="Payment Link Style ID Created Successfully!",
           ~autoClose=true,
         )
       } catch {
       | Exn.Error(_) =>
         showToast(
           ~toastType=ToastError,
-          ~message="Failed to create new Payment Link Config ID. Please try again.",
+          ~message="Failed to create new Payment Link Style ID. Please try again.",
           ~autoClose=true,
         )
       }
@@ -522,7 +544,7 @@ module CreateNewStyleID = {
       <>
         <div className="pt-3 m-3 flex justify-between">
           <CardUtils.CardHeader
-            heading="Create a new Payment Link Config ID"
+            heading="Create a new Payment Link Style ID"
             subHeading=""
             customSubHeadingStyle="w-full !max-w-none pr-10"
             customHeadingStyle="text-black"
@@ -551,7 +573,7 @@ module CreateNewStyleID = {
             </div>
             <hr className="mt-4" />
             <div className="flex justify-end w-full p-3">
-              <SubmitButton text="Create Payment Link Config ID" buttonSize=Small />
+              <SubmitButton text="Create Payment Link Style ID" buttonSize=Small />
             </div>
           </div>
         </Form>
@@ -641,18 +663,18 @@ module StyleIdSelection = {
 
     <div>
       <div className={`text-nd_gray-700 py-2 ${body.md.medium}`}>
-        {"Select Payment Link Config ID"->React.string}
+        {"Select Payment Link Style ID"->React.string}
       </div>
       <SelectBoxAdapter.BaseDropdown
         allowMultiSelect=false
-        buttonText="Select Payment Link Config ID"
+        buttonText="Select Payment Link Style ID"
         input
         deselectDisable=true
         options={availableStyles}
         hideMultiSelectButtons=true
         marginTop="mt-12"
         searchable=true
-        searchInputPlaceHolder="Search Payment Link Config ID"
+        searchInputPlaceHolder="Search Payment Link Style ID"
         buttonType=SecondaryFilled
         customButtonStyle="!w-40"
         customDropdownOuterClass="!border-none"
@@ -720,7 +742,7 @@ let make = () => {
         <RenderIf condition={selectedStyleId->isEmptyString}>
           <NoDataFound
             customCssClass="my-6"
-            message="Please select a Payment Link Config ID to Configure and Preview"
+            message="Please select a Payment Link Style ID to Configure and Preview"
             renderType=Painting
           />
         </RenderIf>

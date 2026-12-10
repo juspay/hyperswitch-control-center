@@ -5,6 +5,7 @@ let defaultStyleId = (Default: PaymentLinkThemeConfiguratorTypes.styleType :> st
 let defaultPaymentLinkTheme = "#006DF9"
 let styleIdMaxLength = 32
 let styleIdRegex = RegExp.fromString("^([a-zA-Z0-9_\\s-]+)$")
+let errorTextClass = `text-nd_red-500 ${Typography.body.sm.medium}`
 
 let showCardTermsOptions: array<SelectBox.dropdownOption> = [
   Always,
@@ -594,7 +595,11 @@ let getThemeValueOrDefault = formValuesDict => {
   themeValue->isNonEmptyString ? themeValue : defaultPaymentLinkTheme
 }
 
-let constructBusinessProfileBody = (~paymentLinkConfig, ~styleID) => {
+let constructBusinessProfileBody = (
+  ~paymentLinkConfig,
+  ~styleID,
+  ~styleConfigJson=Dict.make()->JSON.Encode.object,
+) => {
   open BusinessProfileInterfaceUtils
 
   let paymentLinkConfig = paymentLinkConfig->Option.getOr(paymentLinkConfigMapper(Dict.make()))
@@ -602,7 +607,7 @@ let constructBusinessProfileBody = (~paymentLinkConfig, ~styleID) => {
     paymentLinkConfig.business_specific_configs->Option.getOr(JSON.Encode.null)
   let businessSpecificConfigsDict = businessSpecificConfigs->getDictFromJsonObject
   let updatedBusinessSpecificDict = Dict.copy(businessSpecificConfigsDict)
-  updatedBusinessSpecificDict->Dict.set(styleID, Dict.make()->JSON.Encode.object)
+  updatedBusinessSpecificDict->Dict.set(styleID, styleConfigJson)
 
   {
     ...paymentLinkConfig,
@@ -644,6 +649,23 @@ let constructBusinessProfileBodyFromJson = (~json, ~paymentLinkConfig, ~styleID)
     business_specific_configs: Some(updatedBusinessSpecificDict->JSON.Encode.object),
   }
 }
+
+let getBusinessSpecificConfigsDict = (
+  paymentLinkConfig: option<BusinessProfileInterfaceTypes.paymentLinkConfig>,
+) =>
+  paymentLinkConfig
+  ->Option.flatMap(config => config.business_specific_configs)
+  ->Option.getOr(JSON.Encode.null)
+  ->getDictFromJsonObject
+
+let getExistingStyleIds = paymentLinkConfig =>
+  paymentLinkConfig->getBusinessSpecificConfigsDict->Dict.keysToArray
+
+let getStyleConfigJsonString = (paymentLinkConfig, ~styleId) =>
+  paymentLinkConfig
+  ->getBusinessSpecificConfigsDict
+  ->getOptionValFromDict(styleId)
+  ->Option.map(json => json->JSON.stringifyWithIndent(2))
 
 let generateWasmPayload = (
   ~paymentDetails,
@@ -717,27 +739,40 @@ let generateWasmPayload = (
   }
 }
 
+let getStyleIdFormatError = styleId =>
+  if styleId->isEmptyString {
+    "Payment Link Style ID name cannot be empty"
+  } else if styleId->String.length > styleIdMaxLength {
+    `Payment Link Style ID name cannot exceed ${styleIdMaxLength->Int.toString} characters`
+  } else if !RegExp.test(styleIdRegex, styleId) {
+    "Payment Link Style ID name should not contain special characters"
+  } else {
+    ""
+  }
+
 let validateStyleIdForm = (values: JSON.t) => {
   let errors = Dict.make()
 
   let styleId = values->getDictFromJsonObject->getString("payment_link_config_id", "")->String.trim
 
-  let isDefault = styleId == defaultStyleId
-  let errorMessage = if styleId->isEmptyString {
-    "Payment Link Config ID name cannot be empty"
-  } else if styleId->String.length > styleIdMaxLength {
-    "Payment Link Config ID name cannot exceed 32 characters"
-  } else if !RegExp.test(styleIdRegex, styleId) {
-    "Payment Link Config ID name should not contain special characters"
-  } else if isDefault {
-    "Payment Link Config ID with this name already exists in this organization"
-  } else {
-    ""
-  }
+  let formatError = getStyleIdFormatError(styleId)
+  let errorMessage =
+    formatError->isEmptyString && styleId == defaultStyleId
+      ? "Payment Link Style ID with this name already exists in this organization"
+      : formatError
 
   if errorMessage->isNonEmptyString {
     Dict.set(errors, "payment_link_config_id", errorMessage->JSON.Encode.string)
   }
 
   errors->JSON.Encode.object
+}
+
+let validateNewProductionConfigId = (~configId, ~existingIds) => {
+  let trimmedId = configId->String.trim
+  let formatError = getStyleIdFormatError(trimmedId)
+
+  formatError->isEmptyString && existingIds->Array.includes(trimmedId)
+    ? `"${trimmedId}" already exists.`
+    : formatError
 }

@@ -7,6 +7,7 @@ let make = () => {
   let businessProfileRecoilVal = Recoil.useRecoilValueFromAtom(
     HyperswitchAtom.businessProfileFromIdAtomInterface,
   )
+  let isLiveMode = (HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom).isLiveMode
   let {setPaymentResult, setInitialValuesForCheckoutForm} = React.useContext(
     SDKProvider.defaultContext,
   )
@@ -14,9 +15,10 @@ let make = () => {
     ~retainInList=PaymentProcessor,
   )
 
-  let subtitle = switch currentStep {
-  | Checkout => "Edit details for your payment link"
-  | Configurator => "Configure and Preview payment link theme"
+  let subtitle = switch (isLiveMode, currentStep) {
+  | (true, _) => "Apply a Payment Link Style from Sandbox to this production profile"
+  | (false, Checkout) => "Edit details for your payment link"
+  | (false, Configurator) => "Configure and Preview payment link theme"
   }
 
   React.useEffect(() => {
@@ -47,12 +49,13 @@ let make = () => {
   <div className="flex flex-col gap-8">
     <div className="flex justify-between items-center">
       <PageUtils.PageHeading title="Payment Link Theme Configuration" subTitle={subtitle} />
-      <RenderIf condition={currentStep == Configurator}>
+      <RenderIf condition={!isLiveMode && currentStep == Configurator}>
         <Button text="Edit checkout details" onClick={_ => setCurrentStep(_ => Checkout)} />
       </RenderIf>
     </div>
-    {switch currentStep {
-    | Checkout =>
+    {switch (isLiveMode, currentStep) {
+    | (true, _) => <PaymentLinkThemeConfiguratorProduction />
+    | (false, Checkout) =>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div>
           <RenderIf condition={paymentConnectorList->LogicUtils.isEmptyArray}>
@@ -79,7 +82,7 @@ let make = () => {
           />
         </div>
       </div>
-    | Configurator => <PaymentLinkThemeConfiguratorTool />
+    | (false, Configurator) => <PaymentLinkThemeConfiguratorTool />
     }}
   </div>
 }
