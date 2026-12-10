@@ -630,11 +630,6 @@ module TableHeadingRow = {
   }
 }
 
-// Caps a table so its bottom edge (with the horizontal scrollbar) and the pagination below it fit in
-// the viewport, so wide tables can be scrolled sideways without scrolling the page first. The top is
-// measured as if every ancestor were scrolled to the top, so the cap only changes with the layout
-// above the table, not while scrolling. Tables that start below the fold (e.g. on detail pages) and
-// tables inside an iframe (the embedded app, whose frame is sized to its content) are left uncapped.
 let useViewportFitHeight = (ref: React.ref<Nullable.t<Dom.element>>, ~enabled) => {
   let (maxHeight, setMaxHeight) = React.useState(_ => "")
 
@@ -665,7 +660,10 @@ let useViewportFitHeight = (ref: React.ref<Nullable.t<Dom.element>>, ~enabled) =
         ->Option.forEach(body => observer->DOMUtils.observeElement(body))
         Some(() => observer->DOMUtils.disconnectObserver)
       }
-    | _ => None
+    | _ => {
+        setMaxHeight(_ => "")
+        None
+      }
     }
   }, [enabled])
 
@@ -863,8 +861,6 @@ let make = (
   }
 
   let tableContainerRef = React.useRef(Nullable.null)
-  // Frozen and customise-column tables render outside the scroll area, and column-filter and
-  // min-height tables turn the scroll area off, so none of them can scroll vertically inside the cap.
   let viewportFitHeight = useViewportFitHeight(
     tableContainerRef,
     ~enabled=fitToViewport &&
@@ -877,8 +873,6 @@ let make = (
   )
   let maxTableHeight =
     maxTableHeight->LogicUtils.isNonEmptyString ? maxTableHeight : viewportFitHeight
-  // A capped table scrolls vertically inside itself, so its horizontal scrollbar stays in view
-  // and the header is pinned to the top of the scroll area.
   let isHeightCapped = maxTableHeight->LogicUtils.isNonEmptyString
 
   let renderTableHeadingRow = (headingArray, isFrozen, isCustomiseColumn, lastHeadingClass) => {
