@@ -70,6 +70,8 @@ jobs:
 
   setup:
     needs: changes
+    # Still validate the build if filtering fails, but respect cancellation.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
 
     steps:
@@ -355,7 +357,7 @@ jobs:
 
   playwright-gate:
     # Require this stable check instead of the dynamically expanded shard checks.
-    name: Playwright gate
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.shard != 'all' && 'Playwright partial-run gate' || 'Playwright gate' }}
     needs: [changes, setup, playwright-tests, visual-tests]
     if: always()
     runs-on: ubuntu-latest

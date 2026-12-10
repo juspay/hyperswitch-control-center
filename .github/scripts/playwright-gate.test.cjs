@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
+const { runInNewContext } = require("node:vm");
 const YAML = require("yaml");
 
 const workflow = YAML.parse(
@@ -14,7 +15,6 @@ const workflow = YAML.parse(
 const gate = workflow.jobs["playwright-gate"];
 
 test("gate always runs and depends on all required jobs", () => {
-  assert.equal(gate.name, "Playwright gate");
   assert.equal(gate.if, "always()");
   assert.deepEqual(gate.needs, [
     "changes",
@@ -25,7 +25,7 @@ test("gate always runs and depends on all required jobs", () => {
 });
 
 test("build runs independently of the Recon filter; browser suites remain conditional", () => {
-  assert.equal(workflow.jobs.setup.if, undefined);
+  assert.equal(workflow.jobs.setup.if, "${{ !cancelled() }}");
   assert.ok(
     workflow.jobs.setup.steps.some(
       (step) => step.run === "npm run build:test" && !step.if,
@@ -39,6 +39,23 @@ test("build runs independently of the Recon filter; browser suites remain condit
         "needs.changes.outputs.run-tests == 'true'",
       ),
     );
+  }
+});
+
+test("partial manual runs cannot publish the required full-suite gate name", () => {
+  const expression = gate.name.slice(3, -2).trim();
+  for (const event of ["pull_request", "merge_group", "workflow_dispatch"]) {
+    for (const shard of ["all", "1", "2", "3", "4"]) {
+      const actual = runInNewContext(expression, {
+        github: { event_name: event },
+        inputs: { shard },
+      });
+      const partial = event === "workflow_dispatch" && shard !== "all";
+      assert.equal(
+        actual,
+        partial ? "Playwright partial-run gate" : "Playwright gate",
+      );
+    }
   }
 });
 
