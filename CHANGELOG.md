@@ -3,6 +3,105 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.09.0
+
+### Miscellaneous Tasks
+
+- Remove payment response hash key from API keys page ([#5846](https://github.com/juspay/hyperswitch-control-center/pull/5846)) ([`053ed47`](https://github.com/juspay/hyperswitch-control-center/commit/053ed4765a97e558f9c01cd2a9cf9cd40717a03b))
+
+**Full Changelog:** [`2026.12.08.0...2026.12.09.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.08.0...2026.12.09.0)
+
+- - -
+
+## 2026.12.08.0
+
+### Bug Fixes
+
+- Normalise domain handling in config server ([#5842](https://github.com/juspay/hyperswitch-control-center/pull/5842)) ([`4376098`](https://github.com/juspay/hyperswitch-control-center/commit/4376098ef0f8c0f927d3c8eb0bd3bbb0e59dc6ec))
+- Reload stale tabs when the session changes in another tab ([#5845](https://github.com/juspay/hyperswitch-control-center/pull/5845)) ([`2ef1d61`](https://github.com/juspay/hyperswitch-control-center/commit/2ef1d614725e91dcd5a097190ca2129d1e51db03))
+
+### Miscellaneous Tasks
+
+- Remove unused feature flags and merge always-on flags ([#5841](https://github.com/juspay/hyperswitch-control-center/pull/5841)) ([`8914ad4`](https://github.com/juspay/hyperswitch-control-center/commit/8914ad493e3da59cffaf9b99571c20d078898fe1))
+
+**Full Changelog:** [`2026.12.07.1...2026.12.08.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.07.1...2026.12.08.0)
+
+- - -
+
+## 2026.12.07.1
+
+### Miscellaneous Tasks
+
+- **deps:** Bump dompurify override to ^3.5.0 ([#5844](https://github.com/juspay/hyperswitch-control-center/pull/5844)) ([`0818429`](https://github.com/juspay/hyperswitch-control-center/commit/0818429cc7db3605b8c5da37340320df9b0d5936))
+
+**Full Changelog:** [`2026.12.07.0...2026.12.07.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.07.0...2026.12.07.1)
+
+- - -
+
+## 2026.12.07.0
+
+### Features
+
+- Add payment response hash key update section ([#5835](https://github.com/juspay/hyperswitch-control-center/pull/5835)) ([`232a6e5`](https://github.com/juspay/hyperswitch-control-center/commit/232a6e54eb957827f555ac1a535be5ef05169dea))
+- Add Payhound connector in dashboard ([#5839](https://github.com/juspay/hyperswitch-control-center/pull/5839)) ([`7d7e5f2`](https://github.com/juspay/hyperswitch-control-center/commit/7d7e5f21a46052fe7b0d9bab0bdebf93b51e75a8))
+
+**Full Changelog:** [`2026.12.04.0...2026.12.07.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.04.0...2026.12.07.0)
+
+- - -
+
+## 2026.12.04.0
+
+### Features
+
+- **fiservcommercehub:** Add Support for Apple Pay and Google Pay Direct & Predecrypted Flow ([#5833](https://github.com/juspay/hyperswitch-control-center/pull/5833)) ([`0264c7a`](https://github.com/juspay/hyperswitch-control-center/commit/0264c7ab6adbd510bd4b1c263d2c58449836cc40))
+- **wasm:** Update the WASM package to add GoTyme payout connector config change ([#5836](https://github.com/juspay/hyperswitch-control-center/pull/5836)) ([`93bc79c`](https://github.com/juspay/hyperswitch-control-center/commit/93bc79c7552689b3851fa0780fb9ce8a1c87a192))
+
+### Bug Fixes
+
+- Inherit sidebar color for API keys icon ([#5838](https://github.com/juspay/hyperswitch-control-center/pull/5838)) ([`ad5f7f4`](https://github.com/juspay/hyperswitch-control-center/commit/ad5f7f42383fbbb1631865eed66d614dcf3b1e19))
+
+### Miscellaneous Tasks
+
+- **deps:** Override vulnerable dev dependencies to patched versions ([#5837](https://github.com/juspay/hyperswitch-control-center/pull/5837)) ([`70a618f`](https://github.com/juspay/hyperswitch-control-center/commit/70a618fab704894f6b4f099327c88579692fc5f8))
+
+**Full Changelog:** [`2026.12.02.0...2026.12.04.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.02.0...2026.12.04.0)
+
+- - -
+
+## 2026.12.02.0
+
+### Bug Fixes
+
+- Validate theme values before applying them ([#5834](https://github.com/juspay/hyperswitch-control-center/pull/5834)) ([`c6d925b`](https://github.com/juspay/hyperswitch-control-center/commit/c6d925ba135e8b033d74f964a8d8f9824d152d2d))
+
+### Miscellaneous Tasks
+
+- **deps:** Bump webpack-dev-middleware to 7.4.6 ([#5832](https://github.com/juspay/hyperswitch-control-center/pull/5832)) ([`520da4f`](https://github.com/juspay/hyperswitch-control-center/commit/520da4f324ef1d5632c27d3ca9628f38dbe7c630))
+
+**Full Changelog:** [`2026.12.01.1...2026.12.02.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.01.1...2026.12.02.0)
+
+- - -
+
+## 2026.12.01.1
+
+### Features
+
+- Google pay resource addition and resource linking integration ([#5827](https://github.com/juspay/hyperswitch-control-center/pull/5827)) ([`0fce93f`](https://github.com/juspay/hyperswitch-control-center/commit/0fce93fcba8b0a1f247cfdbe74cb45b5a4c3d662))
+
+**Full Changelog:** [`2026.12.01.0...2026.12.01.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.01.0...2026.12.01.1)
+
+- - -
+
+## 2026.12.01.0
+
+### Features
+
+- **analytics:** Align explorer calculations with the proposed success and failure definitions ([#5816](https://github.com/juspay/hyperswitch-control-center/pull/5816)) ([`a1cc1c7`](https://github.com/juspay/hyperswitch-control-center/commit/a1cc1c70b2a7fa884cee0c114ff95c666714180b))
+
+**Full Changelog:** [`2026.11.27.1...2026.12.01.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.11.27.1...2026.12.01.0)
+
+- - -
+
 ## 2026.11.27.1
 
 ### Bug Fixes

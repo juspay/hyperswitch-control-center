@@ -152,6 +152,8 @@ let make = (~children, ~isEmbeddableApp=false) => {
     None
   }, [])
 
+  StaleSessionHook.useReloadOnSessionChange(~isEnabled=!isEmbeddableApp)
+
   <Provider
     value={
       state: applicationState,

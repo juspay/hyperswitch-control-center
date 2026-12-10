@@ -1255,6 +1255,15 @@ let useGetURL = () => {
           | Post => Default(`${reconBaseURL}/report/exceptions`)
           | _ => Default("")
           }
+        | #FLOW_CONFIGS =>
+          switch methodType {
+          | Get =>
+            switch queryParameters {
+            | Some(queryParams) => Default(`${reconBaseURL}/flow_configs?${queryParams}`)
+            | None => Default(`${reconBaseURL}/flow_configs`)
+            }
+          | _ => Default("")
+          }
         | #INGESTION_HISTORY =>
           switch methodType {
           | Get =>

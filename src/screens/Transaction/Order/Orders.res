@@ -17,7 +17,6 @@ let make = (~previewOnly=false) => {
   let {
     devOpensearch,
     devAdvancedPaymentsView,
-    devSavedViews,
     transactionView,
     generateReport,
     email,
@@ -288,7 +287,7 @@ let make = (~previewOnly=false) => {
       </div>
 
     let savedViewsAction =
-      <RenderIf condition={devSavedViews && showSavedViews}>
+      <RenderIf condition={showSavedViews}>
         <SavedViewsComponent version entity=savedViewsEntity />
       </RenderIf>
 
@@ -325,7 +324,7 @@ let make = (~previewOnly=false) => {
       }}
       version
     />
-  }, (searchText, version, isAdvancedView, devSavedViews, showSavedViews))
+  }, (searchText, version, isAdvancedView, showSavedViews))
 
   let tableEntity = isAdvancedView
     ? openSearchOrderEntity(merchantId, orgId, ~devSortEnabled)
