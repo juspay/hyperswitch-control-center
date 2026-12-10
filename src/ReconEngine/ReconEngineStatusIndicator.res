@@ -50,7 +50,7 @@ module Indicator = {
     let fetchDetails = useGetMethod(~showErrorToast=false)
     let showToast = ToastAdapter.useShowToast()
     let (reconStatus, setReconStatus) = React.useState(_ => None)
-    let (linkingStatus, setLinkingStatus) = React.useState(_ => None)
+    let (flowsStatus, setFlowsStatus) = React.useState(_ => None)
     let (isFetching, setIsFetching) = React.useState(_ => true)
     let getAbortSignal = AbortControllerHook.useAbortController()
 
@@ -70,7 +70,7 @@ module Indicator = {
         | _ => None
         }
       }
-      let (recon, linking) = await Promise.all2((
+      let (recon, linking, flow) = await Promise.all3((
         fetchStatusItem(
           ~endpoint=#RECON_ENGINE_STATUS,
           ~mapStatus=ReconEngineUtils.reconEngineStatusItemToObjMapper,
@@ -79,21 +79,26 @@ module Indicator = {
           ~endpoint=#LINKING_PROCESSOR_STATUS,
           ~mapStatus=ReconEngineUtils.linkingProcessorStatusItemToObjMapper,
         ),
+        fetchStatusItem(
+          ~endpoint=#FLOW_PROCESSOR_STATUS,
+          ~mapStatus=ReconEngineUtils.flowProcessorStatusItemToObjMapper,
+        ),
       ))
       if !(signal->AbortControllerHook.isAborted) {
+        let flows = ReconEngineUtils.combineFlows(linking, flow)
         setReconStatus(previous =>
           switch recon {
           | Some(_) => recon
           | None => previous
           }
         )
-        setLinkingStatus(previous =>
-          switch linking {
-          | Some(_) => linking
+        setFlowsStatus(previous =>
+          switch flows {
+          | Some(_) => flows
           | None => previous
           }
         )
-        if isRefresh && recon->Option.isNone && linking->Option.isNone {
+        if isRefresh && recon->Option.isNone && flows->Option.isNone {
           showToast(
             ~message="Failed to refresh processor statuses. Please try again.",
             ~toastType=ToastError,
@@ -109,8 +114,8 @@ module Indicator = {
     }, [])
 
     let hasReconStatus = reconStatus->Option.isSome
-    let hasLinkingStatus = linkingStatus->Option.isSome
-    let hasStatus = hasReconStatus || hasLinkingStatus
+    let hasFlowsStatus = flowsStatus->Option.isSome
+    let hasStatus = hasReconStatus || hasFlowsStatus
 
     <RenderIf condition={hasStatus || isFetching}>
       <div
@@ -125,14 +130,13 @@ module Indicator = {
           <RenderIf condition=hasReconStatus>
             <StatusRow label="Recon" data=reconStatus isFetching />
           </RenderIf>
-          <RenderIf condition={hasReconStatus && hasLinkingStatus}>
+          <RenderIf condition={hasReconStatus && hasFlowsStatus}>
             <span
-              ariaHidden=true
-              className="w-px shrink-0 self-stretch my-1 bg-nd_gray-300 dark:bg-nd_gray-600 sm:my-2"
+              ariaHidden=true className="w-px shrink-0 self-stretch my-1 bg-nd_gray-300 sm:my-2"
             />
           </RenderIf>
-          <RenderIf condition=hasLinkingStatus>
-            <StatusRow label="Flows" data=linkingStatus isFetching />
+          <RenderIf condition=hasFlowsStatus>
+            <StatusRow label="Flows" data=flowsStatus isFetching />
           </RenderIf>
         </div>
         <Button
