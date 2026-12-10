@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.10.0
+
+### Features
+
+- Select a flow config when generating a recon flows report ([#5847](https://github.com/juspay/hyperswitch-control-center/pull/5847)) ([`4ce85b9`](https://github.com/juspay/hyperswitch-control-center/commit/4ce85b96d3fb457608ba61657b4fa9bce63e8808))
+
+**Full Changelog:** [`2026.12.09.0...2026.12.10.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.09.0...2026.12.10.0)
+
+- - -
+
 ## 2026.12.09.0
 
 ### Miscellaneous Tasks
