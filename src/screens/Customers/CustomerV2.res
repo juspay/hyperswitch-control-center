@@ -10,7 +10,7 @@ let make = () => {
   let fetchDetails = useGetMethod()
   let (startTimeFilterKey, endTimeFilterKey) = (startTimeFilterKey, endTimeFilterKey)
   let initialFixedFilter = _ => initialFixedFilterFields(JSON.Encode.null)
-  let buildQueryStringFromFilters = ReconEngineFilterUtils.buildQueryStringFromFilters
+  let buildQueryStringFromFilters = FilterQueryUtils.buildQueryStringFromFilters
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let (customersData, setCustomersData) = React.useState(_ => [])
   let (searchText, setSearchText) = React.useState(_ => "")
