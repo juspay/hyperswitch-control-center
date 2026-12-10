@@ -5,12 +5,12 @@ open ReconEngineTypes
 
 module StatusRow = {
   @react.component
-  let make = (~label, ~data: option<processorQueueStatus>, ~isFetching, ~isFlows=false) => {
+  let make = (~label, ~data: option<processorQueueStatus>, ~isFetching) => {
     let processorStatus =
       data->mapOptionOrDefault(UnknownReconProcessorStatus, status => status.processor_status)
     let (statusText, dotColor) = switch processorStatus {
-    | Running => (isFlows ? "Active" : "Running", "bg-nd_green-400")
-    | Stopped => (isFlows ? "Not active" : "Stopped", "bg-nd_gray-400")
+    | Running => ("Running", "bg-nd_green-400")
+    | Stopped => ("Stopped", "bg-nd_gray-400")
     | UnknownReconProcessorStatus => ("Unavailable", "bg-nd_gray-400")
     }
 
@@ -137,7 +137,7 @@ module Indicator = {
             />
           </RenderIf>
           <RenderIf condition=hasFlowsStatus>
-            <StatusRow label="Flows" data=flowsStatus isFetching isFlows=true />
+            <StatusRow label="Flows" data=flowsStatus isFetching />
           </RenderIf>
         </div>
         <Button
