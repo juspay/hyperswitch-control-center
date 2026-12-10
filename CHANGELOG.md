@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.10.1
+
+### Features
+
+- **recon-engine:** Combine linking and flow status in Flows indicator ([#5849](https://github.com/juspay/hyperswitch-control-center/pull/5849)) ([`4175307`](https://github.com/juspay/hyperswitch-control-center/commit/4175307c8c64c3ac37d6475e114a9824b4f63764))
+
+**Full Changelog:** [`2026.12.10.0...2026.12.10.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.10.0...2026.12.10.1)
+
+- - -
+
 ## 2026.12.10.0
 
 ### Features
