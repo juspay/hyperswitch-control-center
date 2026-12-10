@@ -351,6 +351,45 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
 
+  playwright-gate:
+    # Require this stable check instead of the dynamically expanded shard checks.
+    name: Playwright gate
+    needs: [changes, setup, playwright-tests, visual-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required Playwright results
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          SINGLE_SHARD: ${{ github.event_name == 'workflow_dispatch' && inputs.shard != 'all' }}
+        shell: python
+        run: |
+          import json
+          import os
+          import sys
+
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          results = {name: job["result"] for name, job in needs.items()}
+          print(json.dumps(results, indent=2))
+
+          if any(result in ("failure", "cancelled") for result in results.values()):
+              sys.exit("A required Playwright job failed or was cancelled.")
+          if results["changes"] != "success":
+              sys.exit("The changed-file check did not succeed.")
+
+          run_tests = needs["changes"]["outputs"].get("run-tests")
+          if run_tests == "false":
+              if any(results[name] != "skipped" for name in ("setup", "playwright-tests", "visual-tests")):
+                  sys.exit("Unexpected job results for a Recon-only skip.")
+              print("Passed: Playwright intentionally skipped for Recon-only changes.")
+          elif run_tests == "true":
+              expected_visual = "skipped" if os.environ["SINGLE_SHARD"] == "true" else "success"
+              if results["setup"] != "success" or results["playwright-tests"] != "success" or results["visual-tests"] != expected_visual:
+                  sys.exit("Required Playwright suites did not complete as expected.")
+              print("Passed: all requested Playwright suites succeeded.")
+          else:
+              sys.exit("Missing or invalid changed-file check output.")
+
   merge-reports:
     needs: [changes, playwright-tests, visual-tests]
     runs-on: ubuntu-latest

@@ -1,0 +1,126 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const { test } = require("node:test");
+const YAML = require("yaml");
+
+const workflow = YAML.parse(
+  fs.readFileSync(
+    path.join(__dirname, "../workflows/playwright-test.yml"),
+    "utf8",
+  ),
+);
+const gate = workflow.jobs["playwright-gate"];
+
+test("gate always runs and depends on all required jobs", () => {
+  assert.equal(gate.name, "Playwright gate");
+  assert.equal(gate.if, "always()");
+  assert.deepEqual(gate.needs, [
+    "changes",
+    "setup",
+    "playwright-tests",
+    "visual-tests",
+  ]);
+});
+
+const cases = [
+  [
+    "normal success",
+    "true",
+    ["success", "success", "success", "success"],
+    false,
+    true,
+  ],
+  [
+    "Recon-only skip",
+    "false",
+    ["success", "skipped", "skipped", "skipped"],
+    false,
+    true,
+  ],
+  [
+    "manual single shard",
+    "true",
+    ["success", "success", "success", "skipped"],
+    true,
+    true,
+  ],
+  [
+    "unexpected visual skip",
+    "true",
+    ["success", "success", "success", "skipped"],
+    false,
+    false,
+  ],
+  [
+    "unexpected shard skip",
+    "true",
+    ["success", "success", "skipped", "success"],
+    false,
+    false,
+  ],
+  [
+    "missing filter output",
+    undefined,
+    ["success", "skipped", "skipped", "skipped"],
+    false,
+    false,
+  ],
+  [
+    "invalid filter output",
+    "invalid",
+    ["success", "skipped", "skipped", "skipped"],
+    false,
+    false,
+  ],
+  [
+    "skipped filter",
+    "false",
+    ["skipped", "skipped", "skipped", "skipped"],
+    false,
+    false,
+  ],
+  [
+    "unexpected execution on Recon-only skip",
+    "false",
+    ["success", "success", "skipped", "skipped"],
+    false,
+    false,
+  ],
+];
+for (const result of ["failure", "cancelled"]) {
+  for (let index = 0; index < gate.needs.length; index++) {
+    const results = ["success", "success", "success", "success"];
+    results[index] = result;
+    cases.push([
+      `${gate.needs[index]} ${result}`,
+      "true",
+      results,
+      false,
+      false,
+    ]);
+  }
+}
+
+for (const [name, runTests, results, singleShard, passes] of cases) {
+  test(name, () => {
+    const needs = Object.fromEntries(
+      gate.needs.map((job, index) => [
+        job,
+        { result: results[index], outputs: {} },
+      ]),
+    );
+    needs.changes.outputs["run-tests"] = runTests;
+    const child = spawnSync("python3", ["-c", gate.steps[0].run], {
+      env: {
+        ...process.env,
+        NEEDS_JSON: JSON.stringify(needs),
+        SINGLE_SHARD: String(singleShard),
+      },
+      encoding: "utf8",
+    });
+    assert.ifError(child.error);
+    assert.equal(child.status === 0, passes, child.stdout + child.stderr);
+  });
+}
