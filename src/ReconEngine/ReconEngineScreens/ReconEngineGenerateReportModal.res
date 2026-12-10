@@ -2,9 +2,80 @@ open Typography
 open ReconEngineGenerateReportTypes
 open ReconEngineGenerateReportUtils
 
+module FlowConfigField = {
+  @react.component
+  let make = (~ruleId) => {
+    open APIUtils
+    open LogicUtils
+    let getURL = useGetURL()
+    let fetchDetails = useGetMethod(~showErrorToast=false)
+    let showToast = ToastAdapter.useShowToast()
+    let (flowConfigs, setFlowConfigs) = React.useState(_ => [])
+    let (isLoading, setIsLoading) = React.useState(_ => true)
+
+    let fetchFlowConfigs = async () => {
+      try {
+        let url = getURL(
+          ~entityName=V1(HYPERSWITCH_RECON),
+          ~hyperswitchReconType=#FLOW_CONFIGS,
+          ~methodType=Get,
+          ~queryParameters=Some(`rule_id=${ruleId}&is_active=true`),
+        )
+        let res = await fetchDetails(url)
+        setFlowConfigs(_ => res->getArrayDataFromJson(flowConfigItemToObjMapper))
+      } catch {
+      | _ => showToast(~message="Failed to load flow configs.", ~toastType=ToastError)
+      }
+      setIsLoading(_ => false)
+    }
+
+    React.useEffect(() => {
+      fetchFlowConfigs()->ignore
+      None
+    }, [ruleId])
+
+    let validateFlowConfig = React.useCallback((value, _) =>
+      (value->Option.getOr("")->isEmptyString ? Some("Select a flow config.") : None)
+      ->Nullable.fromOption
+      ->Promise.resolve
+    , [])
+
+    let options = flowConfigs->Array.map(config => {
+      SelectBox.label: config.name,
+      value: config.flow_config_id,
+    })
+    let hasNoFlowConfigs = !isLoading && options->isEmptyArray
+
+    <ReactFinalForm.Field name="flow_config_id" validate=validateFlowConfig>
+      {_ => <>
+        <FormRenderer.FieldRenderer
+          field={FormRenderer.makeFieldInfo(
+            ~label="Flow Config",
+            ~name="flow_config_id",
+            ~isRequired=true,
+            ~customInput=InputFields.selectInput(
+              ~options,
+              ~buttonText=isLoading ? "Loading flow configs..." : "Select flow config",
+              ~disableSelect=isLoading || hasNoFlowConfigs,
+              ~fullLength=true,
+            ),
+          )}
+        />
+        <RenderIf condition=hasNoFlowConfigs>
+          <p
+            role="alert"
+            className={`mt-1 ml-2 text-left ${body.sm.regular} text-nd_red-600 dark:text-nd_red-400`}>
+            {"No active flow configs found for this rule."->React.string}
+          </p>
+        </RenderIf>
+      </>}
+    </ReactFinalForm.Field>
+  }
+}
+
 module ReportFields = {
   @react.component
-  let make = (~reportConfig: reportConfig) => {
+  let make = (~reportConfig: reportConfig, ~additionalFields=React.null) => {
     open LogicUtils
     let form = ReactFinalForm.useForm()
     let validateRange = React.useCallback((_, values) =>
@@ -28,6 +99,7 @@ module ReportFields = {
           description=reportConfig.description
         />
       </div>
+      {additionalFields}
       <ReactFinalForm.Field name="end_time" validate=validateRange>
         {({meta}) => <>
           <FormRenderer.FieldRenderer
@@ -78,17 +150,22 @@ module ReportFields = {
 
 module ReportTypeSelector = {
   @react.component
-  let make = (~reportType, ~setReportType) => {
+  let make = (~reportType, ~setReportType, ~ruleId) => {
     let tabs: array<Tabs.tab> = React.useMemo(() =>
       [TransactionReport, LinkedReport]->Array.map(selectedReport => {
         Tabs.title: selectedReport->getReportTabTitle,
         renderContent: () =>
           <div className="mt-4">
-            <ReportFields reportConfig={getReportConfig(Transactions, selectedReport)} />
+            <ReportFields
+              reportConfig={getReportConfig(Transactions, selectedReport)}
+              additionalFields={<RenderIf condition={selectedReport === LinkedReport}>
+                <FlowConfigField ruleId />
+              </RenderIf>}
+            />
           </div>,
         onTabSelection: () => setReportType(_ => selectedReport),
       })
-    , [setReportType])
+    , (setReportType, ruleId))
 
     <Tabs tabs initialIndex={reportType->getReportTabIndex} variant=Boxed size=Md fitContent=true />
   }
@@ -157,12 +234,17 @@ module ReportForm = {
         ("end_time", endTime->JSON.Encode.string),
       ])
       formValues->Dict.get("emails")->Option.forEach(emails => body->Dict.set("emails", emails))
+      if variant === Transactions && reportType === LinkedReport {
+        formValues
+        ->Dict.get("flow_config_id")
+        ->Option.forEach(flowConfigId => body->Dict.set("flow_config_id", flowConfigId))
+      }
       generateReport(body->JSON.Encode.object)
     }
 
     <Form onSubmit initialValues>
       <RenderIf condition={variant === Transactions}>
-        <ReportTypeSelector reportType setReportType />
+        <ReportTypeSelector reportType setReportType ruleId=rule.rule_id />
       </RenderIf>
       <RenderIf condition={variant === Exceptions}>
         <ReportFields reportConfig />
