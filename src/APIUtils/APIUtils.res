@@ -1500,6 +1500,11 @@ let useGetURL = () => {
             Default(`${reconBaseURL}/business_profiles/${profileId}/linking_processor/status`)
           | _ => Default("")
           }
+        | #FLOW_PROCESSOR_STATUS =>
+          switch methodType {
+          | Get => Default(`${reconBaseURL}/business_profiles/${profileId}/flow_processor/status`)
+          | _ => Default("")
+          }
         | #RECON_ENGINE_BUSINESS_PROFILE =>
           switch methodType {
           | Get => Default(`${reconBaseURL}/business_profiles/${profileId}`)
