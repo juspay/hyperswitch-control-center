@@ -281,21 +281,20 @@ test.describe.serial("Sign in", () => {
   }) => {
     const signinPage = new SignInPage(page);
 
-    await page.route("**/user/v2/signin*", async (route) => {
-      await route.fulfill({
-        status: 429,
-        contentType: "text/html",
-        body: "<h1>Rate Limit Exceeded</h1>",
-      });
-    });
-
     await page.goto("/");
-    await signinPage.emailInput.fill("abc@gmail.com");
+    await signinPage.emailInput.fill(generateUniqueEmail());
     await signinPage.passwordInput.fill("aAbcd?");
-    await signinPage.signinButton.click();
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const signinResponse = page.waitForResponse("**/user/v2/signin*");
+      await signinPage.passwordInput.press("Enter");
+      await signinResponse;
+    }
 
     await expect(
-      page.getByText("Too many requests. Please try again after some time"),
+      page.getByText(
+        "Account locked after too many failed sign in attempts. Please try again later",
+      ),
     ).toBeVisible();
   });
 

@@ -1055,15 +1055,6 @@ test.describe("Payment Settings", () => {
     const connectorLabel = "juspaythreedsserver_default";
 
     test.beforeEach(async ({ page, context }) => {
-      await page.route("**/dashboard/config/feature*", async (route) => {
-        const response = await route.fetch();
-        const json = await response.json();
-        if (json.features) {
-          json.features.dev_click_to_pay = true;
-        }
-        await route.fulfill({ response, json });
-      });
-
       const homePage = new HomePage(page);
       const merchantId = await homePage.merchantID.nth(0).textContent();
       if (merchantId) {

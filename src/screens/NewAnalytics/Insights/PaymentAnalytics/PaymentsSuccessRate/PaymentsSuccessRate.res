@@ -16,7 +16,6 @@ module PaymentsSuccessRateHeader = {
     }
     let {filterValueJson} = React.useContext(FilterContext.filterContext)
     let comparison = filterValueJson->getString("comparison", "")->DateRangeUtils.comparisonMapprer
-    let featureFlag = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
     let isSmartRetryEnabled =
       filterValueJson
@@ -47,14 +46,12 @@ module PaymentsSuccessRateHeader = {
         </RenderIf>
       </div>
       <div className="flex justify-center w-full">
-        <RenderIf condition={featureFlag.granularity}>
-          <Tabs
-            option={granularity}
-            setOption={setGranularity}
-            options={granularityOptions}
-            showSingleTab=false
-          />
-        </RenderIf>
+        <Tabs
+          option={granularity}
+          setOption={setGranularity}
+          options={granularityOptions}
+          showSingleTab=false
+        />
       </div>
     </div>
   }
@@ -95,12 +92,7 @@ let make = (
 
   open InsightsUtils
   open NewAnalyticsUtils
-  let featureFlag = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-  let defaultGranularity = getDefaultGranularity(
-    ~startTime=startTimeVal,
-    ~endTime=endTimeVal,
-    ~granularity=featureFlag.granularity,
-  )
+  let defaultGranularity = getDefaultGranularity(~startTime=startTimeVal, ~endTime=endTimeVal)
   let granularityOptions = getGranularityOptions(~startTime=startTimeVal, ~endTime=endTimeVal)
   let (granularity, setGranularity) = React.useState(_ => defaultGranularity)
   let fetchApi = AuthHooks.useApiFetcher()
@@ -183,7 +175,6 @@ let make = (
               }->Identity.genericTypeToJson,
               ~granularity=granularity.value,
               ~isoStringToCustomTimeZone,
-              ~granularityEnabled=featureFlag.granularity,
             )
           })
           (secondaryMetaData, secondaryModifiedData)
@@ -204,7 +195,6 @@ let make = (
             }->Identity.genericTypeToJson,
             ~granularity=granularity.value,
             ~isoStringToCustomTimeZone,
-            ~granularityEnabled=featureFlag.granularity,
           )
         })
 

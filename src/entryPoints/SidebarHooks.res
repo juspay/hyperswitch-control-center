@@ -12,12 +12,9 @@ let useGetHsSidebarValues = () => {
   let {userEntity} = getResolvedUserInfo()
   let {
     frm,
-    payOut,
     default,
     surcharge: isSurchargeEnabled,
-    threedsAuthenticator,
     disputeAnalytics,
-    configurePmts,
     complianceCertificate,
     hierarchicalConfigurations,
     pmAuthenticationProcessor,
@@ -25,7 +22,6 @@ let useGetHsSidebarValues = () => {
     newAnalytics,
     authenticationAnalytics,
     devAltPaymentMethods,
-    devWebhooks,
     threedsExemptionRules,
     routingAnalytics,
     billingProcessor,
@@ -35,7 +31,6 @@ let useGetHsSidebarValues = () => {
     devModularityV2,
     devTheme,
     devVault,
-    devUsers,
     devSuperposition,
     paymentLinkOperations,
     embedDecisionEngine,
@@ -60,7 +55,6 @@ let useGetHsSidebarValues = () => {
           isSurchargeEnabled,
           threedsExemptionRules,
           ~userHasResourceAccess,
-          ~isPayoutEnabled=payOut,
           ~userEntity,
           ~isEmbedDecisionEngineEnabled=showDecisionEngine,
         ),
@@ -73,15 +67,12 @@ let useGetHsSidebarValues = () => {
     default->home,
     default->operations(
       ~userHasResourceAccess,
-      ~isPayoutsEnabled=payOut,
       ~isPaymentLinkEnabled=paymentLinkOperations,
       ~userEntity,
       ~isCurrentMerchantPlatform,
     ),
     default->connectors(
       ~isFrmEnabled=frm,
-      ~isPayoutsEnabled=payOut,
-      ~isThreedsConnectorEnabled=threedsAuthenticator,
       ~isPMAuthenticationProcessor=pmAuthenticationProcessor,
       ~isTaxProcessor=taxProcessor,
       ~userHasResourceAccess,
@@ -105,14 +96,12 @@ let useGetHsSidebarValues = () => {
     monitoringSection(~isMonitoringEnabled=devAlerts, ~userHasAccess),
     ...standardModules,
     default->developers(
-      ~isWebhooksEnabled=devWebhooks,
       ~userHasResourceAccess,
       ~checkUserEntity,
       ~paymentLinkThemeConfigurator,
       ~isCurrentMerchantPlatform,
     ),
     settings(
-      ~isConfigurePmtsEnabled=configurePmts,
       ~userHasResourceAccess,
       ~userHasAccess,
       ~checkUserEntity,
@@ -120,7 +109,6 @@ let useGetHsSidebarValues = () => {
       ~hierarchicalConfigurations,
       ~devModularityV2Enabled=devModularityV2,
       ~devThemeEnabled=devTheme,
-      ~devUsers,
       ~isCurrentMerchantPlatform,
     ),
     superposition(~userHasResourceAccess, ~isEnabled=devSuperposition),
@@ -262,18 +250,16 @@ let useGetSidebarValuesForCurrentActive = () => {
       }),
     )
 
-    // Show Users only if devUsers flag is enabled
-    if featureFlagDetails.devUsers {
-      defaultSidebar->Array.push(
-        Link({
-          name: "Users",
-          icon: "nd-user",
-          link: "/users",
-          access: Access,
-          selectedIcon: "nd-user",
-        }),
-      )
-    }
+    // Show Users when modularity is enabled
+    defaultSidebar->Array.push(
+      Link({
+        name: "Users",
+        icon: "nd-user",
+        link: "/users",
+        access: Access,
+        selectedIcon: "nd-user",
+      }),
+    )
 
     // Show Theme only if devTheme flag is enabled
     if featureFlagDetails.devTheme {

@@ -76,6 +76,14 @@ module.exports = () => {
           {
             from: `public/hyperswitch`,
           },
+          // Test builds use the euclid wasm start_hyperswitch.sh built for the backend tag.
+          checkCoverage && {
+            from: ".euclid-wasm/euclid*",
+            to: "wasm/[name][ext]",
+            force: true,
+            priority: 1,
+            noErrorOnMissing: true,
+          },
         ].filter(Boolean),
       }),
       new MonacoWebpackPlugin(),

@@ -2971,7 +2971,9 @@ let checkIfPredecryptFlowEnabledForApplePay = connector => {
   | Processors(STRIPE)
   | Processors(WORLDPAYXML)
   | Processors(IMERCHANTSOLUTIONS)
-  | Processors(REVOLV3) => true
+  | Processors(REVOLV3)
+  | Processors(MONERIS)
+  | Processors(WORLDPAYRAFT) => true
   | _ => false
   }
 }
@@ -2987,7 +2989,9 @@ let checkIfPredecryptFlowEnabledForGooglePay = connector => {
   | Processors(STRIPE)
   | Processors(WORLDPAYXML)
   | Processors(IMERCHANTSOLUTIONS)
-  | Processors(REVOLV3) => true
+  | Processors(REVOLV3)
+  | Processors(MONERIS)
+  | Processors(WORLDPAYRAFT) => true
   | _ => false
   }
 }

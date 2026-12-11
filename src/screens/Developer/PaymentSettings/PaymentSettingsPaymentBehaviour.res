@@ -131,7 +131,6 @@ module ClickToPaySection = {
     let connectorListAtom = ConnectorListInterface.useFilteredConnectorList(
       ~retainInList=AuthenticationProcessor,
     )
-    let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let connectorView = userHasAccess(~groupAccess=ConnectorsView) === Access
     let isClickToPayEnabled =
       formState.values->getDictFromJsonObject->getBool("is_click_to_pay_enabled", false)
@@ -142,7 +141,7 @@ module ClickToPaySection = {
       }
     })
     <>
-      <RenderIf condition={featureFlagDetails.clickToPay && connectorView}>
+      <RenderIf condition={connectorView}>
         <DesktopRow itemWrapperClass="mx-1">
           <div>
             <FieldRenderer
