@@ -246,7 +246,6 @@ module ReportForm = {
       }->Identity.genericTypeToJson
       mixpanelEvent(~eventName="recon_engine_generate_report_submit", ~metadata)
       let body = Dict.fromArray([
-        ("rule_id", rule.rule_id->JSON.Encode.string),
         ("start_time", startTime->JSON.Encode.string),
         ("end_time", endTime->JSON.Encode.string),
       ])
@@ -255,6 +254,8 @@ module ReportForm = {
         formValues
         ->Dict.get("flow_config_id")
         ->Option.forEach(flowConfigId => body->Dict.set("flow_config_id", flowConfigId))
+      } else {
+        body->Dict.set("rule_id", rule.rule_id->JSON.Encode.string)
       }
       generateReport(body->JSON.Encode.object)
     }
