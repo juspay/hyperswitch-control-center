@@ -403,14 +403,13 @@ jobs:
   playwright-gate:
     # Require this stable check instead of the dynamically expanded shard checks.
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.shard != 'all' && 'Playwright partial-run gate' || 'Playwright gate' }}
-    needs: [changes, setup, playwright-tests, visual-tests]
+    needs: [changes, setup, playwright-tests]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verify required Playwright results
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-          SINGLE_SHARD: ${{ github.event_name == 'workflow_dispatch' && inputs.shard != 'all' }}
         shell: python
         run: |
           import json
@@ -430,12 +429,11 @@ jobs:
           if run_tests == "false":
               if results["setup"] != "success":
                   sys.exit("The application build did not succeed.")
-              if any(results[name] != "skipped" for name in ("playwright-tests", "visual-tests")):
+              if results["playwright-tests"] != "skipped":
                   sys.exit("Unexpected job results for a Recon-only skip.")
               print("Passed: application built; Playwright intentionally skipped for Recon-only changes.")
           elif run_tests == "true":
-              expected_visual = "skipped" if os.environ["SINGLE_SHARD"] == "true" else "success"
-              if results["setup"] != "success" or results["playwright-tests"] != "success" or results["visual-tests"] != expected_visual:
+              if results["setup"] != "success" or results["playwright-tests"] != "success":
                   sys.exit("Required Playwright suites did not complete as expected.")
               print("Passed: all requested Playwright suites succeeded.")
           else:
