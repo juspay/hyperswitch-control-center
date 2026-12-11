@@ -2139,6 +2139,7 @@ let checkPayloadFields = (dict, valuesFlattenJson) => {
 }
 
 let validateConnectorRequiredFields = (
+  ~metaDataInputKeysToIgnore=ConnectorMetaDataUtils.metaDataInputKeysToIgnore,
   connector: connectorTypes,
   valuesFlattenJson,
   connectorAccountFields,
@@ -2192,7 +2193,7 @@ let validateConnectorRequiredFields = (
 
   {
     connectorMetaDataFields
-    ->ConnectorMetaDataUtils.getMetadataInputFields
+    ->ConnectorMetaDataUtils.getMetadataInputFields(~keysToIgnore=metaDataInputKeysToIgnore)
     ->Array.forEach(({\"type", name, required, label}) => {
       let key = `metadata.${name}`
       let value = switch \"type" {
@@ -2220,7 +2221,11 @@ let validateConnectorRequiredFields = (
     })
   }
 
-  ConnectorMetaDataUtils.validateMetadataGroups(~connectorMetaDataFields, ~valuesFlattenJson)
+  ConnectorMetaDataUtils.validateMetadataGroups(
+    ~connectorMetaDataFields,
+    ~valuesFlattenJson,
+    ~keysToIgnore=metaDataInputKeysToIgnore,
+  )
   ->Dict.toArray
   ->Array.forEach(((key, error)) => newDict->Dict.set(key, error))
 
@@ -2956,7 +2961,8 @@ let connectorTypeFromConnectorName: string => connector = connectorName =>
 
 let stepsArr = (~connector) => {
   switch connector->getConnectorNameTypeFromString {
-  | Processors(PAYSAFE) => [IntegFields, PaymentMethods, CustomMetadata, SummaryAndTest]
+  | Processors(PAYSAFE)
+  | Processors(JPMORGAN) => [IntegFields, PaymentMethods, CustomMetadata, SummaryAndTest]
   // TODO: Gate webhook details on the WASM value. Blocked: useGetFilterDictFromUrl is initially empty when the WASM value is called.
   | Processors(SANTANDER) => [IntegFields, PaymentMethods, WebhookRegistration, SummaryAndTest]
   | _ => [IntegFields, PaymentMethods, SummaryAndTest]

@@ -183,6 +183,7 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
     }
 
     validateConnectorRequiredFields(
+      ~metaDataInputKeysToIgnore=connectorTypeFromName->ConnectorMetaDataUtils.getMetaDataInputKeysToIgnore,
       connectorTypeFromName,
       valuesFlattenJson,
       connectorAccountFields,

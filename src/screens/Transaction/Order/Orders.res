@@ -263,7 +263,7 @@ let make = (~previewOnly=false) => {
         handleClick=handleExtendDateButtonClick
       />
     </>
-  let hasSearchText = searchText->isNonEmptyString
+  let hasSearchText = searchText->String.trim->isNonEmptyString
   let filtersUI = React.useMemo(() => {
     let searchPlaceholder = isAdvancedView
       ? "Search ID, email, card last 4..."
@@ -363,6 +363,7 @@ let make = (~previewOnly=false) => {
           version
           isAdvancedView
           allStatuses=transactionViewStatuses
+          hasSearchText
         />
       </RenderIf>
       <div className="flex">

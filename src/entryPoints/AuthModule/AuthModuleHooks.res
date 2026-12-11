@@ -1,3 +1,5 @@
+open HyperSwitchEntryUtils
+
 type fetchAuthMethods = unit => promise<unit>
 type checkAuthMethodExists = array<SSOTypes.authMethodTypes> => bool
 type getAuthMethod = SSOTypes.authMethodTypes => option<array<SSOTypes.authMethodResponseType>>
@@ -22,10 +24,11 @@ let useAuthMethods = (): authMethodProps => {
   let fetchDetails = useGetMethod(~showErrorToast=false)
 
   let {authMethods, setAuthMethods} = React.useContext(AuthInfoProvider.authStatusContext)
+  let {passwordDisabled} = featureFlagValues
 
-  let fetchAuthMethods = React.useCallback(async () => {
+  let fetchAuthMethodsV1 = async () => {
     try {
-      let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+      let authId = getSessionData(~key="auth_id")
       let authListUrl = getURL(
         ~entityName=V1(USERS),
         ~userType=#GET_AUTH_LIST,
@@ -50,11 +53,61 @@ let useAuthMethods = (): authMethodProps => {
         })
         typedvalue
       }
-      setAuthMethods(_ => methods)
+      let allowedMethods = methods->SSOUtils.removePasswordMethods(~passwordDisabled)
+      setAuthMethods(_ =>
+        allowedMethods->isEmptyArray
+          ? AuthUtils.defaultListOfAuth->SSOUtils.removePasswordMethods(~passwordDisabled)
+          : allowedMethods
+      )
     } catch {
-    | Exn.Error(_) => setAuthMethods(_ => AuthUtils.defaultListOfAuth)
+    | Exn.Error(_) =>
+      setAuthMethods(_ =>
+        AuthUtils.defaultListOfAuth->SSOUtils.removePasswordMethods(~passwordDisabled)
+      )
     }
-  }, [])
+  }
+
+  let fetchAuthMethodsV2 = async () => {
+    let authId = getSessionData(~key="auth_id")
+    let defaultMethods =
+      AuthUtils.defaultListOfAuth->SSOUtils.removePasswordMethods(~passwordDisabled=true)
+    if authId->isEmptyString {
+      setAuthMethods(_ => defaultMethods)
+    } else {
+      try {
+        let authConfigUrl = getURL(
+          ~entityName=V1(USERS),
+          ~userType=#GET_AUTH_CONFIG_BY_NAME,
+          ~methodType=Get,
+          ~id=Some(authId),
+        )
+        let json = await fetchDetails(authConfigUrl)
+        let methods =
+          json
+          ->getDictFromJsonObject
+          ->getJsonObjectFromDict("auth_methods")
+          ->getArrayDataFromJson(dict =>
+            dict->SSOUtils.getTypedValueFromAuthConfig(~ownerName=authId)
+          )
+          ->Array.keepSome
+        setAuthMethods(_ => methods)
+      } catch {
+      | Exn.Error(e) => {
+          removeSessionData(~key="auth_id")
+          setAuthMethods(_ => defaultMethods)
+          Exn.raiseError(e->Exn.message->Option.getOr("Failed to fetch auth methods"))
+        }
+      }
+    }
+  }
+
+  let fetchAuthMethods = React.useCallback(async () => {
+    if featureFlagValues.authV2 {
+      await fetchAuthMethodsV2()
+    } else {
+      await fetchAuthMethodsV1()
+    }
+  }, [featureFlagValues.authV2, passwordDisabled])
 
   let checkAuthMethodExists = React.useCallback(methods => {
     authMethods->Array.some(v => {
@@ -95,7 +148,7 @@ let useAuthMethods = (): authMethodProps => {
 
     let isSingUpAllowedinPassword = switch passwordmethod {
     | Some(passwordData) => passwordData->Array.some(v => v.allow_signup)
-    | None => !emailFeatureFlagEnable
+    | None => !emailFeatureFlagEnable && !passwordDisabled
     }
 
     let isLiveMode = featureFlagValues.isLiveMode
@@ -124,12 +177,111 @@ let useAuthMethods = (): authMethodProps => {
   }
 }
 
+let useWorkspaceSignInText = () => {
+  open LogicUtils
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let authId = getSessionData(~key="auth_id")
+
+  authV2 ? authId->getNonEmptyString->Option.map(AuthUtils.getWorkspaceSignInText) : None
+}
+
+let useConnectAccountUrl = () => {
+  open APIUtils
+  open LogicUtils
+  let getURL = useGetURL()
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
+  () => {
+    let authId = getSessionData(~key="auth_id")
+    let themeId = getThemeIdfromStore()->Option.getOr("")
+    let domain = HSLocalStorage.getDomainfromStore()->Option.getOr("")
+    if authV2 {
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#CONNECT_ACCOUNT_V2,
+        ~methodType=Post,
+        ~queryParameters=Some(
+          authId->isNonEmptyString
+            ? `auth_owner_name=${authId->encodeURIComponent}&theme_id=${themeId}`
+            : `theme_id=${themeId}`,
+        ),
+      )
+    } else {
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#CONNECT_ACCOUNT,
+        ~methodType=Post,
+        ~queryParameters=Some(`auth_id=${authId}&domain=${domain}&theme_id=${themeId}`),
+      )
+    }
+  }
+}
+
+let useSsoAuthUrl = () => {
+  open APIUtils
+  let getURL = useGetURL()
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
+  id =>
+    if authV2 {
+      let authId = getSessionData(~key="auth_id")
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#GET_SSO_AUTH_URL_V2,
+        ~methodType=Get,
+        ~queryParameters=Some(`sso_type=${id}&auth_owner_name=${authId->encodeURIComponent}`),
+      )
+    } else {
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#GET_SSO_AUTH_URL,
+        ~methodType=Get,
+        ~queryParameters=Some(`id=${id}`),
+      )
+    }
+}
+
+let useSsoSignInUrl = () => {
+  open APIUtils
+  let getURL = useGetURL()
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
+  getURL(
+    ~entityName=V1(USERS),
+    ~userType=authV2 ? #SIGN_IN_WITH_SSO_V2 : #SIGN_IN_WITH_SSO,
+    ~methodType=Post,
+  )
+}
+
+let useAuthSelectRequest = () => {
+  open APIUtils
+  open LogicUtils
+  let getURL = useGetURL()
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
+  (method: SSOTypes.authMethodResponseType) =>
+    if authV2 {
+      (
+        getURL(~entityName=V1(USERS), ~userType=#AUTH_SELECT_V2, ~methodType=Post),
+        method->SSOUtils.getAuthSelectV2Body(~authId=getSessionData(~key="auth_id")),
+      )
+    } else {
+      let body = Dict.make()
+      body->setOptionString("id", method.id)
+      (
+        getURL(~entityName=V1(USERS), ~userType=#AUTH_SELECT, ~methodType=Post),
+        body->JSON.Encode.object,
+      )
+    }
+}
+
 let useNote = (authType, setAuthType) => {
   open CommonAuthTypes
   let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
-  let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+  let authId = getSessionData(~key="auth_id")
 
   let {isMagicLinkEnabled, isPasswordEnabled} = useAuthMethods()
+  let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
   let getFooterLinkComponent = (~btnText, ~authType, ~path) => {
     <div
@@ -167,7 +319,11 @@ let useNote = (authType, setAuthType) => {
     | SignUP =>
       <RenderIf condition={isMagicLinkEnabled()}>
         <p className="text-center text-sm">
-          {"We'll be emailing you a magic link for a password-free experience, you can always choose to setup a password later."->React.string}
+          {(
+            passwordDisabled
+              ? "We'll be emailing you a magic link for a password-free experience."
+              : "We'll be emailing you a magic link for a password-free experience, you can always choose to setup a password later."
+          )->React.string}
         </p>
       </RenderIf>
     | ForgetPassword

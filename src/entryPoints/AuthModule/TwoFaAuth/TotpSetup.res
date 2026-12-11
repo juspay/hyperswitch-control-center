@@ -128,6 +128,7 @@ module ConfigureTotpScreen = {
     open TwoFaTypes
 
     let verifyTotpLogic = TotpHooks.useVerifyTotp()
+    let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
     let showToast = ToastAdapter.useShowToast()
     let (otp, setOtp) = React.useState(_ => "")
@@ -143,7 +144,7 @@ module ConfigureTotpScreen = {
           let methodType: Fetch.requestMethod = twoFaStatus === TWO_FA_SET ? Post : Put
           let _ = await verifyTotpLogic(body, methodType)
 
-          if twoFaStatus === TWO_FA_SET {
+          if twoFaStatus === TWO_FA_SET || passwordDisabled {
             terminateTwoFactorAuth(~skip_2fa=false)->ignore
           } else {
             setTwoFaPageState(_ => TwoFaTypes.TOTP_SHOW_RC)
@@ -279,6 +280,7 @@ let make = (
   let fetchDetails = APIUtils.useGetMethod()
   let handleLogout = APIUtils.useHandleLogout()
   let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
+  let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let (isQrVisible, setIsQrVisible) = React.useState(_ => false)
   let (totpUrl, setTotpUrl) = React.useState(_ => "")
@@ -364,7 +366,9 @@ let make = (
   let (showOnlyTotp, showOnlyRc) = React.useMemo1(() => {
     switch checkTwoFaResponse.status {
     | Some(value) =>
-      if value.totp.attemptsRemaining === 0 && value.recoveryCode.attemptsRemaining > 0 {
+      if passwordDisabled {
+        (true, false)
+      } else if value.totp.attemptsRemaining === 0 && value.recoveryCode.attemptsRemaining > 0 {
         (false, true)
       } else if value.recoveryCode.attemptsRemaining === 0 && value.totp.attemptsRemaining > 0 {
         (true, false)

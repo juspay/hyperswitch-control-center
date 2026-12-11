@@ -35,7 +35,7 @@ let make = () => {
     updateExistingKeys(Dict.fromArray([("end_time", {prevStartdate})]))
   }
 
-  let hasSearchText = searchText->isNonEmptyString
+  let hasSearchText = searchText->String.trim->isNonEmptyString
   let fetchRefunds = () => {
     switch filters {
     | Some(dict) =>
@@ -114,7 +114,9 @@ let make = () => {
         </div>
       </div>
       <RenderIf condition={transactionView}>
-        <TransactionView entity=TransactionViewTypes.Refunds allStatuses=transactionViewStatuses />
+        <TransactionView
+          entity=TransactionViewTypes.Refunds allStatuses=transactionViewStatuses hasSearchText
+        />
       </RenderIf>
       <div className="flex justify-between gap-3">
         <div className="flex-1">

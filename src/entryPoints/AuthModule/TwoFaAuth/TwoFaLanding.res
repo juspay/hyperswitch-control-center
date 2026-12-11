@@ -75,6 +75,7 @@ let make = () => {
   open TwoFaTypes
   let getURL = APIUtils.useGetURL()
   let fetchDetails = APIUtils.useGetMethod()
+  let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
   let (twoFaStatus, setTwoFaStatus) = React.useState(_ => TwoFaNotExpired)
   let (twoFaPageState, setTwoFaPageState) = React.useState(_ => TOTP_SHOW_QR)
@@ -87,10 +88,16 @@ let make = () => {
   let handlePageBasedOnAttempts = responseDict => {
     switch responseDict {
     | Some(value) =>
-      if value.totp.attemptsRemaining > 0 && value.recoveryCode.attemptsRemaining > 0 {
+      if (
+        value.totp.attemptsRemaining > 0 &&
+          (passwordDisabled || value.recoveryCode.attemptsRemaining > 0)
+      ) {
         setTwoFaStatus(_ => TwoFaNotExpired)
         setTwoFaPageState(_ => TOTP_SHOW_QR)
-      } else if value.totp.attemptsRemaining == 0 && value.recoveryCode.attemptsRemaining == 0 {
+      } else if (
+        value.totp.attemptsRemaining == 0 &&
+          (passwordDisabled || value.recoveryCode.attemptsRemaining == 0)
+      ) {
         setTwoFaStatus(_ => TwoFaExpired(TWO_FA_EXPIRED))
       } else if value.totp.attemptsRemaining == 0 {
         setTwoFaStatus(_ => TwoFaExpired(TOTP_ATTEMPTS_EXPIRED))

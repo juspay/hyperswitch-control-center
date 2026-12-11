@@ -3,6 +3,36 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.11.0
+
+### Features
+
+- **auth:**
+  - Add password_disabled flag to hide password login ([#5856](https://github.com/juspay/hyperswitch-control-center/pull/5856)) ([`e1f404d`](https://github.com/juspay/hyperswitch-control-center/commit/e1f404d8a25a6a63e519cb1fb1e1df324d8b9210))
+  - Add auth v2 api variants, flag and error code ([#5858](https://github.com/juspay/hyperswitch-control-center/pull/5858)) ([`cc25e44`](https://github.com/juspay/hyperswitch-control-center/commit/cc25e4458075bf01af18d50562c1313b3b6af0df))
+  - Hide password and recovery code options when password is disabled ([#5857](https://github.com/juspay/hyperswitch-control-center/pull/5857)) ([`8aac2d5`](https://github.com/juspay/hyperswitch-control-center/commit/8aac2d56d6d7cb3d076bc792a3d3d97bc9b10a1e))
+  - Add workspace login with magic link for auth v2 ([#5860](https://github.com/juspay/hyperswitch-control-center/pull/5860)) ([`ea2ece1`](https://github.com/juspay/hyperswitch-control-center/commit/ea2ece1cac6d482c0dda2bfd07e39df6d05bfae2))
+  - Add sso sign in for auth v2 workspaces ([#5861](https://github.com/juspay/hyperswitch-control-center/pull/5861)) ([`b3de5a5`](https://github.com/juspay/hyperswitch-control-center/commit/b3de5a5730c789e01990c208f4fc141661516c2f))
+- **connectors:**
+  - Add Apple Pay and Google Pay decryption options for Moneris and Worldpay Raft ([#5851](https://github.com/juspay/hyperswitch-control-center/pull/5851)) ([`3e2ef51`](https://github.com/juspay/hyperswitch-control-center/commit/3e2ef516eab7117d1b6f2f56ba43a0a5f9840edf))
+  - Collect JPMorgan merchant IDs on a dedicated metadata step ([#5790](https://github.com/juspay/hyperswitch-control-center/pull/5790)) ([`5e0f616`](https://github.com/juspay/hyperswitch-control-center/commit/5e0f616e90a8715a3b578bd2f824d0c91607ead1))
+- **recon-engine:** List inactive flow configs in the flows report dropdown ([#5853](https://github.com/juspay/hyperswitch-control-center/pull/5853)) ([`e41771d`](https://github.com/juspay/hyperswitch-control-center/commit/e41771d09e766b3229035436901640993f67821f))
+- **transaction-views:** Clarify that view counts follow the date range only ([#5806](https://github.com/juspay/hyperswitch-control-center/pull/5806)) ([`ddff1e0`](https://github.com/juspay/hyperswitch-control-center/commit/ddff1e0563f4ac1bc549ba411b3b19686cd9dc4e))
+- Add dependency checks to health readiness endpoint ([#5852](https://github.com/juspay/hyperswitch-control-center/pull/5852)) ([`4eb4294`](https://github.com/juspay/hyperswitch-control-center/commit/4eb42944dd6de297a74823060bd841b4397e4a07))
+
+### Bug Fixes
+
+- **table:** Keep horizontal table scrollbar visible without scrolling down ([#5708](https://github.com/juspay/hyperswitch-control-center/pull/5708)) ([`8081a3e`](https://github.com/juspay/hyperswitch-control-center/commit/8081a3e6fb4a80d3d8a4a40975b6ae2f71a3d5b8))
+- Check mixpanel through the dashboard proxy in health readiness ([#5859](https://github.com/juspay/hyperswitch-control-center/pull/5859)) ([`f9b8260`](https://github.com/juspay/hyperswitch-control-center/commit/f9b82608c70c62c7ef66e30e3773420cd6284aa9))
+
+### Testing
+
+- **playwright:** Expand connector and routing coverage, build wasm from backend tag ([#5843](https://github.com/juspay/hyperswitch-control-center/pull/5843)) ([`e9eeac0`](https://github.com/juspay/hyperswitch-control-center/commit/e9eeac0c12f42d8dac20b228701e27fcdbe3cd39))
+
+**Full Changelog:** [`2026.12.10.1...2026.12.11.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.10.1...2026.12.11.0)
+
+- - -
+
 ## 2026.12.10.1
 
 ### Features
