@@ -56,7 +56,7 @@ let make = (~auth_id: option<string>) => {
 
   React.useEffect(() => {
     switch (url.path, auth_id) {
-    | (list{"redirect", "oidc", "okta" | "google" | "microsoft_entra_id"}, _) =>
+    | (list{"redirect", "oidc", provider}, _) if provider->SSOUtils.isSsoRedirectProvider =>
       handleOidcRedirect()
     | (_, Some(str)) => Window.Location.replace(getSsoAuthUrl(str))
     | _ => ()

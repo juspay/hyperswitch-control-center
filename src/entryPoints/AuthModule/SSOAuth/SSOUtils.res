@@ -75,6 +75,12 @@ let getTypedValueFromAuthConfig = (dict, ~ownerName): option<authMethodResponseT
   })
 }
 
+let isSsoRedirectProvider = provider =>
+  switch provider->authMethodsNameToVariantMapper {
+  | #Okta | #Google | #Microsoft_Entra_Id => true
+  | _ => false
+  }
+
 let getAuthNameDisplayText = (name: authNameTypes) =>
   switch name {
   | #Microsoft_Entra_Id => "Microsoft Entra ID"

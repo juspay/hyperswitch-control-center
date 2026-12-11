@@ -218,14 +218,26 @@ let useConnectAccountUrl = () => {
 }
 
 let useSsoAuthUrl = () => {
+  open APIUtils
+  let getURL = useGetURL()
   let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
   id =>
     if authV2 {
       let authId = getSessionData(~key="auth_id")
-      `${Window.env.apiBaseUrl}/user/auth/v2/url?sso_type=${id}&auth_owner_name=${authId->encodeURIComponent}`
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#GET_SSO_AUTH_URL_V2,
+        ~methodType=Get,
+        ~queryParameters=Some(`sso_type=${id}&auth_owner_name=${authId->encodeURIComponent}`),
+      )
     } else {
-      `${Window.env.apiBaseUrl}/user/auth/url?id=${id}`
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#GET_SSO_AUTH_URL,
+        ~methodType=Get,
+        ~queryParameters=Some(`id=${id}`),
+      )
     }
 }
 
