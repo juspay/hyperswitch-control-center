@@ -435,3 +435,25 @@ let getLastSixMonthsRange = (~now) => {
   Date.setMonth(sixMonthsAgo, Date.getMonth(sixMonthsAgo) - 6)
   (sixMonthsAgo, now)
 }
+
+let getRestOfTodayRange = (~now) => (
+  now,
+  Date.makeWithYMDHMS(
+    ~year=now->Date.getFullYear,
+    ~month=now->Date.getMonth,
+    ~date=now->Date.getDate,
+    ~hours=23,
+    ~minutes=59,
+    ~seconds=59,
+  ),
+)
+
+let getNextMonthRange = (~now) => (
+  Date.makeWithYMD(~year=now->Date.getFullYear, ~month=now->Date.getMonth + 1, ~date=1),
+  Date.makeWithYMD(~year=now->Date.getFullYear, ~month=now->Date.getMonth + 2, ~date=0),
+)
+
+let getNextHoursRange = (~now, hours) => (
+  now,
+  Date.fromTime(now->Date.getTime +. hours *. 3600.0 *. 1000.0),
+)
