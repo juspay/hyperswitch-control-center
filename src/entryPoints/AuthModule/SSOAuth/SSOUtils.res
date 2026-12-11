@@ -1,4 +1,5 @@
 open SSOTypes
+open LogicUtils
 
 let authMethodsNameToVariantMapper = value => {
   switch value->String.toLowerCase {
@@ -21,7 +22,6 @@ let authMethodsTypeToVariantMapper = value => {
 }
 
 let getTypedValueFromResponse: Dict.t<JSON.t> => SSOTypes.authMethodResponseType = dict => {
-  open LogicUtils
   let authMethodsDict = dict->getDictfromDict("auth_method")
   {
     id: dict->getOptionString("id"),
@@ -41,25 +41,31 @@ let getTypedValueFromResponse: Dict.t<JSON.t> => SSOTypes.authMethodResponseType
 }
 
 let getAuthVariants = auth_methods => {
-  open LogicUtils
   auth_methods->Array.map(item => {
     let dictFromJson = item->getDictFromJsonObject
     dictFromJson->getTypedValueFromResponse
   })
 }
 
+let authConfigTypeMapper = (value): option<authConfigTypes> => {
+  switch value {
+  | "sso" => Some(#sso)
+  | "magic_link" => Some(#magic_link)
+  | _ => None
+  }
+}
+
 let getTypedValueFromAuthConfig = (dict, ~ownerName): option<authMethodResponseType> => {
-  open LogicUtils
-  let methodDetails = switch dict->getString("type", "") {
-  | "sso" =>
+  let methodDetails = switch dict->getString("type", "")->authConfigTypeMapper {
+  | Some(#sso) =>
     dict
     ->getOptionString("value")
     ->Option.map(ssoType => (
       Some(ssoType),
       {\"type": OPEN_ID_CONNECT, name: ssoType->authMethodsNameToVariantMapper},
     ))
-  | "magic_link" => Some((None, {\"type": MAGIC_LINK, name: #Magic_Link}))
-  | _ => None
+  | Some(#magic_link) => Some((None, {\"type": MAGIC_LINK, name: #Magic_Link}))
+  | None => None
   }
   methodDetails->Option.map(((id, auth_method)) => {
     id,
@@ -76,7 +82,6 @@ let getAuthNameDisplayText = (name: authNameTypes) =>
   }
 
 let getAuthSelectV2Body = (method: authMethodResponseType, ~authId) => {
-  open LogicUtils
   let authType = switch (method.auth_method.\"type", method.id) {
   | (OPEN_ID_CONNECT, Some(ssoType)) => [
       ("type", (#sso: authConfigTypes :> string)->JSON.Encode.string),
@@ -92,7 +97,6 @@ let getAuthSelectV2Body = (method: authMethodResponseType, ~authId) => {
 let isValidWorkspaceName = name => %re("/^[a-z0-9._-]{1,64}$/")->RegExp.test(name)
 
 let getWorkspaceNameFromValues = values => {
-  open LogicUtils
   values
   ->getDictFromJsonObject
   ->getString(CommonInputFields.workspaceFieldName, "")
@@ -101,7 +105,6 @@ let getWorkspaceNameFromValues = values => {
 }
 
 let validateWorkspaceForm = values => {
-  open LogicUtils
   let errors = Dict.make()
   let name = values->getWorkspaceNameFromValues
   if name->isEmptyString {

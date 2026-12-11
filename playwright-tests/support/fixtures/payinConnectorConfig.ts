@@ -13,6 +13,7 @@ export interface ConnectorConfig {
   label: string;
   fields: ConnectorFieldConfig;
   paymentSections: Record<string, PaymentSection>;
+  metadataStepFields?: ConnectorFieldConfig;
 }
 
 export const connectorConfig: Record<string, ConnectorConfig> = {
@@ -2981,6 +2982,14 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
         "Connector label *",
         "Company Name *",
         "Product Name *",
+      ],
+    },
+    metadataStepFields: {
+      default: "",
+      overrides: {
+        "Enter the JPMorgan Merchant ID for USD": "test_value",
+      },
+      fieldLabels: [
         "CAD Merchant ID",
         "EUR Merchant ID",
         "GBP Merchant ID",

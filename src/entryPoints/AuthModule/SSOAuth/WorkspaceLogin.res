@@ -6,9 +6,13 @@ module UseDifferentWorkspace = {
     let {fetchAuthMethods} = AuthModuleHooks.useAuthMethods()
 
     let leaveWorkspace = async () => {
-      removeSessionData(~key="auth_id")
-      let _ = await fetchAuthMethods()
-      AuthUtils.redirectToLogin()
+      try {
+        removeSessionData(~key="auth_id")
+        let _ = await fetchAuthMethods()
+        AuthUtils.redirectToLogin()
+      } catch {
+      | _ => AuthUtils.redirectToLogin()
+      }
     }
 
     <div
@@ -50,7 +54,7 @@ let make = () => {
 
   <>
     {PreLoginUtils.divider}
-    {if showWorkspaceInput {
+    <RenderIf condition={showWorkspaceInput}>
       <ReactFinalForm.Form
         initialValues={Dict.make()->JSON.Encode.object}
         subscription=ReactFinalForm.subscribeToValues
@@ -71,13 +75,14 @@ let make = () => {
             />
           </form>}
       />
-    } else {
+    </RenderIf>
+    <RenderIf condition={!showWorkspaceInput}>
       <Button
         text=continueWithWorkspaceText
         buttonType={PrimaryOutline}
         customButtonStyle="!w-full"
         onClick={_ => setShowWorkspaceInput(_ => true)}
       />
-    }}
+    </RenderIf>
   </>
 }
