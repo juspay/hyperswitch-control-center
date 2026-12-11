@@ -47,6 +47,54 @@ let getAuthVariants = auth_methods => {
   })
 }
 
+let getTypedValueFromAuthConfig = (dict, ~ownerName): option<authMethodResponseType> => {
+  open LogicUtils
+  let authMethod = switch dict->getString("type", "") {
+  | "sso" =>
+    Some({
+      \"type": OPEN_ID_CONNECT,
+      name: dict->getString("value", "")->authMethodsNameToVariantMapper,
+    })
+  | "magic_link" => Some({\"type": MAGIC_LINK, name: #Magic_Link})
+  | _ => None
+  }
+  authMethod->Option.map(auth_method => {
+    id: None,
+    auth_id: ownerName,
+    auth_method,
+    allow_signup: false,
+  })
+}
+
+let isValidWorkspaceName = name => %re("/^[a-z0-9._-]{1,64}$/")->RegExp.test(name)
+
+let getWorkspaceNameFromValues = values => {
+  open LogicUtils
+  values
+  ->getDictFromJsonObject
+  ->getString(CommonInputFields.workspaceFieldName, "")
+  ->String.trim
+  ->String.toLowerCase
+}
+
+let validateWorkspaceForm = values => {
+  open LogicUtils
+  let errors = Dict.make()
+  let name = values->getWorkspaceNameFromValues
+  if name->isEmptyString {
+    errors->Dict.set(
+      CommonInputFields.workspaceFieldName,
+      "Please enter your Workspace"->JSON.Encode.string,
+    )
+  } else if !(name->isValidWorkspaceName) {
+    errors->Dict.set(
+      CommonInputFields.workspaceFieldName,
+      "Please enter valid Workspace"->JSON.Encode.string,
+    )
+  }
+  errors->JSON.Encode.object
+}
+
 let removePasswordMethods = (methods: array<authMethodResponseType>, ~passwordDisabled) =>
   passwordDisabled
     ? methods->Array.filter(method => method.auth_method.\"type" != PASSWORD)
