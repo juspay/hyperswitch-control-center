@@ -583,9 +583,10 @@ module TableHeadingRow = {
     ~columnFilterRow,
     ~customizeColumnNewTheme=?,
     ~tableHeadingTextClass="",
+    ~stickyHeader=false,
   ) => {
     if headingArray->Array.length !== 0 {
-      <thead>
+      <thead className={stickyHeader ? "sticky top-0 z-20" : ""}>
         <tr>
           {headingArray
           ->Array.mapWithIndex((item, i) => {
@@ -627,6 +628,46 @@ module TableHeadingRow = {
       React.null
     }
   }
+}
+
+let useViewportFitHeight = (ref: React.ref<Nullable.t<Dom.element>>, ~enabled) => {
+  let (maxHeight, setMaxHeight) = React.useState(_ => "")
+
+  React.useLayoutEffect(() => {
+    let window = Webapi.Dom.window
+    let isInIframe = window->Webapi.Dom.Window.self !== window->Webapi.Dom.Window.top
+    switch (enabled && !isInIframe, ref.current->Nullable.toOption) {
+    | (true, Some(element)) => {
+        let rec scrolledBy = (node, acc) =>
+          switch node->Webapi.Dom.Element.parentElement {
+          | Some(parent) => scrolledBy(parent, acc +. parent->Webapi.Dom.Element.scrollTop)
+          | None => acc
+          }
+        let measure = () => {
+          let top =
+            element->Webapi.Dom.Element.getBoundingClientRect->Webapi.Dom.DomRect.top +.
+              scrolledBy(element, 0.0)
+          let startsAboveFold = top < window->Webapi.Dom.Window.innerHeight->Int.toFloat
+          setMaxHeight(_ =>
+            startsAboveFold ? `max(calc(100vh - ${top->Float.toFixed}px - 7rem), 20rem)` : ""
+          )
+        }
+        measure()
+        let observer = DOMUtils.createResizeObserver(_ => measure())
+        Webapi.Dom.document
+        ->Webapi.Dom.Document.asHtmlDocument
+        ->Option.flatMap(Webapi.Dom.HtmlDocument.body)
+        ->Option.forEach(body => observer->DOMUtils.observeElement(body))
+        Some(() => observer->DOMUtils.disconnectObserver)
+      }
+    | _ => {
+        setMaxHeight(_ => "")
+        None
+      }
+    }
+  }, [enabled])
+
+  maxHeight
 }
 
 @react.component
@@ -671,6 +712,7 @@ let make = (
   ~filterDropdownClass=?,
   ~showHeading=true,
   ~maxTableHeight="",
+  ~fitToViewport=false,
   ~labelMargin="",
   ~customFilterRowStyle="",
   ~selectAllCheckBox=?,
@@ -818,6 +860,21 @@ let make = (
     ->React.array
   }
 
+  let tableContainerRef = React.useRef(Nullable.null)
+  let viewportFitHeight = useViewportFitHeight(
+    tableContainerRef,
+    ~enabled=fitToViewport &&
+    maxTableHeight->LogicUtils.isEmptyString &&
+    frozenUpto == 0 &&
+    customizeColumnNewTheme->Option.isNone &&
+    !isHighchartLegend &&
+    !filterPresent &&
+    !isMinHeightRequired,
+  )
+  let maxTableHeight =
+    maxTableHeight->LogicUtils.isNonEmptyString ? maxTableHeight : viewportFitHeight
+  let isHeightCapped = maxTableHeight->LogicUtils.isNonEmptyString
+
   let renderTableHeadingRow = (headingArray, isFrozen, isCustomiseColumn, lastHeadingClass) => {
     let columnFilterRow = switch columnFilterRow {
     | Some(filterRows) =>
@@ -857,6 +914,7 @@ let make = (
       columnFilterRow
       ?customizeColumnNewTheme
       tableHeadingTextClass
+      stickyHeader=isHeightCapped
     />
   }
 
@@ -991,7 +1049,7 @@ let make = (
   }
     `
   let autoscrollcss = showAutoScroll ? "table-scrollbar" : ""
-  let verticalScroll = !showVerticalScroll ? "overflow-y-hidden" : ""
+  let verticalScroll = !showVerticalScroll && !isHeightCapped ? "overflow-y-hidden" : ""
   let frozenFirstColumnCss = if freezeFirstColumn {
     `
   .loadedTable th:first-child,
@@ -1034,6 +1092,7 @@ let make = (
     ""
   }
   <div
+    ref={tableContainerRef->ReactDOM.Ref.domRef}
     className={`flex flex-row items-stretch ${scrollBarClass} loadedTable ${parentMinWidthClass} ${customBorderClass->Option.getOr(
         parentBorderRadius,
       )}`}
