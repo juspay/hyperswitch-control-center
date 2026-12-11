@@ -1696,6 +1696,16 @@ let useGetURL = () => {
           }
         | #SIGN_IN_WITH_SSO_V2 => Default(`${userUrl}/v2/oidc`)
         | #AUTH_SELECT_V2 => Default(`${userUrl}/auth/v2/select`)
+        | #GET_SSO_AUTH_URL =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/auth/url?${params}`)
+          | None => Default(`${userUrl}/auth/url`)
+          }
+        | #GET_SSO_AUTH_URL_V2 =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/auth/v2/url?${params}`)
+          | None => Default(`${userUrl}/auth/v2/url`)
+          }
 
         // user-management revamp
         | #LIST_ROLES_FOR_INVITE =>

@@ -217,6 +217,64 @@ let useConnectAccountUrl = () => {
   }
 }
 
+let useSsoAuthUrl = () => {
+  open APIUtils
+  let getURL = useGetURL()
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
+  id =>
+    if authV2 {
+      let authId = getSessionData(~key="auth_id")
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#GET_SSO_AUTH_URL_V2,
+        ~methodType=Get,
+        ~queryParameters=Some(`sso_type=${id}&auth_owner_name=${authId->encodeURIComponent}`),
+      )
+    } else {
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#GET_SSO_AUTH_URL,
+        ~methodType=Get,
+        ~queryParameters=Some(`id=${id}`),
+      )
+    }
+}
+
+let useSsoSignInUrl = () => {
+  open APIUtils
+  let getURL = useGetURL()
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
+  getURL(
+    ~entityName=V1(USERS),
+    ~userType=authV2 ? #SIGN_IN_WITH_SSO_V2 : #SIGN_IN_WITH_SSO,
+    ~methodType=Post,
+  )
+}
+
+let useAuthSelectRequest = () => {
+  open APIUtils
+  open LogicUtils
+  let getURL = useGetURL()
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
+  (method: SSOTypes.authMethodResponseType) =>
+    if authV2 {
+      (
+        getURL(~entityName=V1(USERS), ~userType=#AUTH_SELECT_V2, ~methodType=Post),
+        method->SSOUtils.getAuthSelectV2Body(~authId=getSessionData(~key="auth_id")),
+      )
+    } else {
+      let body = Dict.make()
+      body->setOptionString("id", method.id)
+      (
+        getURL(~entityName=V1(USERS), ~userType=#AUTH_SELECT, ~methodType=Post),
+        body->JSON.Encode.object,
+      )
+    }
+}
+
 let useNote = (authType, setAuthType) => {
   open CommonAuthTypes
   let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
