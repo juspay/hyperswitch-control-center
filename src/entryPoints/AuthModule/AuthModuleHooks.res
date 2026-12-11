@@ -51,7 +51,12 @@ let useAuthMethods = (): authMethodProps => {
         })
         typedvalue
       }
-      setAuthMethods(_ => methods->SSOUtils.removePasswordMethods(~passwordDisabled))
+      let allowedMethods = methods->SSOUtils.removePasswordMethods(~passwordDisabled)
+      setAuthMethods(_ =>
+        allowedMethods->isEmptyArray
+          ? AuthUtils.defaultListOfAuth->SSOUtils.removePasswordMethods(~passwordDisabled)
+          : allowedMethods
+      )
     } catch {
     | Exn.Error(_) =>
       setAuthMethods(_ =>
