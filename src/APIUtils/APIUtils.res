@@ -1554,6 +1554,11 @@ let useGetURL = () => {
           | Some(params) => Default(`${userUrl}/connect_account?${params}`)
           | None => Default(`${userUrl}/connect_account`)
           }
+        | #CONNECT_ACCOUNT_V2 =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/v2/connect_account?${params}`)
+          | None => Default(`${userUrl}/v2/connect_account`)
+          }
         | #SIGNINV2 => Default(`${userUrl}/v2/signin`)
         | #LAUNCH_SAGE => Default(`${userUrl}/launch_sage`)
         | #CHANGE_PASSWORD => Default(`${userUrl}/change_password`)
@@ -1683,6 +1688,14 @@ let useGetURL = () => {
           }
         | #SIGN_IN_WITH_SSO => Default(`${userUrl}/oidc`)
         | #AUTH_SELECT => Default(`${userUrl}/auth/select`)
+        | #GET_AUTH_CONFIG_BY_NAME =>
+          switch id {
+          | Some(ownerName) =>
+            Default(`${userUrl}/auth/v2/owner?owner_name=${ownerName->encodeURIComponent}`)
+          | None => Default(`${userUrl}/auth/v2/owner`)
+          }
+        | #SIGN_IN_WITH_SSO_V2 => Default(`${userUrl}/v2/oidc`)
+        | #AUTH_SELECT_V2 => Default(`${userUrl}/auth/v2/select`)
 
         // user-management revamp
         | #LIST_ROLES_FOR_INVITE =>
