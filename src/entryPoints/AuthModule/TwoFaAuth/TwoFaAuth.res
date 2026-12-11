@@ -317,7 +317,10 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
               </RenderIf>
             </>
 
-          | LoginWithEmail => isMagicLinkEnabled() ? <EmailForm /> : <EmailPasswordForm />
+          | LoginWithEmail =>
+            isMagicLinkEnabled() || featureFlagValues.passwordDisabled
+              ? <EmailForm />
+              : <EmailPasswordForm />
           | MagicLinkFallback => <EmailForm />
           | ResetPassword => <ResetPasswordForm />
           | MagicLinkEmailSent
