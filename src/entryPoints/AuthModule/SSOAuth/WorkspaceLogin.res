@@ -6,9 +6,13 @@ module UseDifferentWorkspace = {
     let {fetchAuthMethods} = AuthModuleHooks.useAuthMethods()
 
     let leaveWorkspace = async () => {
-      removeSessionData(~key="auth_id")
-      let _ = await fetchAuthMethods()
-      AuthUtils.redirectToLogin()
+      try {
+        removeSessionData(~key="auth_id")
+        let _ = await fetchAuthMethods()
+        AuthUtils.redirectToLogin()
+      } catch {
+      | _ => AuthUtils.redirectToLogin()
+      }
     }
 
     <div

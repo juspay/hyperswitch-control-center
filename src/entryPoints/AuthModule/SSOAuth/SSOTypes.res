@@ -1,5 +1,7 @@
 type authMethodTypes = PASSWORD | MAGIC_LINK | OPEN_ID_CONNECT | INVALID
 
+type authConfigTypes = [#sso | #magic_link]
+
 type authNameTypes = [#Magic_Link | #Password | #Okta | #Google | #Github]
 
 type okta = {
