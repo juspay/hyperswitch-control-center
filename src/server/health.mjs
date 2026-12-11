@@ -94,6 +94,7 @@ const checkHealth = async (res, configFilePath, indexFilePath) => {
   };
 
   let apiUrl;
+  let isDependencyCheckEnabled = false;
   try {
     const config = toml.parse(
       Fs.readFileSync(configFilePath, { encoding: "utf8" }),
@@ -107,6 +108,8 @@ const checkHealth = async (res, configFilePath, indexFilePath) => {
       "",
     );
     apiUrl = merchantConfig?.endpoints?.api_url;
+    isDependencyCheckEnabled =
+      merchantConfig?.features?.dev_health_dependencies === true;
     output.env_config = Boolean(apiUrl);
   } catch (err) {
     console.error(`health: unable to read config at ${configFilePath}`, err);
@@ -123,10 +126,13 @@ const checkHealth = async (res, configFilePath, indexFilePath) => {
   }
 
   const isAppHealthy = !Object.values(output).includes(false);
-  const dependencies = apiUrl ? await getDependencies(apiUrl) : undefined;
+  const dependencies =
+    apiUrl && isDependencyCheckEnabled
+      ? await getDependencies(apiUrl)
+      : undefined;
   output.dependencies = dependencies?.checks;
 
-  if (!isAppHealthy || !dependencies?.isHealthy) {
+  if (!isAppHealthy || dependencies?.isHealthy === false) {
     console.error("health: readiness check failed", output);
     errorHandler(res, output);
     return;
