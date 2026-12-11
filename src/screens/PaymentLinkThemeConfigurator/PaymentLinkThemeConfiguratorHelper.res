@@ -195,9 +195,17 @@ module JsonConfigEditor = {
   @react.component
   let make = (~value, ~onChange=?, ~readOnly=false) => {
     <div className="rounded-lg border border-nd_gray-150 overflow-hidden">
-      <MonacoEditorLazy
-        defaultLanguage="json" value height="420px" minimap=false showCopy=false readOnly ?onChange
-      />
+      <ReactSuspenseWrapper>
+        <MonacoEditorLazy
+          defaultLanguage="json"
+          value
+          height="420px"
+          minimap=false
+          showCopy=false
+          readOnly
+          ?onChange
+        />
+      </ReactSuspenseWrapper>
     </div>
   }
 }
@@ -223,13 +231,6 @@ module SandboxToProductionSteps = {
   @react.component
   let make = () => {
     open Typography
-    let steps = [
-      "In Sandbox, open Payment Link Theme, click Configure Payment Link, then create a new Payment Link Style ID or select an existing one.",
-      "Configure your theme properties, verify the result in Theme Preview, and click Save Payment Link Theme.",
-      "With the desired Payment Link Style ID selected, click Copy Theme Config JSON next to Payment Link Settings.",
-      "Below, select or create the Payment Link Style ID, paste the JSON, and click Apply to Production.",
-    ]
-
     <div
       className="p-6 bg-nd_primary_blue-50 border border-nd_primary_blue-400 rounded-lg flex flex-col gap-4">
       <p className={`text-nd_gray-800 ${body.lg.semibold}`}>
@@ -239,7 +240,12 @@ module SandboxToProductionSteps = {
         {"Production does not provide a live preview, so design and validate the theme in Sandbox first, then apply it here."->React.string}
       </p>
       <ol className={`list-decimal pl-5 flex flex-col gap-2 text-nd_gray-700 ${body.md.regular}`}>
-        {steps->Array.map(step => <li key=step> {step->React.string} </li>)->React.array}
+        {sandboxToProductionSteps
+        ->Array.map(step => {
+          let description = step->getSandboxToProductionStepDescription
+          <li key=description> {description->React.string} </li>
+        })
+        ->React.array}
       </ol>
     </div>
   }

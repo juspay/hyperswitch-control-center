@@ -54,7 +54,7 @@ let make = () => {
       </RenderIf>
     </div>
     {switch (isLiveMode, currentStep) {
-    | (true, _) => <PaymentLinkThemeConfiguratorProduction />
+    | (true, _) => <PaymentLinkThemeConfiguratorApplyConfig />
     | (false, Checkout) =>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div>

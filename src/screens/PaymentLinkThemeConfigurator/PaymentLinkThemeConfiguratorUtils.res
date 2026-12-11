@@ -59,6 +59,21 @@ let previewContentConfig = mode =>
   | Web => {iframeScale: "0.78", iframeWidth: "128.2%", iframeHeight: "128.2%"}
   }
 
+let sandboxToProductionSteps = [
+  SelectStyleIdInSandbox,
+  ConfigureAndSaveTheme,
+  CopyThemeConfigJson,
+  ApplyToProduction,
+]
+
+let getSandboxToProductionStepDescription = step =>
+  switch step {
+  | SelectStyleIdInSandbox => "In Sandbox, open Payment Link Theme, click Configure Payment Link, then create a new Payment Link Style ID or select an existing one."
+  | ConfigureAndSaveTheme => "Configure your theme properties, verify the result in Theme Preview, and click Save Payment Link Theme."
+  | CopyThemeConfigJson => "With the desired Payment Link Style ID selected, click Copy Theme Config JSON next to Payment Link Settings."
+  | ApplyToProduction => "Below, select or create the Payment Link Style ID, paste the JSON, and click Apply to Production."
+  }
+
 let allowedDomainsToArray = allowedDomainsOpt => {
   let domainsStr =
     allowedDomainsOpt->Option.getOr(JSON.Encode.null)->JSON.Decode.string->Option.getOr("")
@@ -68,6 +83,17 @@ let allowedDomainsToArray = allowedDomainsOpt => {
     ->Array.map(String.trim)
     ->Array.filter(isNonEmptyString)
   allowedDomains->isEmptyArray ? None : Some(allowedDomains->getJsonFromArrayOfString)
+}
+
+let getValueFromInputChange = (ev: ReactEvent.Form.t): string =>
+  switch ev->Identity.genericTypeToJson->JSON.Decode.string {
+  | Some(sanitizedValue) => sanitizedValue
+  | None => ReactEvent.Form.target(ev)["value"]
+  }
+
+let usePaymentLinkThemeManageAccess = (): CommonAuthTypes.authorization => {
+  let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
+  userHasAccess(~groupAccess=OperationsManage)
 }
 
 let cssRulesKeyToString = (rulesKey: cssRulesKey) => (rulesKey :> string)
@@ -595,11 +621,7 @@ let getThemeValueOrDefault = formValuesDict => {
   themeValue->isNonEmptyString ? themeValue : defaultPaymentLinkTheme
 }
 
-let constructBusinessProfileBody = (
-  ~paymentLinkConfig,
-  ~styleID,
-  ~styleConfigJson=Dict.make()->JSON.Encode.object,
-) => {
+let constructBusinessProfileBody = (~paymentLinkConfig, ~styleID) => {
   open BusinessProfileInterfaceUtils
 
   let paymentLinkConfig = paymentLinkConfig->Option.getOr(paymentLinkConfigMapper(Dict.make()))
@@ -607,7 +629,7 @@ let constructBusinessProfileBody = (
     paymentLinkConfig.business_specific_configs->Option.getOr(JSON.Encode.null)
   let businessSpecificConfigsDict = businessSpecificConfigs->getDictFromJsonObject
   let updatedBusinessSpecificDict = Dict.copy(businessSpecificConfigsDict)
-  updatedBusinessSpecificDict->Dict.set(styleID, styleConfigJson)
+  updatedBusinessSpecificDict->Dict.set(styleID, Dict.make()->JSON.Encode.object)
 
   {
     ...paymentLinkConfig,
@@ -666,6 +688,19 @@ let getStyleConfigJsonString = (paymentLinkConfig, ~styleId) =>
   ->getBusinessSpecificConfigsDict
   ->getOptionValFromDict(styleId)
   ->Option.map(json => json->JSON.stringifyWithIndent(2))
+
+let getPaymentLinkConfigWithStyle = (profileJson, ~styleId, ~styleConfigJson) => {
+  let paymentLinkConfigDict =
+    profileJson->getDictFromJsonObject->getDictfromDict("payment_link_config")->Dict.copy
+  let businessSpecificConfigs =
+    paymentLinkConfigDict->getDictfromDict("business_specific_configs")->Dict.copy
+  businessSpecificConfigs->Dict.set(styleId, styleConfigJson)
+  paymentLinkConfigDict->Dict.set(
+    "business_specific_configs",
+    businessSpecificConfigs->JSON.Encode.object,
+  )
+  paymentLinkConfigDict->JSON.Encode.object
+}
 
 let generateWasmPayload = (
   ~paymentDetails,

@@ -26,8 +26,9 @@ module CreateNewProductionConfigIdModal = {
       name: "new_payment_link_config_id",
       onBlur: _ => (),
       onChange: ev => {
+        let value = ev->getValueFromInputChange
         setError(_ => "")
-        setConfigId(_ => ReactEvent.Form.target(ev)["value"]->String.trimStart)
+        setConfigId(_ => value->String.trimStart)
       },
       onFocus: _ => (),
       value: configId->JSON.Encode.string,
@@ -74,7 +75,7 @@ module CreateNewProductionConfigIdModal = {
         <RenderIf condition={error->isNonEmptyString}>
           <div className=errorTextClass> {error->React.string} </div>
         </RenderIf>
-        {conflictingId->Option.mapOr(React.null, id =>
+        {conflictingId->mapOptionOrDefault(React.null, id =>
           <div className="mt-1">
             <Button
               text={`Update "${id}" instead`}
@@ -106,7 +107,7 @@ module CreateNewProductionConfigIdModal = {
 let make = () => {
   open PaymentLinkThemeConfiguratorHelper
   let showToast = ToastAdapter.useShowToast()
-  let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
+  let manageAccess = usePaymentLinkThemeManageAccess()
   let {profileId} = React.useContext(UserInfoProvider.defaultContext).getCommonSessionDetails()
   let businessProfileRecoilVal = Recoil.useRecoilValueFromAtom(
     HyperswitchAtom.businessProfileFromIdAtomInterface,
@@ -143,7 +144,7 @@ let make = () => {
     pendingNewConfigId
     ->getNonEmptyString
     ->Option.filter(id => !(existingConfigIds->Array.includes(id)))
-    ->Option.mapOr([], id => [{SelectBox.label: `${id} (new)`, value: id}])
+    ->mapOptionOrDefault([], id => [{SelectBox.label: `${id} (new)`, value: id}])
     ->Array.concat(existingConfigIds->Array.map(id => {SelectBox.label: id, value: id}))
 
   let configIdInput: ReactFinalForm.fieldRenderPropsInput = {
@@ -176,19 +177,15 @@ let make = () => {
       setIsSubmitting(_ => true)
       try {
         let rawProfile = await fetchBusinessProfileFromId(~profileId=Some(profileId))
-        let paymentLinkConfig =
-          rawProfile
-          ->getDictFromJsonObject
-          ->getDictfromDict("payment_link_config")
-          ->BusinessProfileInterfaceUtils.paymentLinkConfigMapper
-        let paymentLinkConfigBody = constructBusinessProfileBody(
-          ~paymentLinkConfig=Some(paymentLinkConfig),
-          ~styleID=selectedConfigId,
-          ~styleConfigJson,
-        )
         let body =
           [
-            ("payment_link_config", paymentLinkConfigBody->Identity.genericTypeToJson),
+            (
+              "payment_link_config",
+              rawProfile->getPaymentLinkConfigWithStyle(
+                ~styleId=selectedConfigId,
+                ~styleConfigJson,
+              ),
+            ),
           ]->getJsonFromArrayOfJson
         let _ = await updateBusinessProfile(~body)
         showToast(
@@ -222,34 +219,38 @@ let make = () => {
           {configIdDescription->React.string}
         </p>
         <div className="max-w-md">
-          {hasNoConfigIds
-            ? <div className="flex">
-                <Button
-                  text="Create new Payment Link Style ID"
-                  leftIcon={CustomIcon(<Icon name="nd-plus" size=15 className="text-white" />)}
-                  buttonType=Primary
-                  buttonSize=Small
-                  onClick={_ => setShowCreateModal(_ => true)}
-                />
-              </div>
-            : <SelectBoxAdapter.BaseDropdown
-                allowMultiSelect=false
-                buttonText="Select Payment Link Style ID"
-                input=configIdInput
-                deselectDisable=true
-                options=dropdownOptions
-                hideMultiSelectButtons=true
-                marginTop="mt-12"
-                searchable=true
-                searchInputPlaceHolder="Search Payment Link Style ID"
-                buttonType=SecondaryFilled
-                customButtonStyle="!w-full"
-                customDropdownOuterClass="!border-none"
-                customScrollStyle="max-h-72 overflow-scroll px-1 pt-1"
-                bottomComponent={<PaymentLinkThemeConfiguratorTool.CreateNewStyleIDButton
-                  setShowModal=setShowCreateModal
-                />}
+          <RenderIf condition=hasNoConfigIds>
+            <div className="flex">
+              <ACLButton
+                text="Create new Payment Link Style ID"
+                leftIcon={CustomIcon(<Icon name="nd-plus" size=15 className="text-white" />)}
+                buttonType=Primary
+                buttonSize=Small
+                authorization=manageAccess
+                onClick={_ => setShowCreateModal(_ => true)}
+              />
+            </div>
+          </RenderIf>
+          <RenderIf condition={!hasNoConfigIds}>
+            <SelectBoxAdapter.BaseDropdown
+              allowMultiSelect=false
+              buttonText="Select Payment Link Style ID"
+              input=configIdInput
+              deselectDisable=true
+              options=dropdownOptions
+              hideMultiSelectButtons=true
+              marginTop="mt-12"
+              searchable=true
+              searchInputPlaceHolder="Search Payment Link Style ID"
+              buttonType=SecondaryFilled
+              customButtonStyle="!w-full"
+              customDropdownOuterClass="!border-none"
+              customScrollStyle="max-h-72 overflow-scroll px-1 pt-1"
+              bottomComponent={<PaymentLinkThemeConfiguratorTool.CreateNewStyleIDButton
+                setShowModal=setShowCreateModal
               />}
+            />
+          </RenderIf>
         </div>
         <RenderIf condition={selectedConfigId->isNonEmptyString}>
           <div className="flex flex-col gap-4 pt-4 border-t border-nd_br_gray-200">
@@ -258,7 +259,7 @@ let make = () => {
                 <div
                   className={`flex items-center justify-between h-10 text-nd_gray-700 ${body.md.medium}`}>
                   {"Current Theme Config JSON (Read-only)"->React.string}
-                  {currentConfigText->Option.mapOr(React.null, value =>
+                  {currentConfigText->mapOptionOrDefault(React.null, value =>
                     <Clipboard.Copy data=value toolTipPosition=Top outerPadding="p-0" />
                   )}
                 </div>
@@ -288,7 +289,7 @@ let make = () => {
                 text="Apply to Production"
                 buttonType=Primary
                 buttonSize=Medium
-                authorization={userHasAccess(~groupAccess=ConnectorsManage)}
+                authorization=manageAccess
                 buttonState={isSubmitting ? Loading : canApplyToProduction ? Normal : Disabled}
                 onClick={_ => handleSubmit()->ignore}
               />

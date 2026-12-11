@@ -313,7 +313,7 @@ module ConfiguratorForm = {
             <div className={`text-nd_gray-700 ${body.xl.semibold}`}>
               {"Payment Link Settings"->React.string}
             </div>
-            {savedThemeConfigJson->Option.mapOr(React.null, json =>
+            {savedThemeConfigJson->mapOptionOrDefault(React.null, json =>
               <Button
                 text="Copy Theme Config JSON"
                 leftIcon={CustomIcon(<Icon name="nd-copy" className="cursor-pointer" />)}
@@ -466,10 +466,11 @@ module CreateNewStyleIDButton = {
   @react.component
   let make = (~setShowModal) => {
     open Typography
+    let authorization = usePaymentLinkThemeManageAccess()
     let customStyle = "text-primary bg-white dark:bg-nd_gray-800 hover:bg-nd_gray-50 text-nowrap w-full"
 
     <ACLDiv
-      authorization=Access
+      authorization
       noAccessDescription="You do not have the required permissions for this action. Please contact your admin."
       onClick={_ => setShowModal(_ => true)}
       className="cursor-pointer w-full"
@@ -504,7 +505,8 @@ module CreateNewStyleID = {
           ~input={
             ...input,
             onChange: event =>
-              ReactEvent.Form.target(event)["value"]
+              event
+              ->getValueFromInputChange
               ->String.trimStart
               ->Identity.stringToFormReactEvent
               ->input.onChange,
