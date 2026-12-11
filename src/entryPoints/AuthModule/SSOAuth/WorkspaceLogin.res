@@ -50,7 +50,7 @@ let make = () => {
 
   <>
     {PreLoginUtils.divider}
-    {if showWorkspaceInput {
+    <RenderIf condition={showWorkspaceInput}>
       <ReactFinalForm.Form
         initialValues={Dict.make()->JSON.Encode.object}
         subscription=ReactFinalForm.subscribeToValues
@@ -71,13 +71,14 @@ let make = () => {
             />
           </form>}
       />
-    } else {
+    </RenderIf>
+    <RenderIf condition={!showWorkspaceInput}>
       <Button
         text=continueWithWorkspaceText
         buttonType={PrimaryOutline}
         customButtonStyle="!w-full"
         onClick={_ => setShowWorkspaceInput(_ => true)}
       />
-    }}
+    </RenderIf>
   </>
 }
