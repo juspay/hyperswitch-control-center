@@ -4177,12 +4177,7 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
       overrides: {
         "Enter Connector label": "ipay_default",
       },
-      fieldLabels: [
-        "API Username *",
-        "API Password *",
-        "Source verification key",
-        "Connector label *",
-      ],
+      fieldLabels: ["API Username *", "API Password *", "Connector label *"],
     },
     paymentSections: {
       NetworkToken: {
