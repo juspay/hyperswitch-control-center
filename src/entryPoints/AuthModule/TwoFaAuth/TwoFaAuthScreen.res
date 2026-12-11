@@ -1,5 +1,5 @@
 @react.component
-let make = (~setAuthStatus) => {
+let make = (~setAuthStatus, ~setIsLoginStep) => {
   open CommonAuthTypes
   let url = RescriptReactRouter.useUrl()
   let (_mode, setMode) = React.useState(_ => TestButtonMode)
@@ -55,6 +55,12 @@ let make = (~setAuthStatus) => {
 
   React.useEffect(() => {
     setAuthType(_ => authType)
+    setIsLoginStep(_ =>
+      switch authType {
+      | LoginWithPassword | LoginWithEmail => true
+      | _ => false
+      }
+    )
     None
   }, [authType])
 

@@ -1,4 +1,5 @@
 open SSOTypes
+open LogicUtils
 
 let authMethodsNameToVariantMapper = value => {
   switch value->String.toLowerCase {
@@ -20,7 +21,6 @@ let authMethodsTypeToVariantMapper = value => {
 }
 
 let getTypedValueFromResponse: Dict.t<JSON.t> => SSOTypes.authMethodResponseType = dict => {
-  open LogicUtils
   let authMethodsDict = dict->getDictfromDict("auth_method")
   {
     id: dict->getOptionString("id"),
@@ -40,11 +40,63 @@ let getTypedValueFromResponse: Dict.t<JSON.t> => SSOTypes.authMethodResponseType
 }
 
 let getAuthVariants = auth_methods => {
-  open LogicUtils
   auth_methods->Array.map(item => {
     let dictFromJson = item->getDictFromJsonObject
     dictFromJson->getTypedValueFromResponse
   })
+}
+
+let authConfigTypeMapper = (value): option<authConfigTypes> => {
+  switch value {
+  | "sso" => Some(#sso)
+  | "magic_link" => Some(#magic_link)
+  | _ => None
+  }
+}
+
+let getTypedValueFromAuthConfig = (dict, ~ownerName): option<authMethodResponseType> => {
+  let authMethod = switch dict->getString("type", "")->authConfigTypeMapper {
+  | Some(#sso) =>
+    Some({
+      \"type": OPEN_ID_CONNECT,
+      name: dict->getString("value", "")->authMethodsNameToVariantMapper,
+    })
+  | Some(#magic_link) => Some({\"type": MAGIC_LINK, name: #Magic_Link})
+  | None => None
+  }
+  authMethod->Option.map(auth_method => {
+    id: None,
+    auth_id: ownerName,
+    auth_method,
+    allow_signup: false,
+  })
+}
+
+let isValidWorkspaceName = name => %re("/^[a-z0-9._-]{1,64}$/")->RegExp.test(name)
+
+let getWorkspaceNameFromValues = values => {
+  values
+  ->getDictFromJsonObject
+  ->getString(CommonInputFields.workspaceFieldName, "")
+  ->String.trim
+  ->String.toLowerCase
+}
+
+let validateWorkspaceForm = values => {
+  let errors = Dict.make()
+  let name = values->getWorkspaceNameFromValues
+  if name->isEmptyString {
+    errors->Dict.set(
+      CommonInputFields.workspaceFieldName,
+      "Please enter your Workspace"->JSON.Encode.string,
+    )
+  } else if !(name->isValidWorkspaceName) {
+    errors->Dict.set(
+      CommonInputFields.workspaceFieldName,
+      "Please enter valid Workspace"->JSON.Encode.string,
+    )
+  }
+  errors->JSON.Encode.object
 }
 
 let removePasswordMethods = (methods: array<authMethodResponseType>, ~passwordDisabled) =>

@@ -1,3 +1,5 @@
+open HyperSwitchEntryUtils
+
 type fetchAuthMethods = unit => promise<unit>
 type checkAuthMethodExists = array<SSOTypes.authMethodTypes> => bool
 type getAuthMethod = SSOTypes.authMethodTypes => option<array<SSOTypes.authMethodResponseType>>
@@ -24,9 +26,9 @@ let useAuthMethods = (): authMethodProps => {
   let {authMethods, setAuthMethods} = React.useContext(AuthInfoProvider.authStatusContext)
   let {passwordDisabled} = featureFlagValues
 
-  let fetchAuthMethods = React.useCallback(async () => {
+  let fetchAuthMethodsV1 = async () => {
     try {
-      let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+      let authId = getSessionData(~key="auth_id")
       let authListUrl = getURL(
         ~entityName=V1(USERS),
         ~userType=#GET_AUTH_LIST,
@@ -63,7 +65,49 @@ let useAuthMethods = (): authMethodProps => {
         AuthUtils.defaultListOfAuth->SSOUtils.removePasswordMethods(~passwordDisabled)
       )
     }
-  }, [passwordDisabled])
+  }
+
+  let fetchAuthMethodsV2 = async () => {
+    let authId = getSessionData(~key="auth_id")
+    let defaultMethods =
+      AuthUtils.defaultListOfAuth->SSOUtils.removePasswordMethods(~passwordDisabled=true)
+    if authId->isEmptyString {
+      setAuthMethods(_ => defaultMethods)
+    } else {
+      try {
+        let authConfigUrl = getURL(
+          ~entityName=V1(USERS),
+          ~userType=#GET_AUTH_CONFIG_BY_NAME,
+          ~methodType=Get,
+          ~id=Some(authId),
+        )
+        let json = await fetchDetails(authConfigUrl)
+        let methods =
+          json
+          ->getDictFromJsonObject
+          ->getJsonObjectFromDict("auth_methods")
+          ->getArrayDataFromJson(dict =>
+            dict->SSOUtils.getTypedValueFromAuthConfig(~ownerName=authId)
+          )
+          ->Array.keepSome
+        setAuthMethods(_ => methods)
+      } catch {
+      | Exn.Error(e) => {
+          removeSessionData(~key="auth_id")
+          setAuthMethods(_ => defaultMethods)
+          Exn.raiseError(e->Exn.message->Option.getOr("Failed to fetch auth methods"))
+        }
+      }
+    }
+  }
+
+  let fetchAuthMethods = React.useCallback(async () => {
+    if featureFlagValues.authV2 {
+      await fetchAuthMethodsV2()
+    } else {
+      await fetchAuthMethodsV1()
+    }
+  }, [featureFlagValues.authV2, passwordDisabled])
 
   let checkAuthMethodExists = React.useCallback(methods => {
     authMethods->Array.some(v => {
@@ -133,10 +177,50 @@ let useAuthMethods = (): authMethodProps => {
   }
 }
 
+let useWorkspaceSignInText = () => {
+  open LogicUtils
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let authId = getSessionData(~key="auth_id")
+
+  authV2 ? authId->getNonEmptyString->Option.map(AuthUtils.getWorkspaceSignInText) : None
+}
+
+let useConnectAccountUrl = () => {
+  open APIUtils
+  open LogicUtils
+  let getURL = useGetURL()
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
+  () => {
+    let authId = getSessionData(~key="auth_id")
+    let themeId = getThemeIdfromStore()->Option.getOr("")
+    let domain = HSLocalStorage.getDomainfromStore()->Option.getOr("")
+    if authV2 {
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#CONNECT_ACCOUNT_V2,
+        ~methodType=Post,
+        ~queryParameters=Some(
+          authId->isNonEmptyString
+            ? `auth_owner_name=${authId->encodeURIComponent}&theme_id=${themeId}`
+            : `theme_id=${themeId}`,
+        ),
+      )
+    } else {
+      getURL(
+        ~entityName=V1(USERS),
+        ~userType=#CONNECT_ACCOUNT,
+        ~methodType=Post,
+        ~queryParameters=Some(`auth_id=${authId}&domain=${domain}&theme_id=${themeId}`),
+      )
+    }
+  }
+}
+
 let useNote = (authType, setAuthType) => {
   open CommonAuthTypes
   let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
-  let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+  let authId = getSessionData(~key="auth_id")
 
   let {isMagicLinkEnabled, isPasswordEnabled} = useAuthMethods()
   let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom

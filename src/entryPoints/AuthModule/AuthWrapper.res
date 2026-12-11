@@ -57,6 +57,10 @@ let make = (~children) => {
     AuthInfoProvider.authStatusContext,
   )
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Success)
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let workspaceSignInText = AuthModuleHooks.useWorkspaceSignInText()
+  let isWorkspaceLogin = workspaceSignInText->Option.isSome
+  let (isLoginStep, setIsLoginStep) = React.useState(_ => true)
 
   let getAuthDetails = () => {
     let preLoginInfo = getPreLoginDetailsFromLocalStorage()
@@ -140,7 +144,10 @@ let make = (~children) => {
       let _ = await fetchAuthMethods()
       setScreenState(_ => Success)
     } catch {
-    | _ => setScreenState(_ => Success)
+    | _ => {
+        redirectToLogin()
+        setScreenState(_ => Success)
+      }
     }
   }
 
@@ -172,8 +179,13 @@ let make = (~children) => {
     | LoggedOut =>
       <PageLoaderWrapper screenState sectionHeight="h-screen">
         <AuthHeaderWrapper childrenStyle="flex flex-col gap-4">
+          <RenderIf condition={isWorkspaceLogin && !checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
+            <p className={Typography.heading.lg.semibold}>
+              {workspaceSignInText->Option.getOr("")->React.string}
+            </p>
+          </RenderIf>
           <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
-            <TwoFaAuthScreen setAuthStatus />
+            <TwoFaAuthScreen setAuthStatus setIsLoginStep />
           </RenderIf>
           <RenderIf condition={checkAuthMethodExists([OPEN_ID_CONNECT])}>
             <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
@@ -186,6 +198,12 @@ let make = (~children) => {
               </React.Fragment>
             )
             ->React.array}
+          </RenderIf>
+          <RenderIf condition={authV2 && !isWorkspaceLogin && isLoginStep}>
+            <WorkspaceLogin />
+          </RenderIf>
+          <RenderIf condition={isWorkspaceLogin && isLoginStep}>
+            <WorkspaceLogin.UseDifferentWorkspace />
           </RenderIf>
         </AuthHeaderWrapper>
       </PageLoaderWrapper>
