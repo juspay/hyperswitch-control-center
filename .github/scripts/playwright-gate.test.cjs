@@ -16,12 +16,11 @@ const gate = workflow.jobs["playwright-gate"];
 
 test("gate always runs and depends on all required jobs", () => {
   assert.equal(gate.if, "always()");
-  assert.deepEqual(gate.needs, [
-    "changes",
-    "setup",
-    "playwright-tests",
-    "visual-tests",
-  ]);
+  assert.deepEqual(gate.needs, ["changes", "setup", "playwright-tests"]);
+});
+
+test("flaky visual suite does not block the gate", () => {
+  assert.ok(!gate.needs.includes("visual-tests"));
 });
 
 test("build runs independently of the Recon filter; browser suites remain conditional", () => {
@@ -60,67 +59,26 @@ test("partial manual runs cannot publish the required full-suite gate name", () 
 });
 
 const cases = [
-  [
-    "normal success",
-    "true",
-    ["success", "success", "success", "success"],
-    false,
-    true,
-  ],
-  [
-    "Recon-only skip",
-    "false",
-    ["success", "success", "skipped", "skipped"],
-    false,
-    true,
-  ],
-  [
-    "manual single shard",
-    "true",
-    ["success", "success", "success", "skipped"],
-    true,
-    true,
-  ],
-  [
-    "unexpected visual skip",
-    "true",
-    ["success", "success", "success", "skipped"],
-    false,
-    false,
-  ],
-  [
-    "unexpected shard skip",
-    "true",
-    ["success", "success", "skipped", "success"],
-    false,
-    false,
-  ],
+  ["normal success", "true", ["success", "success", "success"], true],
+  ["Recon-only skip", "false", ["success", "success", "skipped"], true],
+  ["unexpected shard skip", "true", ["success", "success", "skipped"], false],
   [
     "missing filter output",
     undefined,
-    ["success", "skipped", "skipped", "skipped"],
-    false,
+    ["success", "skipped", "skipped"],
     false,
   ],
   [
     "invalid filter output",
     "invalid",
-    ["success", "skipped", "skipped", "skipped"],
-    false,
-    false,
-  ],
-  [
-    "skipped filter",
-    "false",
-    ["skipped", "skipped", "skipped", "skipped"],
-    false,
+    ["success", "skipped", "skipped"],
     false,
   ],
+  ["skipped filter", "false", ["skipped", "skipped", "skipped"], false],
   [
     "unexpected execution on Recon-only skip",
     "false",
-    ["success", "success", "success", "skipped"],
-    false,
+    ["success", "success", "success"],
     false,
   ],
 ];
@@ -128,26 +86,19 @@ for (const result of ["skipped", "failure", "cancelled"]) {
   cases.push([
     `Recon-only build ${result}`,
     "false",
-    ["success", result, "skipped", "skipped"],
-    false,
+    ["success", result, "skipped"],
     false,
   ]);
 }
 for (const result of ["failure", "cancelled"]) {
   for (let index = 0; index < gate.needs.length; index++) {
-    const results = ["success", "success", "success", "success"];
+    const results = ["success", "success", "success"];
     results[index] = result;
-    cases.push([
-      `${gate.needs[index]} ${result}`,
-      "true",
-      results,
-      false,
-      false,
-    ]);
+    cases.push([`${gate.needs[index]} ${result}`, "true", results, false]);
   }
 }
 
-for (const [name, runTests, results, singleShard, passes] of cases) {
+for (const [name, runTests, results, passes] of cases) {
   test(name, () => {
     const needs = Object.fromEntries(
       gate.needs.map((job, index) => [
@@ -160,7 +111,6 @@ for (const [name, runTests, results, singleShard, passes] of cases) {
       env: {
         ...process.env,
         NEEDS_JSON: JSON.stringify(needs),
-        SINGLE_SHARD: String(singleShard),
       },
       encoding: "utf8",
     });

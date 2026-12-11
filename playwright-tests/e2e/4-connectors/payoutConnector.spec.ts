@@ -1,6 +1,8 @@
 import { test, expect } from "../../support/test";
+import type { Page } from "@playwright/test";
 import { HomePage } from "../../support/pages/homepage/HomePage";
 import { PayoutConnector } from "../../support/pages/connector/PayoutConnector";
+import { PaymentConnector } from "../../support/pages/connector/PaymentConnector";
 import { generateUniqueEmail } from "../../support/helper";
 import {
   signupUser,
@@ -9,6 +11,8 @@ import {
   fillConnectorFields,
   assertPaymentMethodTypes,
   generateCerts,
+  assertConnectorEditPersists,
+  assertConnectorDisableAndReEnable,
 } from "../../support/commands";
 import { payoutConnectorConfig } from "../../support/fixtures/payoutConnectorConfig";
 
@@ -75,4 +79,63 @@ test.describe("Payout Connector", () => {
       }
     });
   }
+});
+
+test.describe("Payout Connector management", () => {
+  const label = "adyen_payout_configured";
+
+  async function gotoList(page: Page) {
+    const homePage = new HomePage(page);
+    await homePage.connectors.click();
+    await homePage.payoutConnectors.click();
+  }
+
+  async function submitAdyen(page: Page) {
+    const payoutConnector = new PayoutConnector(page);
+    const { fields } = payoutConnectorConfig.adyen;
+    await gotoList(page);
+    await payoutConnector.connectorSearchInput.fill("adyen");
+    await page
+      .getByTestId("adyen")
+      .getByRole("button", { name: "Connect" })
+      .click();
+    await fillConnectorFields(page, {
+      ...fields,
+      overrides: { ...fields.overrides, "Enter Connector label": label },
+    });
+    await payoutConnector.connectAndProceedButton.click();
+    await payoutConnector.pmtProceedButton.click();
+  }
+
+  test.beforeEach(async ({ page }) => {
+    const email = generateUniqueEmail();
+    await signupUser(email, PLAYWRIGHT_PASSWORD);
+    await loginUI(page, email, PLAYWRIGHT_PASSWORD);
+    await submitAdyen(page);
+    await new PayoutConnector(page).connectorSetupDone.click();
+  });
+
+  test("should edit payout connector credentials and label", async ({
+    page,
+  }) => {
+    await assertConnectorEditPersists(
+      page,
+      () => gotoList(page),
+      label,
+      "adyen_payout_updated",
+      true,
+      ["key1", "api_secret"],
+    );
+  });
+
+  test("should disable and re-enable payout connector", async ({ page }) => {
+    await assertConnectorDisableAndReEnable(page, () => gotoList(page), label);
+  });
+
+  test("should reject duplicate payout connector label", async ({ page }) => {
+    await submitAdyen(page);
+    await expect(
+      new PaymentConnector(page).connectorLabelExistsToast,
+    ).toBeVisible({ timeout: 15000 });
+  });
 });
