@@ -131,6 +131,7 @@ let make = (
     let errors = Dict.make()
     let valuesFlattenJson = values->JsonFlattenUtils.flattenObject(true)
     validateConnectorRequiredFields(
+      ~metaDataInputKeysToIgnore=connectorTypeFromName->ConnectorMetaDataUtils.getMetaDataInputKeysToIgnore,
       connectorTypeFromName,
       valuesFlattenJson,
       connectorAccountFields,
