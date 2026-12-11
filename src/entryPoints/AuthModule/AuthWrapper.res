@@ -112,10 +112,11 @@ let make = (~children) => {
     }
   }
 
+  let getSsoAuthUrl = AuthModuleHooks.useSsoAuthUrl()
+
   let handleLoginWithSso = id => {
     switch id {
-    | Some(method_id) =>
-      Window.Location.replace(`${Window.env.apiBaseUrl}/user/auth/url?id=${method_id}`)
+    | Some(method_id) => Window.Location.replace(getSsoAuthUrl(method_id))
     | _ => ()
     }
   }
@@ -163,9 +164,9 @@ let make = (~children) => {
     let authMethodType = method.auth_method.\"type"
     let authMethodName = method.auth_method.name
     switch (authMethodType, authMethodName) {
-    | (OPEN_ID_CONNECT, #Okta) | (OPEN_ID_CONNECT, #Google) | (OPEN_ID_CONNECT, #Github) =>
+    | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
-        text={`Continue with ${(authMethodName :> string)}`}
+        text={`Continue with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
         buttonType={PrimaryOutline}
         customButtonStyle="!w-full"
         onClick={_ => handleLoginWithSso(method.id)}

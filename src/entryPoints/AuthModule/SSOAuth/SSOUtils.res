@@ -7,6 +7,7 @@ let authMethodsNameToVariantMapper = value => {
   | "okta" => #Okta
   | "google" => #Google
   | "github" => #Github
+  | "microsoft_entra_id" => #Microsoft_Entra_Id
   | _ => #Password
   }
 }
@@ -49,21 +50,43 @@ let getAuthVariants = auth_methods => {
 
 let getTypedValueFromAuthConfig = (dict, ~ownerName): option<authMethodResponseType> => {
   open LogicUtils
-  let authMethod = switch dict->getString("type", "") {
+  let methodDetails = switch dict->getString("type", "") {
   | "sso" =>
-    Some({
-      \"type": OPEN_ID_CONNECT,
-      name: dict->getString("value", "")->authMethodsNameToVariantMapper,
-    })
-  | "magic_link" => Some({\"type": MAGIC_LINK, name: #Magic_Link})
+    dict
+    ->getOptionString("value")
+    ->Option.map(ssoType => (
+      Some(ssoType),
+      {\"type": OPEN_ID_CONNECT, name: ssoType->authMethodsNameToVariantMapper},
+    ))
+  | "magic_link" => Some((None, {\"type": MAGIC_LINK, name: #Magic_Link}))
   | _ => None
   }
-  authMethod->Option.map(auth_method => {
-    id: None,
+  methodDetails->Option.map(((id, auth_method)) => {
+    id,
     auth_id: ownerName,
     auth_method,
     allow_signup: false,
   })
+}
+
+let getAuthNameDisplayText = (name: authNameTypes) =>
+  switch name {
+  | #Microsoft_Entra_Id => "Microsoft Entra ID"
+  | _ => (name :> string)
+  }
+
+let getAuthSelectV2Body = (method: authMethodResponseType, ~authId) => {
+  open LogicUtils
+  let authType = switch (method.auth_method.\"type", method.id) {
+  | (OPEN_ID_CONNECT, Some(ssoType)) => [
+      ("type", (#sso: authConfigTypes :> string)->JSON.Encode.string),
+      ("value", ssoType->JSON.Encode.string),
+    ]
+  | _ => [("type", (#magic_link: authConfigTypes :> string)->JSON.Encode.string)]
+  }
+  let body = [("auth_type", authType->getJsonFromArrayOfJson)]->Dict.fromArray
+  body->setOptionString("auth_owner_name", authId->getNonEmptyString)
+  body->JSON.Encode.object
 }
 
 let isValidWorkspaceName = name => %re("/^[a-z0-9._-]{1,64}$/")->RegExp.test(name)

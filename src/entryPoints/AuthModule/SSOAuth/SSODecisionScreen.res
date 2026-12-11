@@ -4,7 +4,7 @@ module SSOFromRedirect = {
     open SSOTypes
     open APIUtils
     let updateDetails = useUpdateMethod()
-    let getURL = useGetURL()
+    let ssoUrl = AuthModuleHooks.useSsoSignInUrl()
 
     let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
 
@@ -15,7 +15,6 @@ module SSOFromRedirect = {
         | SSO_FROM_REDIRECT(#Okta(data)) => data->Identity.genericTypeToJson
         | _ => Dict.make()->JSON.Encode.object
         }
-        let ssoUrl = getURL(~entityName=V1(USERS), ~userType=#SIGN_IN_WITH_SSO, ~methodType=Post)
         let response = await updateDetails(ssoUrl, body, Post)
         setAuthStatus(PreLogin(getPreLoginInfo(response)))
       } catch {
@@ -42,21 +41,24 @@ let make = (~auth_id: option<string>) => {
   let url = RescriptReactRouter.useUrl()
   let path = url.path->List.toArray->Array.joinWith("/")
   let (localSSOState, setLocalSSOState) = React.useState(_ => LOADING)
+  let getSsoAuthUrl = AuthModuleHooks.useSsoAuthUrl()
 
-  let oktaMethod = () => {
+  let handleOidcRedirect = () => {
     open LogicUtils
     let dict = url.search->getDictFromUrlSearchParams
+    let getParam = key => dict->Dict.get(key)->Option.map(decodeURIComponent)
     let okta = {
-      code: dict->Dict.get("code"),
-      state: dict->Dict.get("state"),
+      code: getParam("code"),
+      state: getParam("state"),
     }
     setLocalSSOState(_ => SSO_FROM_REDIRECT(#Okta(okta)))
   }
 
   React.useEffect(() => {
     switch (url.path, auth_id) {
-    | (list{"redirect", "oidc", "okta"}, _) => oktaMethod()
-    | (_, Some(str)) => Window.Location.replace(`${Window.env.apiBaseUrl}/user/auth/url?id=${str}`)
+    | (list{"redirect", "oidc", "okta" | "google" | "microsoft_entra_id"}, _) =>
+      handleOidcRedirect()
+    | (_, Some(str)) => Window.Location.replace(getSsoAuthUrl(str))
     | _ => ()
     }
     None
