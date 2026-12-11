@@ -20,9 +20,8 @@ const getDependencyTargets = (apiUrl) => ({
       response.headers.get("content-type")?.includes("image/svg+xml"),
   },
   mixpanel: {
-    url: "https://www.mixpanelstatus.com/api/v2/status.json",
-    isHealthy: (_response, body) =>
-      JSON.parse(body).status?.indicator === "none",
+    url: URL.parse("/mixpanel/track?verbose=1", apiUrl)?.href,
+    isHealthy: (_response, body) => "status" in JSON.parse(body),
   },
 });
 

@@ -1,11 +1,11 @@
 @react.component
-let make = (~connectorMetaDataFields, ~selectedConnector) => {
+let make = (~connectorMetaDataFields, ~selectedConnector, ~connector) => {
   open ConnectorMetaDataUtils
   let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
   <>
     {connectorMetaDataFields
-    ->getMetadataInputFields
+    ->getMetadataInputFields(~keysToIgnore=connector->getMetaDataInputKeysToIgnore)
     ->Array.mapWithIndex((fields, index) => {
       let formName = connectorMetaDataNameMapper(fields.name)
       <div key={index->Int.toString}>

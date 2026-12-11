@@ -1485,3 +1485,115 @@ test.describe("Auth rate based routing", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Least cost routing", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/config/feature**", async (route) => {
+      const res = await route.fetch().catch(() => null);
+      if (!res) return;
+      const body = await res.json();
+      Object.assign(body?.features ?? body, {
+        dev_embed_decision_engine: false,
+        dev_debit_routing: true,
+      });
+      await route.fulfill({ response: res, json: body });
+    });
+    await page.route("**/routing/entry**", (route) =>
+      route.fulfill({ json: { is_cutover: false } }),
+    );
+    const email = generateUniqueEmail();
+    await signupUser(email, PLAYWRIGHT_PASSWORD);
+    await loginUI(page, email, PLAYWRIGHT_PASSWORD);
+    const homePage = new HomePage(page);
+    await homePage.workflow.click();
+    await homePage.routing.click();
+  });
+
+  async function enableLeastCostRouting(page: Page) {
+    const paymentRouting = new PaymentRouting(page);
+    await paymentRouting.leastCostRoutingCard
+      .getByRole("button", { name: "Setup" })
+      .click();
+    await page.getByRole("button", { name: "Enable", exact: true }).click();
+    await expect(
+      paymentRouting.dataToast("Successfully added configuration"),
+    ).toBeVisible();
+  }
+
+  test("should open and cancel the least cost routing setup modal", async ({
+    page,
+  }) => {
+    const paymentRouting = new PaymentRouting(page);
+    await paymentRouting.leastCostRoutingCard
+      .getByRole("button", { name: "Setup" })
+      .click();
+
+    await expect(
+      page.getByText("Enable Least Cost Routing Configuration", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "To get started with least-cost routing, ensure connectors with local network support are configured",
+      ),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(
+      page.getByText("Enable Least Cost Routing Configuration", {
+        exact: true,
+      }),
+    ).toBeHidden();
+    await expect(paymentRouting.leastCostRoutingActiveCard).toHaveCount(0);
+  });
+
+  test("should enable least cost routing and keep it active after reload", async ({
+    page,
+  }) => {
+    const paymentRouting = new PaymentRouting(page);
+    await enableLeastCostRouting(page);
+
+    await expect(paymentRouting.leastCostRoutingActiveCard).toBeVisible();
+    await expect(
+      paymentRouting.leastCostRoutingActiveCard.getByText("Active", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      paymentRouting.leastCostRoutingCard.getByRole("button", {
+        name: "Manage",
+      }),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(paymentRouting.leastCostRoutingActiveCard).toBeVisible();
+  });
+
+  test("should deactivate least cost routing", async ({ page }) => {
+    const paymentRouting = new PaymentRouting(page);
+    await enableLeastCostRouting(page);
+
+    await paymentRouting.leastCostRoutingActiveCard
+      .getByRole("button", { name: "Manage" })
+      .click();
+    await expect(
+      paymentRouting.leastCostRoutingActiveCard.getByText(
+        "Are you sure you want to deactivate the Least Cost Routing configuration?",
+      ),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Deactivate Configuration" })
+      .click();
+
+    await expect(
+      paymentRouting.dataToast("Successfully deactivated configuration"),
+    ).toBeVisible();
+    await expect(paymentRouting.leastCostRoutingActiveCard).toHaveCount(0);
+    await expect(
+      paymentRouting.leastCostRoutingCard.getByRole("button", {
+        name: "Setup",
+      }),
+    ).toBeVisible();
+  });
+});

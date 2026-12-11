@@ -87,6 +87,7 @@ let make: (
   ~filterIcon: React.element=?,
   ~filterDropdownClass: string=?,
   ~maxTableHeight: string=?,
+  ~fitToViewport: bool=?,
   ~showTableOnMobileView: bool=?,
   ~labelMargin: TableUtils.labelMargin=?,
   ~customFilterRowStyle: string=?,
