@@ -2,11 +2,14 @@ import { test, expect } from "../../support/test";
 import type { Page, BrowserContext } from "@playwright/test";
 import { HomePage } from "../../support/pages/homepage/HomePage";
 import { TaxProcessor } from "../../support/pages/connector/TaxProcessor";
+import { PaymentConnector } from "../../support/pages/connector/PaymentConnector";
 import { generateUniqueEmail } from "../../support/helper";
 import {
   signupUser,
   loginUI,
   fillConnectorFields,
+  assertConnectorEditPersists,
+  assertConnectorDisableAndReEnable,
 } from "../../support/commands";
 import { taxProcessorConfig } from "../../support/fixtures/taxProcessorConfig";
 
@@ -81,4 +84,49 @@ test.describe("All Tax Processors", () => {
       );
     });
   }
+});
+
+test.describe("Tax Processor management", () => {
+  const label = "taxjar_configured";
+  const fields = {
+    ...taxProcessorConfig.taxjar.fields,
+    overrides: { "Enter Connector label": label },
+  };
+
+  test.beforeEach(async ({ page, context }) => {
+    await signupAndLogin(page, context);
+    await gotoTaxConnectorPage(page);
+    await new TaxProcessor(page).connectButton.first().click();
+    await fillConnectorFields(page, fields);
+    await page.getByRole("button", { name: "Connect and Proceed" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+  });
+
+  test.fixme("should edit tax processor credentials and label", async ({
+    page,
+  }) => {
+    await assertConnectorEditPersists(
+      page,
+      () => gotoTaxConnectorPage(page),
+      label,
+      "taxjar_updated",
+    );
+  });
+
+  test.fixme("should disable and re-enable tax processor", async ({ page }) => {
+    await assertConnectorDisableAndReEnable(
+      page,
+      () => gotoTaxConnectorPage(page),
+      label,
+    );
+  });
+
+  test("should reject duplicate tax processor label", async ({ page }) => {
+    await page.goto("/dashboard/tax-processor/new?name=taxjar");
+    await fillConnectorFields(page, fields);
+    await page.getByRole("button", { name: "Connect and Proceed" }).click();
+    await expect(
+      new PaymentConnector(page).connectorLabelExistsToast,
+    ).toBeVisible({ timeout: 15000 });
+  });
 });
