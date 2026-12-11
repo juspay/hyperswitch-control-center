@@ -33,6 +33,7 @@ email=false
 signup_disabled=false
 forgot_password_disabled=false
 signin_magic_link_fallback=false
+password_disabled=false
 global_search=false
 explore_recipes=false
 sample_data=false
