@@ -227,7 +227,7 @@ module ConfigureTotpScreen = {
           <TwoFaElements.TotpInput
             otp setOtp hasError={hasOtpError} isLoginFlow={twoFaStatus === TWO_FA_SET}
           />
-          <RenderIf condition={twoFaStatus === TWO_FA_SET && !showOnlyTotp && !passwordDisabled}>
+          <RenderIf condition={twoFaStatus === TWO_FA_SET && !showOnlyTotp}>
             <p className={`${p2Regular} text-jp-gray-700`}>
               {"Didn't get a code? "->React.string}
               <span
@@ -280,6 +280,7 @@ let make = (
   let fetchDetails = APIUtils.useGetMethod()
   let handleLogout = APIUtils.useHandleLogout()
   let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
+  let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let (isQrVisible, setIsQrVisible) = React.useState(_ => false)
   let (totpUrl, setTotpUrl) = React.useState(_ => "")
@@ -365,7 +366,9 @@ let make = (
   let (showOnlyTotp, showOnlyRc) = React.useMemo1(() => {
     switch checkTwoFaResponse.status {
     | Some(value) =>
-      if value.totp.attemptsRemaining === 0 && value.recoveryCode.attemptsRemaining > 0 {
+      if passwordDisabled {
+        (true, false)
+      } else if value.totp.attemptsRemaining === 0 && value.recoveryCode.attemptsRemaining > 0 {
         (false, true)
       } else if value.recoveryCode.attemptsRemaining === 0 && value.totp.attemptsRemaining > 0 {
         (true, false)

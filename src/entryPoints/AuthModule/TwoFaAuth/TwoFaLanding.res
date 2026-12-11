@@ -88,17 +88,16 @@ let make = () => {
   let handlePageBasedOnAttempts = responseDict => {
     switch responseDict {
     | Some(value) =>
-      if passwordDisabled {
-        if value.totp.attemptsRemaining > 0 {
-          setTwoFaStatus(_ => TwoFaNotExpired)
-          setTwoFaPageState(_ => TOTP_SHOW_QR)
-        } else {
-          setTwoFaStatus(_ => TwoFaExpired(TWO_FA_EXPIRED))
-        }
-      } else if value.totp.attemptsRemaining > 0 && value.recoveryCode.attemptsRemaining > 0 {
+      if (
+        value.totp.attemptsRemaining > 0 &&
+          (passwordDisabled || value.recoveryCode.attemptsRemaining > 0)
+      ) {
         setTwoFaStatus(_ => TwoFaNotExpired)
         setTwoFaPageState(_ => TOTP_SHOW_QR)
-      } else if value.totp.attemptsRemaining == 0 && value.recoveryCode.attemptsRemaining == 0 {
+      } else if (
+        value.totp.attemptsRemaining == 0 &&
+          (passwordDisabled || value.recoveryCode.attemptsRemaining == 0)
+      ) {
         setTwoFaStatus(_ => TwoFaExpired(TWO_FA_EXPIRED))
       } else if value.totp.attemptsRemaining == 0 {
         setTwoFaStatus(_ => TwoFaExpired(TOTP_ATTEMPTS_EXPIRED))
