@@ -63,6 +63,12 @@ let getReportTabIndex = reportType =>
   | LinkedReport => 1
   }
 
+let flowConfigItemToObjMapper = (dict): flowConfig => {
+  flow_config_id: dict->getString("flow_config_id", ""),
+  name: dict->getString("name", ""),
+  is_active: dict->getBool("is_active", false),
+}
+
 let getReportTabTitle = reportType =>
   switch reportType {
   | TransactionReport => "Transactions"

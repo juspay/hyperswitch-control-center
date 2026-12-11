@@ -47,6 +47,11 @@ let getAuthVariants = auth_methods => {
   })
 }
 
+let removePasswordMethods = (methods: array<authMethodResponseType>, ~passwordDisabled) =>
+  passwordDisabled
+    ? methods->Array.filter(method => method.auth_method.\"type" != PASSWORD)
+    : methods
+
 let ssoDefaultValue = (values: AuthProviderTypes.preLoginType): AuthProviderTypes.preLoginType => {
   {
     token: values.token,

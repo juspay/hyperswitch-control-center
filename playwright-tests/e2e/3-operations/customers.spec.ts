@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { HomePage } from "../../support/pages/homepage/HomePage";
 import { CustomerOperations } from "../../support/pages/operations/CustomerOperations";
 import { PaymentOperations } from "../../support/pages/operations/PaymentOperations";
-import { generateUniqueEmail } from "../../support/helper";
+import { generateUniqueEmail, TOAST_SELECTOR } from "../../support/helper";
 import {
   signupUser,
   loginUI,
@@ -16,9 +16,10 @@ const PLAYWRIGHT_PASSWORD = process.env.PLAYWRIGHT_PASSWORD || "Playwright00#";
 
 // ---------------------------------------------------------------------------
 // Customer detail page (/customers/:id, src/screens/Customers/ShowCustomers.res)
-// fires two requests on load:
+// fires these requests on load:
 //   GET  customers/:id        -> the customer summary (Summary section)
-//   POST analytics/v1/search  -> related sub-resources (Payment Intents, Refunds)
+//   POST analytics/v1/search  -> related sub-resources (Payment Intents, Refunds),
+//                                only when the global_search feature flag is on
 // A freshly signed-up org has no transactions, so to exercise the
 // "customer with >10 related records" path we mock both endpoints with canned
 // data. Each global-search section carries `count` (the true total) and a page
@@ -65,6 +66,17 @@ function buildRefundHits(n: number): Record<string, unknown>[] {
     organization_id: "org_pw",
     merchant_id: "merchant_pw",
   }));
+}
+
+async function setGlobalSearchFlag(page: Page, enabled: boolean) {
+  await page.route("**/dashboard/config/feature*", async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    if (json && json.features) {
+      json.features.global_search = enabled;
+    }
+    await route.fulfill({ response, json });
+  });
 }
 
 async function mockCustomerWithRelatedRecords(page: Page): Promise<void> {
@@ -538,6 +550,7 @@ test.describe("Customers page", () => {
   }) => {
     const paymentOperations = new PaymentOperations(page);
 
+    await setGlobalSearchFlag(page, true);
     await mockCustomerWithRelatedRecords(page);
 
     await page.goto(`/dashboard/customers/${RELATED_CUSTOMER_ID}`);
@@ -592,5 +605,45 @@ test.describe("Customers page", () => {
       '[data-table-location^="refunds_tr"][data-table-location$="_td1"]',
     );
     await expect(refundRows).toHaveCount(6);
+  });
+
+  test("should not call global search or show related records when global_search is disabled", async ({
+    page,
+  }) => {
+    const paymentOperations = new PaymentOperations(page);
+
+    await setGlobalSearchFlag(page, false);
+    await mockCustomerWithRelatedRecords(page);
+    // Behave like a stack without OpenSearch: if the page did call search, it
+    // would get a 500 and the shared API helper would raise an error toast.
+    await page.route("**/analytics/v1/search", (route) =>
+      route.fulfill({ status: 500, body: "Internal Server Error" }),
+    );
+
+    const searchRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/analytics/v1/search")) {
+        searchRequests.push(request.url());
+      }
+    });
+
+    await page.goto(`/dashboard/customers/${RELATED_CUSTOMER_ID}`);
+
+    // The customer summary still loads.
+    await expect(page.getByText("Summary")).toBeVisible();
+    await expect(
+      paymentOperations
+        .dataLabel("Customer ID")
+        .getByText(RELATED_CUSTOMER_ID, { exact: true }),
+    ).toBeVisible();
+    await page.waitForLoadState("networkidle");
+
+    // No search request, no related-records section, no error toast.
+    expect(searchRequests).toHaveLength(0);
+    await expect(
+      page.getByText("Payment Intents", { exact: true }),
+    ).toHaveCount(0);
+    await expect(page.getByText("View 25 results")).toHaveCount(0);
+    await expect(page.locator(TOAST_SELECTOR)).toHaveCount(0);
   });
 });
