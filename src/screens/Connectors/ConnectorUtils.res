@@ -228,6 +228,7 @@ let connectorList: array<connectorTypes> = [
   Processors(ELAVON_PG),
   Processors(GLOBALPAYMENTS_HEARTLAND),
   Processors(PAYHOUND),
+  Processors(IPAY),
 ]
 
 let connectorListForLive: array<connectorTypes> = [
@@ -863,6 +864,10 @@ let payhoundInfo = {
   description: "Crypto payment processor offering secure, compliant crypto payment acceptance for modern businesses.",
 }
 
+let ipayInfo = {
+  description: "iPay is the official online payment gateway and e-commerce acquiring division of Banca Transilvania, Romania's largest financial group.",
+}
+
 let signifydInfo = {
   description: "One platform to protect the entire shopper journey end-to-end",
   validate: [
@@ -1183,6 +1188,7 @@ let getConnectorNameString = (connector: processorTypes) =>
   | ELAVON_PG => "elavon_pg"
   | GLOBALPAYMENTS_HEARTLAND => "globalpayments_heartland"
   | PAYHOUND => "payhound"
+  | IPAY => "ipay"
   }
 
 let getPayoutProcessorNameString = (payoutProcessor: payoutProcessorTypes) =>
@@ -1416,6 +1422,7 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
     | "elavon_pg" => Processors(ELAVON_PG)
     | "globalpayments_heartland" => Processors(GLOBALPAYMENTS_HEARTLAND)
     | "payhound" => Processors(PAYHOUND)
+    | "ipay" => Processors(IPAY)
     | _ => UnknownConnector("Not known")
     }
   | PayoutProcessor =>
@@ -1625,6 +1632,7 @@ let getProcessorInfo = (connector: ConnectorTypes.processorTypes) => {
   | ELAVON_PG => elavonPgInfo
   | GLOBALPAYMENTS_HEARTLAND => globalpaymentsHeartlandInfo
   | PAYHOUND => payhoundInfo
+  | IPAY => ipayInfo
   }
 }
 
@@ -2693,6 +2701,7 @@ let getDisplayNameForProcessor = (connector: ConnectorTypes.processorTypes) =>
   | ELAVON_PG => "Elavon Payment Gateway (EPG)"
   | GLOBALPAYMENTS_HEARTLAND => "Global Payments (Heartland)"
   | PAYHOUND => "Payhound"
+  | IPAY => "iPay"
   }
 
 let getDisplayNameForPayoutProcessor = (payoutProcessor: ConnectorTypes.payoutProcessorTypes) =>

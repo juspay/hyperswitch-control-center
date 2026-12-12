@@ -4178,4 +4178,21 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
       },
     },
   },
+
+  ipay: {
+    label: "ipay",
+    fields: {
+      default: "test_value",
+      overrides: {
+        "Enter Connector label": "ipay_default",
+      },
+      fieldLabels: ["API Username *", "API Password *", "Connector label *"],
+    },
+    paymentSections: {
+      NetworkToken: {
+        label: "Network Token",
+        methods: ["network_token"],
+      },
+    },
+  },
 };
