@@ -3,6 +3,17 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.14.1
+
+### Features
+
+- Add iPay connector in dashboard ([#5855](https://github.com/juspay/hyperswitch-control-center/pull/5855)) ([`3835828`](https://github.com/juspay/hyperswitch-control-center/commit/3835828896c5e7e84277db854fac2a390cda22f8))
+- Apply sandbox payment link theme to production profile ([#5850](https://github.com/juspay/hyperswitch-control-center/pull/5850)) ([`95b2891`](https://github.com/juspay/hyperswitch-control-center/commit/95b28917e50c101c2ee561e1d2a6738abc07ce22))
+
+**Full Changelog:** [`2026.12.14.0...2026.12.14.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.14.0...2026.12.14.1)
+
+- - -
+
 ## 2026.12.14.0
 
 ### Features
