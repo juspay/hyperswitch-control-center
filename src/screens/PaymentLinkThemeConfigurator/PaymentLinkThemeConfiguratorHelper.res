@@ -191,7 +191,7 @@ let makeCssPxNumberField = (~label, ~name, ~placeholder) =>
 let makeCssFontWeightField = (~label, ~name) =>
   makeSelectField(~label, ~name, ~options=cssFontWeightOptions, ~buttonText="Select Font Weight")
 
-module JsonConfigEditor = {
+module ThemeConfigJsonEditor = {
   @react.component
   let make = (~value, ~onChange=?, ~readOnly=false) => {
     <div className="rounded-lg border border-nd_gray-150 overflow-hidden">
@@ -210,7 +210,7 @@ module JsonConfigEditor = {
   }
 }
 
-module NoCurrentConfig = {
+module NoExistingThemeConfig = {
   @react.component
   let make = () => {
     open Typography
@@ -227,7 +227,7 @@ module NoCurrentConfig = {
   }
 }
 
-module SandboxToProductionSteps = {
+module ApplyThemeFromSandboxSteps = {
   @react.component
   let make = () => {
     open Typography

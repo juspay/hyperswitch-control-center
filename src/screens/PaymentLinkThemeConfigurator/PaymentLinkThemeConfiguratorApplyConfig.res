@@ -2,19 +2,11 @@ open LogicUtils
 open PaymentLinkThemeConfiguratorUtils
 open Typography
 
-module CreateNewProductionConfigIdModal = {
+module CreateNewProductionConfigIdContent = {
   @react.component
-  let make = (~showModal, ~setShowModal, ~existingConfigIds, ~onCreate, ~onSelectExisting) => {
+  let make = (~existingConfigIds, ~onCreate, ~onSelectExisting, ~onClose) => {
     let (configId, setConfigId) = React.useState(_ => "")
     let (error, setError) = React.useState(_ => "")
-
-    React.useEffect(() => {
-      if showModal {
-        setConfigId(_ => "")
-        setError(_ => "")
-      }
-      None
-    }, [showModal])
 
     let trimmedId = configId->String.trim
     let conflictingId =
@@ -41,30 +33,11 @@ module CreateNewProductionConfigIdModal = {
         setError(_ => validationError)
       } else {
         onCreate(trimmedId)
-        setShowModal(_ => false)
+        onClose()
       }
     }
 
-    <Modal
-      showModal
-      closeOnOutsideClick=true
-      setShowModal
-      childClass="p-0"
-      borderBottom=true
-      zIndexClass="z-above-blend-menu"
-      modalClass="w-full max-w-xl mx-auto my-auto dark:!bg-jp-gray-lightgray_background">
-      <div className="pt-3 m-3 flex justify-between">
-        <CardUtils.CardHeader
-          heading="Create a new Payment Link Style ID"
-          subHeading=""
-          customSubHeadingStyle="w-full !max-w-none pr-10"
-          customHeadingStyle="text-nd_gray-700"
-        />
-        <div className="h-fit" onClick={_ => setShowModal(_ => false)}>
-          <Icon name="modal-close-icon" className="cursor-pointer" size=30 />
-        </div>
-      </div>
-      <hr />
+    <>
       <div className="flex flex-col gap-2 px-6 py-10">
         <div className={`text-nd_gray-700 ${body.md.medium}`}>
           {"Payment Link Style ID"->React.string}
@@ -83,7 +56,7 @@ module CreateNewProductionConfigIdModal = {
               buttonSize=Small
               onClick={_ => {
                 onSelectExisting(id)
-                setShowModal(_ => false)
+                onClose()
               }}
             />
           </div>
@@ -99,6 +72,36 @@ module CreateNewProductionConfigIdModal = {
           onClick={_ => handleContinue()}
         />
       </div>
+    </>
+  }
+}
+
+module CreateNewProductionConfigIdModal = {
+  @react.component
+  let make = (~showModal, ~setShowModal, ~existingConfigIds, ~onCreate, ~onSelectExisting) => {
+    let onClose = () => setShowModal(_ => false)
+
+    <Modal
+      showModal
+      closeOnOutsideClick=true
+      setShowModal
+      childClass="p-0"
+      borderBottom=true
+      zIndexClass="z-above-blend-menu"
+      modalClass="w-full max-w-xl mx-auto my-auto dark:!bg-jp-gray-lightgray_background">
+      <div className="pt-3 m-3 flex justify-between">
+        <CardUtils.CardHeader
+          heading="Create a new Payment Link Style ID"
+          subHeading=""
+          customSubHeadingStyle="w-full !max-w-none pr-10"
+          customHeadingStyle="text-nd_gray-700"
+        />
+        <div className="h-fit" onClick={_ => onClose()}>
+          <Icon name="modal-close-icon" className="cursor-pointer" size=30 />
+        </div>
+      </div>
+      <hr />
+      <CreateNewProductionConfigIdContent existingConfigIds onCreate onSelectExisting onClose />
     </Modal>
   }
 }
@@ -209,7 +212,7 @@ let make = () => {
   }
 
   <div className="flex flex-col gap-6">
-    <SandboxToProductionSteps />
+    <ApplyThemeFromSandboxSteps />
     <div>
       <div className="p-6 bg-white border border-nd_br_gray-200 rounded-lg flex flex-col gap-4">
         <p className={`text-nd_gray-800 ${body.lg.semibold}`}>
@@ -264,15 +267,15 @@ let make = () => {
                   )}
                 </div>
                 {switch currentConfigText {
-                | Some(value) => <JsonConfigEditor value readOnly=true />
-                | None => <NoCurrentConfig />
+                | Some(value) => <ThemeConfigJsonEditor value readOnly=true />
+                | None => <NoExistingThemeConfig />
                 }}
               </div>
               <div>
                 <div className={`flex items-center h-10 text-nd_gray-700 ${body.md.medium}`}>
                   {"New Theme Config JSON (To be applied)"->React.string}
                 </div>
-                <JsonConfigEditor value=jsonText onChange={value => setJsonText(_ => value)} />
+                <ThemeConfigJsonEditor value=jsonText onChange={value => setJsonText(_ => value)} />
                 <RenderIf condition={jsonError->isNonEmptyString}>
                   <div className={`${errorTextClass} mt-1`}> {jsonError->React.string} </div>
                 </RenderIf>
