@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.14.0
+
+### Features
+
+- Gate health dependency checks behind a feature flag ([#5862](https://github.com/juspay/hyperswitch-control-center/pull/5862)) ([`8cef45e`](https://github.com/juspay/hyperswitch-control-center/commit/8cef45e2c763aa98fef014b4906da387a9cc4cad))
+
+**Full Changelog:** [`2026.12.11.0...2026.12.14.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.11.0...2026.12.14.0)
+
+- - -
+
 ## 2026.12.11.0
 
 ### Features
