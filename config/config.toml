@@ -89,6 +89,7 @@ dev_sort_enabled=true
 dev_clickhouse_aggregate=false
 dev_superposition=false
 dev_embed_decision_engine=false
+dev_health_dependencies=false
 [default.connector_list_for_live]
 paymentProcessors = []
 threedsAuthProcessors = []
