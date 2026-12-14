@@ -118,6 +118,7 @@ module.exports = {
       },
       zIndex: {
         "above-blend-menu": "1200",
+        popup: "1300",
       },
       inset: {
         "3-px": "3px",
