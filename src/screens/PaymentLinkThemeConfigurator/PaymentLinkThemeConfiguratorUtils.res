@@ -91,11 +91,6 @@ let getValueFromInputChange = (ev: ReactEvent.Form.t): string =>
   | None => ReactEvent.Form.target(ev)["value"]
   }
 
-let usePaymentLinkThemeManageAccess = (): CommonAuthTypes.authorization => {
-  let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
-  userHasAccess(~groupAccess=OperationsManage)
-}
-
 let cssRulesKeyToString = (rulesKey: cssRulesKey) => (rulesKey :> string)
 
 let cssRulesKeyEquals = (left: cssRulesKey, right: cssRulesKey) => left == right

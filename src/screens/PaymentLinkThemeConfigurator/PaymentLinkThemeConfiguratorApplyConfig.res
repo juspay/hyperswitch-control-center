@@ -110,7 +110,7 @@ module CreateNewProductionConfigIdModal = {
 let make = () => {
   open PaymentLinkThemeConfiguratorHelper
   let showToast = ToastAdapter.useShowToast()
-  let manageAccess = usePaymentLinkThemeManageAccess()
+  let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
   let {profileId} = React.useContext(UserInfoProvider.defaultContext).getCommonSessionDetails()
   let businessProfileRecoilVal = Recoil.useRecoilValueFromAtom(
     HyperswitchAtom.businessProfileFromIdAtomInterface,
@@ -229,7 +229,7 @@ let make = () => {
                 leftIcon={CustomIcon(<Icon name="nd-plus" size=15 className="text-white" />)}
                 buttonType=Primary
                 buttonSize=Small
-                authorization=manageAccess
+                authorization={userHasAccess(~groupAccess=OperationsManage)}
                 onClick={_ => setShowCreateModal(_ => true)}
               />
             </div>
@@ -292,7 +292,7 @@ let make = () => {
                 text="Apply to Production"
                 buttonType=Primary
                 buttonSize=Medium
-                authorization=manageAccess
+                authorization={userHasAccess(~groupAccess=OperationsManage)}
                 buttonState={isSubmitting ? Loading : canApplyToProduction ? Normal : Disabled}
                 onClick={_ => handleSubmit()->ignore}
               />

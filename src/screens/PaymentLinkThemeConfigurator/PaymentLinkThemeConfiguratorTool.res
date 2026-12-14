@@ -466,11 +466,11 @@ module CreateNewStyleIDButton = {
   @react.component
   let make = (~setShowModal) => {
     open Typography
-    let authorization = usePaymentLinkThemeManageAccess()
+    let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
     let customStyle = "text-primary bg-white dark:bg-nd_gray-800 hover:bg-nd_gray-50 text-nowrap w-full"
 
     <ACLDiv
-      authorization
+      authorization={userHasAccess(~groupAccess=OperationsManage)}
       noAccessDescription="You do not have the required permissions for this action. Please contact your admin."
       onClick={_ => setShowModal(_ => true)}
       className="cursor-pointer w-full"
