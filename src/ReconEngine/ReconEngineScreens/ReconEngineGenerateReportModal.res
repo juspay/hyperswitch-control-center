@@ -19,7 +19,7 @@ module FlowConfigField = {
           ~entityName=V1(HYPERSWITCH_RECON),
           ~hyperswitchReconType=#FLOW_CONFIGS,
           ~methodType=Get,
-          ~queryParameters=Some(`rule_id=${ruleId}&is_active=true`),
+          ~queryParameters=Some(`rule_id=${ruleId}`),
         )
         let res = await fetchDetails(url)
         setFlowConfigs(_ => res->getArrayDataFromJson(flowConfigItemToObjMapper))
@@ -47,28 +47,45 @@ module FlowConfigField = {
     let hasNoFlowConfigs = !isLoading && options->isEmptyArray
 
     <ReactFinalForm.Field name="flow_config_id" validate=validateFlowConfig>
-      {_ => <>
-        <FormRenderer.FieldRenderer
-          field={FormRenderer.makeFieldInfo(
-            ~label="Flow Config",
-            ~name="flow_config_id",
-            ~isRequired=true,
-            ~customInput=InputFields.selectInput(
-              ~options,
-              ~buttonText=isLoading ? "Loading flow configs..." : "Select flow config",
-              ~disableSelect=isLoading || hasNoFlowConfigs,
-              ~fullLength=true,
-            ),
-          )}
-        />
-        <RenderIf condition=hasNoFlowConfigs>
-          <p
-            role="alert"
-            className={`mt-1 ml-2 text-left ${body.sm.regular} text-nd_red-600 dark:text-nd_red-400`}>
-            {"No active flow configs found for this rule."->React.string}
-          </p>
-        </RenderIf>
-      </>}
+      {({input}) => {
+        let selectedFlowConfigId = input.value->getStringFromJson("")
+        let isSelectedInactive =
+          flowConfigs->Array.some(config =>
+            config.flow_config_id === selectedFlowConfigId && !config.is_active
+          )
+        <>
+          <FormRenderer.FieldRenderer
+            field={FormRenderer.makeFieldInfo(
+              ~label="Flow Config",
+              ~name="flow_config_id",
+              ~isRequired=true,
+              ~customInput=(~input, ~placeholder) =>
+                <div className="flex items-center gap-2">
+                  <div className="flex-1">
+                    {InputFields.selectInput(
+                      ~options,
+                      ~buttonText=isLoading ? "Loading flow configs..." : "Select flow config",
+                      ~disableSelect=isLoading || hasNoFlowConfigs,
+                      ~fullLength=true,
+                    )(~input, ~placeholder)}
+                  </div>
+                  <RenderIf condition=isSelectedInactive>
+                    <TagBinding
+                      text="INACTIVE" color=Neutral variant=Subtle shape=Squarical size=Xs
+                    />
+                  </RenderIf>
+                </div>,
+            )}
+          />
+          <RenderIf condition=hasNoFlowConfigs>
+            <p
+              role="alert"
+              className={`mt-1 ml-2 text-left ${body.sm.regular} text-nd_red-600 dark:text-nd_red-400`}>
+              {"No flow configs found for this rule."->React.string}
+            </p>
+          </RenderIf>
+        </>
+      }}
     </ReactFinalForm.Field>
   }
 }
@@ -229,7 +246,6 @@ module ReportForm = {
       }->Identity.genericTypeToJson
       mixpanelEvent(~eventName="recon_engine_generate_report_submit", ~metadata)
       let body = Dict.fromArray([
-        ("rule_id", rule.rule_id->JSON.Encode.string),
         ("start_time", startTime->JSON.Encode.string),
         ("end_time", endTime->JSON.Encode.string),
       ])
@@ -238,6 +254,8 @@ module ReportForm = {
         formValues
         ->Dict.get("flow_config_id")
         ->Option.forEach(flowConfigId => body->Dict.set("flow_config_id", flowConfigId))
+      } else {
+        body->Dict.set("rule_id", rule.rule_id->JSON.Encode.string)
       }
       generateReport(body->JSON.Encode.object)
     }

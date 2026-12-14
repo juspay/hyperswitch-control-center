@@ -13,6 +13,7 @@ let make = (
   let getURL = useGetURL()
   let updateAPIHook = useUpdateMethod(~showErrorToast=false)
   let showToast = ToastAdapter.useShowToast()
+  let fetchConnectorList = ConnectorListHook.useFetchConnectorList()
 
   // Need to remove connector and merge connector and connectorTypeVariants
   let (processorType, connectorType) =
@@ -103,6 +104,7 @@ let make = (
         ~id=Some(connectorInfo.merchant_connector_id),
       )
       let _ = await updateAPIHook(url, values, Post)
+      let _ = await fetchConnectorList()
       switch getConnectorDetails {
       | Some(fun) => fun()->ignore
       | _ => ()
@@ -129,6 +131,7 @@ let make = (
     let errors = Dict.make()
     let valuesFlattenJson = values->JsonFlattenUtils.flattenObject(true)
     validateConnectorRequiredFields(
+      ~metaDataInputKeysToIgnore=connectorTypeFromName->ConnectorMetaDataUtils.getMetaDataInputKeysToIgnore,
       connectorTypeFromName,
       valuesFlattenJson,
       connectorAccountFields,

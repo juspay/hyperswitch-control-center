@@ -166,6 +166,8 @@ module ResetPassword = {
 module TwoFactorAuthenticationDetails = {
   @react.component
   let make = () => {
+    let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
     <div>
       <div className="border bg-gray-50 rounded-t-lg w-full px-10 py-6">
         <p className=sectionHeadingClass> {"Two factor authentication"->React.string} </p>
@@ -191,26 +193,28 @@ module TwoFactorAuthenticationDetails = {
             }}
           />
         </div>
-        <hr />
-        <div className="flex gap-10 items-center justify-between">
-          <p className={`${p1Leading1TextClass} flex flex-col gap-1`}>
-            {"Regenerate recovery codes"->React.string}
-            <span className=p3RegularTextClass>
-              {"Regenerate your access code to ensure continued access and security for your account."->React.string}
-            </span>
-          </p>
-          <Button
-            text="Edit"
-            buttonSize=Small
-            onClick={_ => {
-              RescriptReactRouter.push(
-                GlobalVars.appendDashboardPath(
-                  ~url=`/account-settings/profile/2fa?type=regenerate_recovery_code`,
-                ),
-              )
-            }}
-          />
-        </div>
+        <RenderIf condition={!passwordDisabled}>
+          <hr />
+          <div className="flex gap-10 items-center justify-between">
+            <p className={`${p1Leading1TextClass} flex flex-col gap-1`}>
+              {"Regenerate recovery codes"->React.string}
+              <span className=p3RegularTextClass>
+                {"Regenerate your access code to ensure continued access and security for your account."->React.string}
+              </span>
+            </p>
+            <Button
+              text="Edit"
+              buttonSize=Small
+              onClick={_ => {
+                RescriptReactRouter.push(
+                  GlobalVars.appendDashboardPath(
+                    ~url=`/account-settings/profile/2fa?type=regenerate_recovery_code`,
+                  ),
+                )
+              }}
+            />
+          </div>
+        </RenderIf>
       </div>
     </div>
   }
@@ -223,9 +227,9 @@ module BasicDetailsSection = {
     let {name: userName, email} = useCommonAuthInfo()->Option.getOr(defaultAuthInfo)
     let userTitle = LogicUtils.userNameToTitle(userName)
 
-    let {email: isEmailEnabled, forgotPasswordDisabled} =
+    let {email: isEmailEnabled, forgotPasswordDisabled, passwordDisabled} =
       HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-    let showPasswordRow = !(isEmailEnabled && forgotPasswordDisabled)
+    let showPasswordRow = !passwordDisabled && !(isEmailEnabled && forgotPasswordDisabled)
     <div>
       <div className="border bg-gray-50 rounded-t-lg w-full px-10 py-6">
         <p className=sectionHeadingClass> {"User Info"->React.string} </p>

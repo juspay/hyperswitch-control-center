@@ -1,6 +1,7 @@
 @react.component
 let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   open APIUtils
+  open HyperSwitchEntryUtils
   open CommonAuthForm
   open GlobalVars
   open LogicUtils
@@ -19,15 +20,15 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   let updateDetails = useUpdateMethod(~showErrorToast=false)
   let (email, setEmail) = React.useState(_ => "")
   let featureFlagValues = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-  let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
-  let themeId = HyperSwitchEntryUtils.getThemeIdfromStore()->Option.getOr("")
-  let domain = HSLocalStorage.getDomainfromStore()->Option.getOr("")
+  let authId = getSessionData(~key="auth_id")
+  let themeId = getThemeIdfromStore()->Option.getOr("")
   let {
     isMagicLinkEnabled,
     isSignUpAllowed,
     checkAuthMethodExists,
   } = AuthModuleHooks.useAuthMethods()
   let (signUpAllowed, signupMethod) = isSignUpAllowed()
+  let getConnectAccountUrl = AuthModuleHooks.useConnectAccountUrl()
   let handleAuthError = e => {
     open CommonAuthUtils
     let error = e->parseErrorMessage
@@ -40,18 +41,14 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
     | UR_16 => "Please use a valid email"
     | UR_01 => "Incorrect email or password"
     | UR_67 => "Account locked after too many failed sign in attempts. Please try again later"
+    | UR_70 => AuthUtils.workspaceNotFoundText
     | FE_429 => error.message
     | _ => "Register failed, Try again"
     }
   }
   let getUserWithEmail = async body => {
     try {
-      let url = getURL(
-        ~entityName=V1(USERS),
-        ~userType=#CONNECT_ACCOUNT,
-        ~methodType=Post,
-        ~queryParameters=Some(`auth_id=${authId}&domain=${domain}&theme_id=${themeId}`), // todo: domain shall be removed from query params later
-      )
+      let url = getConnectAccountUrl()
       let res = await updateDetails(url, body, Post)
       let valuesDict = res->getDictFromJsonObject
       let magicLinkSent = valuesDict->LogicUtils.getBool("is_email_sent", false)
@@ -317,7 +314,10 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
               </RenderIf>
             </>
 
-          | LoginWithEmail => isMagicLinkEnabled() ? <EmailForm /> : <EmailPasswordForm />
+          | LoginWithEmail =>
+            isMagicLinkEnabled() || featureFlagValues.passwordDisabled
+              ? <EmailForm />
+              : <EmailPasswordForm />
           | MagicLinkFallback => <EmailForm />
           | ResetPassword => <ResetPasswordForm />
           | MagicLinkEmailSent

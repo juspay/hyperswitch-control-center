@@ -2,11 +2,13 @@ import { test, expect } from "../../support/test";
 import type { Page, BrowserContext } from "@playwright/test";
 import { HomePage } from "../../support/pages/homepage/HomePage";
 import { VaultProcessor } from "../../support/pages/connector/VaultProcessor";
+import { PaymentConnector } from "../../support/pages/connector/PaymentConnector";
 import { generateUniqueEmail } from "../../support/helper";
 import {
   signupUser,
   loginUI,
   fillConnectorFields,
+  assertConnectorEditPersists,
 } from "../../support/commands";
 import { vaultProcessorConfig } from "../../support/fixtures/vaultProcessorConfig";
 
@@ -83,4 +85,44 @@ test.describe("All Vault Processors", () => {
       );
     });
   }
+});
+
+test.describe("Vault Processor management", () => {
+  const label = "vgs_configured";
+
+  async function submitVgs(page: Page) {
+    await gotoVault(page);
+    await new VaultProcessor(page).connectButtonFor("vgs").click();
+    await fillConnectorFields(page, {
+      ...vaultProcessorConfig.vgs.fields,
+      overrides: { "Enter Connector label": label },
+    });
+    await page.getByRole("button", { name: "Connect and Proceed" }).click();
+  }
+
+  test.beforeEach(async ({ page, context }) => {
+    await signupAndLogin(page, context);
+    await submitVgs(page);
+    await new VaultProcessor(page).doneButton.click();
+  });
+
+  test("should edit vault processor credentials and label", async ({
+    page,
+  }) => {
+    await assertConnectorEditPersists(
+      page,
+      () => gotoVault(page),
+      label,
+      "vgs_updated",
+      true,
+      ["key1", "api_secret"],
+    );
+  });
+
+  test("should reject duplicate vault processor label", async ({ page }) => {
+    await submitVgs(page);
+    await expect(
+      new PaymentConnector(page).connectorLabelExistsToast,
+    ).toBeVisible({ timeout: 15000 });
+  });
 });

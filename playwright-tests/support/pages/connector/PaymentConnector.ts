@@ -132,6 +132,17 @@ export class PaymentConnector {
       .first();
   }
 
+  get editCredentialsButton(): Locator {
+    return this.page.locator('.cursor-pointer [data-icon="edit"]').first();
+  }
+
+  connectorEnableStatus(status: "Enabled" | "Disabled"): Locator {
+    return this.page
+      .locator("div")
+      .filter({ hasText: new RegExp(`^${status}$`) })
+      .first();
+  }
+
   get submitButton(): Locator {
     return this.page.getByRole("button", { name: "Submit" });
   }

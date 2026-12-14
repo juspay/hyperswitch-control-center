@@ -22,7 +22,9 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
     let googlePayDict = connectorWalletDict->getDictfromDict("google_pay")
     if (
       (connector->getConnectorNameTypeFromString == Processors(TESOURO) ||
-        connector->getConnectorNameTypeFromString == Processors(FISERVCOMMERCEHUB)) &&
+      connector->getConnectorNameTypeFromString == Processors(FISERVCOMMERCEHUB) ||
+      connector->getConnectorNameTypeFromString == Processors(MONERIS) ||
+      connector->getConnectorNameTypeFromString == Processors(WORLDPAYRAFT)) &&
         googlePayDict->Dict.keysToArray->Array.length <= 0
     ) {
       "DIRECT"

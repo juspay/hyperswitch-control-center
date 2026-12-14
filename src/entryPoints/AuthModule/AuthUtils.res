@@ -75,6 +75,10 @@ let defaultListOfAuth: array<SSOTypes.authMethodResponseType> = [
   },
 ]
 
+let getWorkspaceSignInText = authId => `Sign in to ${authId}`
+
+let workspaceNotFoundText = "Workspace not found"
+
 let redirectToLogin = () => {
   open HyperSwitchEntryUtils
   open GlobalVars

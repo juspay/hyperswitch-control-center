@@ -22,7 +22,9 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
     | Processors(WORLDPAYXML)
     | Processors(IMERCHANTSOLUTIONS)
     | Processors(REVOLV3)
-    | Processors(CHECKOUT) =>
+    | Processors(CHECKOUT)
+    | Processors(MONERIS)
+    | Processors(WORLDPAYRAFT) =>
       <GPayFlow connector closeAccordionFn update onCloseClickCustomFun />
 
     | Processors(ADYEN) =>

@@ -26,7 +26,7 @@ external themeConfigHandler: (Http.request, Http.response, bool, string) => unit
 external healthHandler: (Http.request, Http.response) => unit = "healthHandler"
 
 @module("./health.mjs")
-external healthReadinessHandler: (Http.request, Http.response, string, string) => unit =
+external healthReadinessHandler: (Http.request, Http.response, string, string) => promise<unit> =
   "healthReadinessHandler"
 
 @module("./compression.mjs")
@@ -129,10 +129,7 @@ let serverHandler: Http.serverHandler = (request, response) => {
       ()->(resolve(_))
     })
   } else if path === "/health/ready" && request.method === "GET" {
-    Promise.make((resolve, _reject) => {
-      healthReadinessHandler(request, response, configPath, indexFilePath)
-      ()->(resolve(_))
-    })
+    healthReadinessHandler(request, response, configPath, indexFilePath)
   } else {
     // Try to serve Brotli/Gzip-compressed version first
     let compressedServed = serveCompressed(

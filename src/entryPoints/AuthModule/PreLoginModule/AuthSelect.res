@@ -5,7 +5,7 @@ let make = (~setSelectedAuthId) => {
   open AuthProviderTypes
   open APIUtils
 
-  let getURL = useGetURL()
+  let getAuthSelectRequest = AuthModuleHooks.useAuthSelectRequest()
 
   let {setAuthStatus, authMethods} = React.useContext(AuthInfoProvider.authStatusContext)
   let {fetchAuthMethods} = AuthModuleHooks.useAuthMethods()
@@ -28,15 +28,12 @@ let make = (~setSelectedAuthId) => {
     }
   }
 
-  let handleTerminateSSO = async method_id => {
+  let handleTerminateSSO = async (method: SSOTypes.authMethodResponseType) => {
     open AuthUtils
-    open LogicUtils
     try {
-      let body = Dict.make()
-      body->setOptionString("id", method_id)
-      let terminateURL = getURL(~entityName=V1(USERS), ~userType=#AUTH_SELECT, ~methodType=Post)
-      let response = await updateDetails(terminateURL, body->JSON.Encode.object, Post)
-      setSelectedAuthId(_ => method_id)
+      let (terminateURL, body) = getAuthSelectRequest(method)
+      let response = await updateDetails(terminateURL, body, Post)
+      setSelectedAuthId(_ => method.id)
       setAuthStatus(PreLogin(getPreLoginInfo(response)))
     } catch {
     | _ => setAuthStatus(LoggedOut)
@@ -59,15 +56,15 @@ let make = (~setSelectedAuthId) => {
         buttonType={Primary}
         buttonSize={Large}
         customButtonStyle="!w-full"
-        onClick={_ => handleTerminateSSO(method.id)->ignore}
+        onClick={_ => handleTerminateSSO(method)->ignore}
       />
-    | (OPEN_ID_CONNECT, #Okta) | (OPEN_ID_CONNECT, #Google) | (OPEN_ID_CONNECT, #Github) =>
+    | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
-        text={`Login with ${(authMethodName :> string)}`}
+        text={`Login with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
         buttonType={PrimaryOutline}
         buttonSize={Large}
         customButtonStyle="!w-full"
-        onClick={_ => handleTerminateSSO(method.id)->ignore}
+        onClick={_ => handleTerminateSSO(method)->ignore}
       />
     | (MAGIC_LINK, #Magic_Link) =>
       <RenderIf condition={isMagicLinkEnabled() && !isPasswordEnabled()}>
@@ -76,7 +73,7 @@ let make = (~setSelectedAuthId) => {
           buttonType={Primary}
           buttonSize={Large}
           customButtonStyle="!w-full"
-          onClick={_ => handleTerminateSSO(method.id)->ignore}
+          onClick={_ => handleTerminateSSO(method)->ignore}
         />
       </RenderIf>
     | (_, _) => React.null

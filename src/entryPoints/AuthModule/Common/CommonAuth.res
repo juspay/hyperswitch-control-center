@@ -49,6 +49,7 @@ module Header = {
     let {email: isMagicLinkEnabled, signupDisabled} =
       HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+    let workspaceSignInText = AuthModuleHooks.useWorkspaceSignInText()
 
     let headerStyle = switch authType {
     | MagicLinkEmailSent
@@ -60,7 +61,8 @@ module Header = {
     }
 
     let cardHeaderText = switch authType {
-    | LoginWithPassword | LoginWithEmail => "Hey there, Welcome back!"
+    | LoginWithPassword | LoginWithEmail =>
+      workspaceSignInText->Option.getOr("Hey there, Welcome back!")
     | MagicLinkFallback => "Verify your email"
     | SignUP => "Welcome to Hyperswitch"
     | MagicLinkEmailSent

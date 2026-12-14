@@ -23,7 +23,55 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      run-tests: ${{ steps.filter.outputs.run-tests }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check whether Playwright is needed
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "run-tests=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed_files=$(mktemp)
+          trap 'rm -f "$changed_files"' EXIT
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git diff --no-renames --name-only -z "$BASE_SHA...$HEAD_SHA" > "$changed_files"
+          else
+            # Check the entire merge group against its base, not just one PR.
+            git diff --no-renames --name-only -z "$BASE_SHA" "$HEAD_SHA" > "$changed_files"
+          fi
+
+          run_tests=false
+          while IFS= read -r -d '' path; do
+            if [[ "$path" != src/ReconEngine/* ]]; then
+              run_tests=true
+              break
+            fi
+          done < "$changed_files"
+          echo "run-tests=$run_tests" >> "$GITHUB_OUTPUT"
+          if [[ "$run_tests" == "false" ]]; then
+            echo "Skipping Playwright: no changes outside src/ReconEngine/." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   setup:
+    needs: changes
+    # Still validate the build if filtering fails, but respect cancellation.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
 
     steps:
@@ -45,6 +93,7 @@ jobs:
         run: npm run build:test
 
       - name: Upload build artifact
+        if: needs.changes.outputs.run-tests == 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: playwright-dist
@@ -53,6 +102,7 @@ jobs:
           retention-days: 1
 
       - name: Cache Playwright browsers
+        if: needs.changes.outputs.run-tests == 'true'
         id: playwright-cache
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
@@ -62,11 +112,39 @@ jobs:
             playwright-${{ runner.os }}-
 
       - name: Install Playwright Browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.run-tests == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium --with-deps
 
+  wasm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Pick backend tag
+        id: tag
+        continue-on-error: true
+        env:
+          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+        run: |
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
+          ./playwright-tests/start_hyperswitch.sh --no-boot
+
+      - name: Build euclid wasm for the backend tag
+        if: steps.tag.outputs.tag != ''
+        uses: $/.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.tag.outputs.tag }}
+
   playwright-tests:
-    needs: setup
+    needs: [changes, setup, wasm]
+    if: ${{ !cancelled() && needs.changes.outputs.run-tests == 'true' && needs.setup.result == 'success' }}
     runs-on: ubuntu-latest
 
     strategy:
@@ -81,10 +159,11 @@ jobs:
           persist-credentials: false
 
       - name: Start backend services
+        id: backend
         env:
-          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+          HYPERSWITCH_TAG: ${{ needs.wasm.outputs.tag || vars.HYPERSWITCH_TAG }}
         run: |
-          chmod +x playwright-tests/start_hyperswitch.sh
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
           ./playwright-tests/start_hyperswitch.sh
 
       - name: Set up Node.js
@@ -101,6 +180,14 @@ jobs:
         with:
           name: playwright-dist
           path: dist/
+
+      - name: Use euclid wasm for the backend tag
+        if: steps.backend.outputs.tag != ''
+        uses: $/.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.backend.outputs.tag }}
+          build: ${{ steps.backend.outputs.tag != needs.wasm.outputs.tag }}
+          install-dir: dist/hyperswitch/wasm
 
       - name: Restore Playwright browsers
         id: playwright-cache
@@ -195,10 +282,10 @@ jobs:
           retention-days: 1
 
   visual-tests:
-    needs: setup
+    needs: [changes, setup, wasm]
     runs-on: ubuntu-latest
     # Skip the visual suite when a single shard is re-run via workflow_dispatch.
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.shard != 'all') }}
+    if: ${{ !cancelled() && needs.changes.outputs.run-tests == 'true' && needs.setup.result == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.shard != 'all') }}
 
     steps:
       - name: Checkout code
@@ -207,10 +294,11 @@ jobs:
           persist-credentials: false
 
       - name: Start backend services
+        id: backend
         env:
-          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+          HYPERSWITCH_TAG: ${{ needs.wasm.outputs.tag || vars.HYPERSWITCH_TAG }}
         run: |
-          chmod +x playwright-tests/start_hyperswitch.sh
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
           ./playwright-tests/start_hyperswitch.sh
 
       - name: Set up Node.js
@@ -227,6 +315,14 @@ jobs:
         with:
           name: playwright-dist
           path: dist/
+
+      - name: Use euclid wasm for the backend tag
+        if: steps.backend.outputs.tag != ''
+        uses: $/.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.backend.outputs.tag }}
+          build: ${{ steps.backend.outputs.tag != needs.wasm.outputs.tag }}
+          install-dir: dist/hyperswitch/wasm
 
       - name: Restore Playwright browsers
         id: playwright-cache
@@ -304,10 +400,49 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
 
-  merge-reports:
-    needs: [playwright-tests, visual-tests]
-    runs-on: ubuntu-latest
+  playwright-gate:
+    # Require this stable check instead of the dynamically expanded shard checks.
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.shard != 'all' && 'Playwright partial-run gate' || 'Playwright gate' }}
+    needs: [changes, setup, playwright-tests]
     if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required Playwright results
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        shell: python
+        run: |
+          import json
+          import os
+          import sys
+
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          results = {name: job["result"] for name, job in needs.items()}
+          print(json.dumps(results, indent=2))
+
+          if any(result in ("failure", "cancelled") for result in results.values()):
+              sys.exit("A required Playwright job failed or was cancelled.")
+          if results["changes"] != "success":
+              sys.exit("The changed-file check did not succeed.")
+
+          run_tests = needs["changes"]["outputs"].get("run-tests")
+          if run_tests == "false":
+              if results["setup"] != "success":
+                  sys.exit("The application build did not succeed.")
+              if results["playwright-tests"] != "skipped":
+                  sys.exit("Unexpected job results for a Recon-only skip.")
+              print("Passed: application built; Playwright intentionally skipped for Recon-only changes.")
+          elif run_tests == "true":
+              if results["setup"] != "success" or results["playwright-tests"] != "success":
+                  sys.exit("Required Playwright suites did not complete as expected.")
+              print("Passed: all requested Playwright suites succeeded.")
+          else:
+              sys.exit("Missing or invalid changed-file check output.")
+
+  merge-reports:
+    needs: [changes, playwright-tests, visual-tests]
+    runs-on: ubuntu-latest
+    if: ${{ always() && needs.changes.outputs.run-tests == 'true' }}
     permissions:
       contents: read
       actions: write
