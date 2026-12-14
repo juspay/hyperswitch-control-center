@@ -53,12 +53,12 @@ let getGroupColumns = selection =>
 let getGroupRows = (selection, dataset, ~labelFor) => {
   let {source, measure} = selection
   let (totals, _) = dataset->getMeasureCounts(measure)
-  dataset.groups->Array.map(group => {
+  let rows = dataset.groups->Array.map(group => {
     let current = getMeasureValue(source, measure, group.current)
     let previous =
       group.previous->Option.map(previousCounts => getMeasureValue(source, measure, previousCounts))
     let isPreviousMeasurable =
-      group.previous->mapOptionOrDefault(true, previousCounts =>
+      group.previous->mapOptionOrDefault(!isRate(measure), previousCounts =>
         measurable(source, measure, previousCounts)
       )
     {
@@ -67,13 +67,17 @@ let getGroupRows = (selection, dataset, ~labelFor) => {
         key,
         labelFor(key, group.values->getValueFromArray(index, "")),
       )),
-      value: formatValue(source, measure, group.current, ~currency=dataset.amountCurrency),
+      displayValue: formatValue(source, measure, group.current, ~currency=dataset.amountCurrency),
+      measureValue: current,
       change: isPreviousMeasurable ? formatChange(measure, current, previous) : "–",
       impact: isPreviousMeasurable ? getChangeImpact(measure, current, previous) : Neutral,
       volume: group.current.total,
       share: calculatePercentage(group.current.total, totals.total),
     }
   })
+  isRate(measure)
+    ? rows
+    : rows->Array.toSorted((a, b) => compareLogic(a.measureValue, b.measureValue))
 }
 
 let getGroupHeading = (selection, colType, ~currency) => {
@@ -81,14 +85,16 @@ let getGroupHeading = (selection, colType, ~currency) => {
   let records = isAmount(measure) ? `${currency} ${sourceNoun(source)}` : sourceNoun(source)
   switch colType {
   | SplitColumn(key) => Table.makeHeaderInfo(~key=(key :> string), ~title=dimensionLabel(key))
-  | MeasureColumn => Table.makeHeaderInfo(~key="value", ~title=measureLabel(source, measure))
+  | MeasureColumn =>
+    Table.makeHeaderInfo(~key="measureValue", ~title=measureLabel(source, measure), ~showSort=true)
   | ChangeColumn => Table.makeHeaderInfo(~key="change", ~title="Change")
   | VolumeColumn =>
     Table.makeHeaderInfo(
       ~key="volume",
       ~title=isAmount(measure) ? records : measureLabel(source, #volume),
+      ~showSort=true,
     )
-  | ShareColumn => Table.makeHeaderInfo(~key="share", ~title=`Share of ${records}`)
+  | ShareColumn => Table.makeHeaderInfo(~key="share", ~title=`Share of ${records}`, ~showSort=true)
   }
 }
 
@@ -100,7 +106,7 @@ let getGroupCell = (row: groupRow, colType): Table.cell =>
       ->Array.find(((column, _)) => column == key)
       ->mapOptionOrDefault("", ((_, label)) => label),
     )
-  | MeasureColumn => Text(row.value)
+  | MeasureColumn => Text(row.displayValue)
   | ChangeColumn =>
     let (impactTextClass, _) = row.impact->getImpactClasses
     CustomCell(<span className=impactTextClass> {row.change->React.string} </span>, "")

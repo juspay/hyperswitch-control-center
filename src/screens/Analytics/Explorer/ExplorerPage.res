@@ -2,6 +2,10 @@
 let make = () => {
   open HSAnalyticsUtils
   let {updateExistingKeys} = React.useContext(FilterContext.filterContext)
+  let {updateAnalytcisEntity} = OMPSwitchHooks.useUserInfo()
+  let {isCurrentMerchantPlatform} = OMPSwitchHooks.useOMPType()
+  let {getResolvedUserInfo, checkUserEntity} = React.useContext(UserInfoProvider.defaultContext)
+  let {analyticsEntity} = getResolvedUserInfo()
   let setInitialFilters = HSwitchRemoteFilter.useSetInitialFilters(
     ~updateExistingKeys,
     ~startTimeFilterKey,
@@ -34,7 +38,16 @@ let make = () => {
         filtersDisplayOption=false
         refreshFilters=false
       />
+      <Portal to="ExplorerOMPView">
+        <OMPSwitchHelper.OMPViews
+          views={OMPSwitchUtils.analyticsViewList(~checkUserEntity, ~isCurrentMerchantPlatform)}
+          selectedEntity={analyticsEntity}
+          onChange={updateAnalytcisEntity}
+          entityMapper=UserInfoUtils.analyticsEntityMapper
+        />
+      </Portal>
     </div>
+    <PlatformAggregatedDataBanner />
     <Explorer />
   </div>
 }
