@@ -3,6 +3,21 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.15.0
+
+### Bug Fixes
+
+- **analytics:** Send the selected date range to analytics filter APIs ([#5866](https://github.com/juspay/hyperswitch-control-center/pull/5866)) ([`71c96a2`](https://github.com/juspay/hyperswitch-control-center/commit/71c96a251877189fc13fce79a518c5ae5282b2d0))
+- **date-picker:** Compute blend custom preset ranges at click time ([#5831](https://github.com/juspay/hyperswitch-control-center/pull/5831)) ([`af35759`](https://github.com/juspay/hyperswitch-control-center/commit/af357593a47849ec5e7a91e1e2231cd0e61b1c95))
+
+### Miscellaneous Tasks
+
+- Remove additional recipients field from generate report modals ([#5865](https://github.com/juspay/hyperswitch-control-center/pull/5865)) ([`ce21f1c`](https://github.com/juspay/hyperswitch-control-center/commit/ce21f1c61575f5fba9cfd98ba3aa4cae88de905a))
+
+**Full Changelog:** [`2026.12.14.1...2026.12.15.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.14.1...2026.12.15.0)
+
+- - -
+
 ## 2026.12.14.1
 
 ### Features
