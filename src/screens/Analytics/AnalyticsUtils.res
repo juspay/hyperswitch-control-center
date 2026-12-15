@@ -24,13 +24,6 @@ type timeKeys = {
   startTimeKey: string,
   endTimeKey: string,
 }
-type filterBodyEntity = {
-  startTime: string,
-  endTime: string,
-  groupByNames: array<string>,
-  source: string,
-  mode?: string,
-}
 // check the ISOLATING FILTERS Component section https://docs.google.com/document/d/1Wub6jhmKqJVrxthYZ_y8BNUOGv9MW_wU3LsY5shYdUE/edit for more info
 type filterEntity<'t> = {
   uri: string,
@@ -42,7 +35,6 @@ type filterEntity<'t> = {
   timeKeys: timeKeys,
   defaultFilterKeys: array<string>,
   source?: string,
-  filterBody?: filterBodyEntity => string,
   customFilterKey?: string,
 }
 
@@ -55,7 +47,6 @@ type filterEntityNew<'t> = {
   timeKeys: timeKeys,
   defaultFilterKeys: array<string>,
   source?: string,
-  filterBody?: filterBodyEntity => string,
   customFilterKey?: string,
   sortingColumnLegend?: string,
 }
@@ -277,14 +268,6 @@ let getFilterRequestBody = (
 
   body
 }
-
-let filterBody = (filterBodyEntity: filterBodyEntity) =>
-  getFilterRequestBody(
-    ~startDateTime=filterBodyEntity.startTime,
-    ~endDateTime=filterBodyEntity.endTime,
-    ~groupByNames=Some(filterBodyEntity.groupByNames),
-    ~source=filterBodyEntity.source,
-  )
 
 let deltaDate = (~fromTime: string, ~_toTime: string, ~typeTime: string) => {
   let fromTime = fromTime
