@@ -30,8 +30,8 @@ let make = (~id) => {
           ~hyperswitchReconType=#RECON_RULES,
           ~id=Some(currentExceptionDetails.rule.rule_id),
         )
-        let rule = (await fetchDetails(ruleUrl))->getDictFromJsonObject->ruleItemToObjMapper
-        let accountData = await getAccounts()
+        let (ruleRes, accountData) = await Promise.all2((fetchDetails(ruleUrl), getAccounts()))
+        let rule = ruleRes->getDictFromJsonObject->ruleItemToObjMapper
         setRuleAccountIds(_ => rule.strategy->getRuleAccountIds)
         setCurrentExceptionDetails(_ => currentExceptionDetails)
         setAccountsData(_ => accountData)
