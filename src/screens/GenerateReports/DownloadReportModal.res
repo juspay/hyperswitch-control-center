@@ -126,15 +126,6 @@ let make = (~reportModal, ~setReportModal, ~entityName) => {
           ~placeholder as _,
         ) => <TextInputAdapter input={viewInput} placeholder="" isDisabled=true />)}
       />
-      <FormRenderer.FieldRenderer
-        field={FormRenderer.makeFieldInfo(
-          ~label="Additional Recipients",
-          ~name="emails",
-          ~customInput=(~input as _, ~placeholder as _) => {
-            <PillInput name="emails" placeholder="Enter email(s)" />
-          },
-        )}
-      />
       <FormRenderer.SubmitButton text="Generate" customSubmitButtonStyle="mt-5 mb-3  " />
     </Form>
   </Modal>
