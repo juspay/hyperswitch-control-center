@@ -621,7 +621,7 @@ let initialFilters = (json, filterValues, removeKeys, filterKeys, setfilterKeys,
     version,
   )
 
-let initialFixedFilter = (version: UserInfoTypes.version, ~disable=false) => [
+let initialFixedFilter = (version: UserInfoTypes.version, ~disable=false, ~dateRangeLimit=180) => [
   (
     {
       localFilter: None,
@@ -637,7 +637,7 @@ let initialFixedFilter = (version: UserInfoTypes.version, ~disable=false) => [
           ~predefinedDays=DateRangeUtils.standardPredefinedDays,
           ~numMonths=2,
           ~disableApply=false,
-          ~dateRangeLimit=180,
+          ~dateRangeLimit,
           ~disable,
         ),
         ~inputFields=[],

@@ -105,7 +105,7 @@ let initialFixedFilter = (~disable=false, _) => [
           ~predefinedDays=DateRangeUtils.standardPredefinedDays,
           ~numMonths=2,
           ~disableApply=false,
-          ~dateRangeLimit=180,
+          ~dateRangeLimit=90,
           ~disable,
         ),
         ~inputFields=[],

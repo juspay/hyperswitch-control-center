@@ -9,7 +9,8 @@ let make = () => {
   let getURL = useGetURL()
   let fetchDetails = useGetMethod()
   let (startTimeFilterKey, endTimeFilterKey) = (startTimeFilterKey, endTimeFilterKey)
-  let initialFixedFilter = _ => initialFixedFilterFields(JSON.Encode.null)
+  let initialFixedFilter = _ =>
+    initialFixedFilterFieldsWithLimit(JSON.Encode.null, ~dateRangeLimit=180)
   let buildQueryStringFromFilters = FilterQueryUtils.buildQueryStringFromFilters
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let (customersData, setCustomersData) = React.useState(_ => [])

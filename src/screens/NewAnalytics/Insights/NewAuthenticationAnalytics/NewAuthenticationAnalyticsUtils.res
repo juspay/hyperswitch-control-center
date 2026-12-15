@@ -460,7 +460,7 @@ let initialFixedFilterFields = (~events=?, ~sampleDataIsEnabled=false) => {
             ~predefinedDays=standardPredefinedDays,
             ~numMonths=2,
             ~disableApply=false,
-            ~dateRangeLimit=180,
+            ~dateRangeLimit=90,
             ~disable=sampleDataIsEnabled,
             ~events,
             ~customButtonStyle,

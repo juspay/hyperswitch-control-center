@@ -128,7 +128,7 @@ let initialFilterFields = (json, ~isTitle=false) => {
 
 let (startTimeFilterKey, endTimeFilterKey, optFilterKey) = ("startTime", "endTime", "opt")
 
-let initialFixedFilterFields = (_json, ~events=?) => {
+let initialFixedFilterFieldsWithLimit = (_json, ~events=?, ~dateRangeLimit) => {
   let events = switch events {
   | Some(fn) => fn
   | None => _ => ()
@@ -150,7 +150,7 @@ let initialFixedFilterFields = (_json, ~events=?) => {
             ~predefinedDays=DateRangeUtils.standardPredefinedDays,
             ~numMonths=2,
             ~disableApply=false,
-            ~dateRangeLimit=180,
+            ~dateRangeLimit,
             ~optFieldKey=optFilterKey,
             ~events,
           ),
@@ -163,6 +163,9 @@ let initialFixedFilterFields = (_json, ~events=?) => {
 
   newArr
 }
+
+let initialFixedFilterFields = (json, ~events=?) =>
+  initialFixedFilterFieldsWithLimit(json, ~events?, ~dateRangeLimit=90)
 
 let getStringListFromArrayDict = metrics => {
   open LogicUtils

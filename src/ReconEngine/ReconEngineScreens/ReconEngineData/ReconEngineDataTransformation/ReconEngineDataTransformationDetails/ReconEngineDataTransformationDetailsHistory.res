@@ -48,9 +48,10 @@ let make = (~config: ReconEngineTypes.transformationConfigType) => {
         initialFilters={initialIngestionDisplayFilters()}
         options=[]
         popupFilterFields=[]
-        initialFixedFilters={HSAnalyticsUtils.initialFixedFilterFields(
+        initialFixedFilters={HSAnalyticsUtils.initialFixedFilterFieldsWithLimit(
           null,
           ~events=dateDropDownTriggerMixpanelCallback,
+          ~dateRangeLimit=180,
         )}
         defaultFilterKeys=[startTimeFilterKey, endTimeFilterKey]
         tabNames=filterKeys

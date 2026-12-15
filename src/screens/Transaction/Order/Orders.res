@@ -306,7 +306,8 @@ let make = (~previewOnly=false) => {
           setfilterKeys,
           version,
         )}
-      initialFixedFilter={version => initialFixedFilter(version, ~disable=hasSearchText)}
+      initialFixedFilter={version =>
+        initialFixedFilter(version, ~disable=hasSearchText, ~dateRangeLimit=90)}
       setOffset
       submitInputOnEnter=true
       customLeftView={<div className="flex flex-col gap-1"> {searchBarWithInfo} </div>}

@@ -47,9 +47,10 @@ let make = () => {
         initialFilters=[]
         options=[]
         popupFilterFields=[]
-        initialFixedFilters={initialFixedFilterFields(
+        initialFixedFilters={initialFixedFilterFieldsWithLimit(
           null,
           ~events=dateDropDownTriggerMixpanelCallback,
+          ~dateRangeLimit=180,
         )}
         defaultFilterKeys=globalDateFilterKeys
         tabNames=filterKeys
