@@ -278,26 +278,13 @@ let getFilterRequestBody = (
   body
 }
 
-let filterBody = (filterBodyEntity: filterBodyEntity) => {
-  let (startTime, endTime) = try {
-    (
-      (filterBodyEntity.startTime->DayJs.getDayJsForString).subtract(
-        1,
-        "day",
-      ).toDate()->Date.toISOString,
-      (filterBodyEntity.endTime->DayJs.getDayJsForString).add(1, "day").toDate()->Date.toISOString,
-    )
-  } catch {
-  | _ => (filterBodyEntity.startTime, filterBodyEntity.endTime)
-  }
-
+let filterBody = (filterBodyEntity: filterBodyEntity) =>
   getFilterRequestBody(
-    ~startDateTime=startTime,
-    ~endDateTime=endTime,
+    ~startDateTime=filterBodyEntity.startTime,
+    ~endDateTime=filterBodyEntity.endTime,
     ~groupByNames=Some(filterBodyEntity.groupByNames),
     ~source=filterBodyEntity.source,
   )
-}
 
 let deltaDate = (~fromTime: string, ~_toTime: string, ~typeTime: string) => {
   let fromTime = fromTime
