@@ -4,11 +4,8 @@ let maskedTokenMarker = "****"
 
 let isMaskedUrl = url => url->String.includes(maskedTokenMarker)
 
-let shouldShowSecureWebhookUrlPopup = (connectorName, ~connectorType=ConnectorTypes.Processor) => {
-  let connectorNameType =
-    connectorName->ConnectorUtils.getConnectorNameTypeFromString(~connectorType)
-  connectorNameType != Processors(SANTANDER)
-}
+let shouldShowSecureWebhookUrlPopup = (connector: ConnectorTypes.connectorTypes) =>
+  connector != Processors(SANTANDER)
 
 let getEndpointState = (connectorInfo: ConnectorTypes.connectorPayload) =>
   switch connectorInfo.secure_webhook_url {

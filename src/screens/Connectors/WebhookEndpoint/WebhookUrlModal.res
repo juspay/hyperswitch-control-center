@@ -3,7 +3,11 @@ let make = (~url, ~source: WebhookEndpointTypes.urlSource, ~connectorLabel, ~onC
   open Typography
 
   let downloadUrl = _ =>
-    DownloadUtils.downloadOld(~fileName=`${connectorLabel}_webhook_url.txt`, ~content=url)
+    DownloadUtils.download(
+      ~fileName=`${connectorLabel}_webhook_url.txt`,
+      ~content=url,
+      ~fileType="text/plain",
+    )
 
   <Modal
     modalHeading="Secure Webhook URL"

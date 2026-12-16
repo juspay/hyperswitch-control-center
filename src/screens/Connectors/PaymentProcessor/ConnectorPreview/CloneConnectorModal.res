@@ -69,7 +69,9 @@ let make = (~connectorInfo: ConnectorTypes.connectorPayload) => {
       setShowModal(_ => false)
       if (
         featureFlag.devSecureWebhookUrl &&
-        connectorInfo.connector_name->WebhookEndpointUtils.shouldShowSecureWebhookUrlPopup
+        connectorInfo.connector_name
+        ->ConnectorUtils.getConnectorNameTypeFromString
+        ->WebhookEndpointUtils.shouldShowSecureWebhookUrlPopup
       ) {
         let responseDict = response->getDictFromJsonObject
         setClonedWebhookUrl(_ =>

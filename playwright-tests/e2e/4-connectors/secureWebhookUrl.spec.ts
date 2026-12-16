@@ -43,7 +43,7 @@ class WebhookTokenBackend {
 
   async install(page: Page) {
     await page.route(
-      /\/api\/account\/[^/]+\/connectors(\/[^/?]+)?(\/webhook-token\/\w+)?(\?.*)?$/,
+      /\/account\/[^/]+\/connectors(\/[^/?]+)?(\/webhook-token\/\w+)?(\?.*)?$/,
       (route) => this.handle(route),
     );
   }
@@ -183,7 +183,7 @@ test.describe("Secure webhook URL", () => {
     backend = new WebhookTokenBackend();
     await setFeatureFlags(
       page,
-      { dev_secure_webhook_url: true },
+      { dev_secure_webhook_url: true, connector_clone: true },
       { connector_clone: { paymentProcessors: ["zift"] } },
     );
     await backend.install(page);
@@ -340,7 +340,7 @@ test.describe("Secure webhook URL", () => {
       context.request,
       page,
     );
-    await page.route("**/api/user/clone_connector", (route) =>
+    await page.route("**/user/clone_connector", (route) =>
       route.fulfill({
         json: {
           connector_label: "zift_cloned",
@@ -391,7 +391,7 @@ test.describe("Secure webhook URL", () => {
     await openExistingStripeConnector(page, context);
     await expect(button(page, "Rotate URL")).toBeEnabled();
 
-    await page.route("**/api/user/role/v2", async (route) => {
+    await page.route("**/user/role/v2", async (route) => {
       const response = await route.fetch();
       const body = (await response.text()).replace(
         /"connectors_manage",|,"connectors_manage"/,

@@ -9,7 +9,7 @@ module UrlText = {
           {label->React.string}
         </span>
       )}
-      <span className={`${body.lg.semibold} text-grey-700 opacity-70 break-all`}>
+      <span className={`${body.lg.semibold} text-nd_gray-600 break-all`}>
         {url->React.string}
       </span>
     </div>

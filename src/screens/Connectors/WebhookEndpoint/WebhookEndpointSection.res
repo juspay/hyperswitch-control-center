@@ -21,46 +21,55 @@ let make = (
   let mixpanelEvent = MixpanelHook.useSendEvent()
   let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
 
-  let (endpointState, setEndpointState) = React.useState(_ => connectorInfo->getEndpointState)
+  let showUrlPopup =
+    connectorInfo.connector_name
+    ->ConnectorUtils.getConnectorNameTypeFromString(~connectorType)
+    ->shouldShowSecureWebhookUrlPopup
+
+  let (fetchedInfo, setFetchedInfo) = React.useState(_ => None)
   let (revealedUrl, setRevealedUrl) = React.useState(_ => None)
   let (isLoading, setIsLoading) = React.useState(_ => false)
 
-  let mcaId = connectorInfo.merchant_connector_id
+  let endpointState = switch connectorInfo->getEndpointState {
+  | AwaitingMaskedUrl => fetchedInfo->mapOptionOrDefault(AwaitingMaskedUrl, getEndpointState)
+  | state => state
+  }
 
   let fetchMaskedUrls = async () => {
     try {
-      let url = getURL(~entityName=V1(CONNECTOR), ~methodType=Get, ~id=Some(mcaId))
+      let url = getURL(
+        ~entityName=V1(CONNECTOR),
+        ~methodType=Get,
+        ~id=Some(connectorInfo.merchant_connector_id),
+      )
       let response = await fetchDetails(url)
       let latestInfo = ConnectorInterface.mapDictToTypedConnectorPayload(
         ConnectorInterface.connectorInterfaceV1,
         response->getDictFromJsonObject,
       )
-      setEndpointState(_ => latestInfo->getEndpointState)
+      setFetchedInfo(_ => Some(latestInfo))
     } catch {
     | _ => ()
     }
   }
 
   React.useEffect(() => {
-    let latestState = connectorInfo->getEndpointState
-    setEndpointState(_ => latestState)
-    switch (latestState, connectorInfo.secure_webhook_url) {
+    switch (endpointState, connectorInfo.secure_webhook_url) {
     | (AwaitingMaskedUrl, Some(url)) =>
-      if connectorInfo.connector_name->shouldShowSecureWebhookUrlPopup(~connectorType) {
+      if showUrlPopup {
         setRevealedUrl(_ => Some({url, source: Created}))
       }
       fetchMaskedUrls()->ignore
     | _ => ()
     }
     None
-  }, (connectorInfo.secure_webhook_url, connectorInfo.retiring_webhook_url))
+  }, connectorInfo.secure_webhook_url)
 
   let refetchConnectorDetails = async () => {
     try {
-      switch getConnectorDetails {
-      | Some(fetchConnector) => await fetchConnector()
-      | None => ()
-      }
+      await getConnectorDetails->mapOptionOrDefault(Promise.resolve(), fetchConnector =>
+        fetchConnector()
+      )
     } catch {
     | _ => ()
     }
@@ -68,16 +77,17 @@ let make = (
 
   let callWebhookTokenApi = async (
     webhookTokenType: APIUtilsTypes.webhookTokenType,
-    ~eventName,
     ~onSuccess,
   ) => {
-    mixpanelEvent(~eventName)
+    mixpanelEvent(
+      ~eventName=`processor_webhook_url_${(webhookTokenType :> string)->String.toLowerCase}_${connectorInfo.connector_name}`,
+    )
     setIsLoading(_ => true)
     try {
       let url = getURL(
         ~entityName=V1(CONNECTOR_WEBHOOK_TOKEN),
         ~methodType=Post,
-        ~id=Some(mcaId),
+        ~id=Some(connectorInfo.merchant_connector_id),
         ~webhookTokenType,
       )
       let response = await updateDetails(url, Dict.make()->JSON.Encode.object, Post)
@@ -87,53 +97,28 @@ let make = (
       switch e->getErrorCodeFromExn {
       | "IR_16" =>
         showToast(~message=webhookTokenType->getPreconditionErrorMessage, ~toastType=ToastError)
-      | "" =>
-        showToast(
-          ~message="Could not complete the request. Check your connection and refresh the page before trying again.",
-          ~toastType=ToastError,
-        )
-      | _ => ()
+      | _ => showToast(~message="Something went wrong. Please try again.", ~toastType=ToastError)
       }
+    | _ => showToast(~message="Something went wrong. Please try again.", ~toastType=ToastError)
     }
     await refetchConnectorDetails()
     setIsLoading(_ => false)
   }
 
-  let generateUrl = () =>
-    callWebhookTokenApi(
-      #GENERATE,
-      ~eventName=`processor_webhook_url_generate_${connectorInfo.connector_name}`,
-      ~onSuccess=dict => {
-        setEndpointState(_ => AwaitingMaskedUrl)
-        if connectorInfo.connector_name->shouldShowSecureWebhookUrlPopup(~connectorType) {
-          setRevealedUrl(_ => Some({url: dict->getString("webhook_url", ""), source: Generated}))
-        }
-      },
-    )->ignore
-
   let rotateUrl = () =>
-    callWebhookTokenApi(
-      #ROTATE,
-      ~eventName=`processor_webhook_url_rotate_${connectorInfo.connector_name}`,
-      ~onSuccess=dict => {
-        if connectorInfo.connector_name->shouldShowSecureWebhookUrlPopup(~connectorType) {
-          setRevealedUrl(_ => Some({url: dict->getString("webhook_url", ""), source: Rotated}))
-        }
-      },
+    callWebhookTokenApi(#ROTATE, ~onSuccess=dict =>
+      if showUrlPopup {
+        setRevealedUrl(_ => Some({url: dict->getString("webhook_url", ""), source: Rotated}))
+      }
     )->ignore
 
-  let revokeUrl = current =>
-    callWebhookTokenApi(
-      #REVOKE,
-      ~eventName=`processor_webhook_url_revoke_${connectorInfo.connector_name}`,
-      ~onSuccess=dict => {
-        setEndpointState(_ => Secure({current, previous: None}))
-        if dict->getBool("revoked", false) {
-          showToast(~message="Previous URL revoked.", ~toastType=ToastSuccess)
-        } else {
-          showToast(~message="There was no previous URL to revoke.", ~toastType=ToastInfo)
-        }
-      },
+  let revokeUrl = () =>
+    callWebhookTokenApi(#REVOKE, ~onSuccess=dict =>
+      if dict->getBool("revoked", false) {
+        showToast(~message="Previous URL revoked.", ~toastType=ToastSuccess)
+      } else {
+        showToast(~message="There was no previous URL to revoke.", ~toastType=ToastInfo)
+      }
     )->ignore
 
   let closeUrlPopup = source => {
@@ -162,17 +147,17 @@ let make = (
     })
   }
 
-  let confirmRevoke = (~current, ~previous) =>
+  let confirmRevoke = previous =>
     showPopUp({
       popUpType: (Warning, WithIcon),
       heading: "Revoke previous URL?",
       description: <div className="flex flex-col gap-2">
-        <span className="break-all font-semibold"> {previous->React.string} </span>
+        <span className={`${body.md.semibold} break-all`}> {previous->React.string} </span>
         <span>
           {"Are you sure you want to revoke this URL? Webhooks sent to it will be rejected. This can't be undone."->React.string}
         </span>
       </div>,
-      handleConfirm: {text: "Revoke URL", onClick: _ => revokeUrl(current)},
+      handleConfirm: {text: "Revoke URL", onClick: _ => revokeUrl()},
       handleCancel: {text: "Cancel"},
     })
 
@@ -193,7 +178,7 @@ let make = (
       <>
         <HelperComponents.CopyTextCustomComp
           displayValue={Some(legacyUrl)}
-          customTextCss="text-base text-grey-700 opacity-70 break-all font-semibold"
+          customTextCss={`${body.lg.semibold} text-nd_gray-600 break-all`}
         />
         <RenderIf condition=isUpdateFlow>
           <div
@@ -209,7 +194,15 @@ let make = (
                 </p>
               </div>
             </div>
-            {actionButton(~text="Generate secure URL", ~buttonType=Primary, ~onClick=generateUrl)}
+            {actionButton(~text="Generate secure URL", ~buttonType=Primary, ~onClick=() =>
+              callWebhookTokenApi(#GENERATE, ~onSuccess=dict =>
+                showUrlPopup
+                  ? setRevealedUrl(
+                      _ => Some({url: dict->getString("webhook_url", ""), source: Generated}),
+                    )
+                  : ()
+              )->ignore
+            )}
           </div>
         </RenderIf>
       </>
@@ -232,13 +225,11 @@ let make = (
             {actionButton(~text="Rotate URL", ~buttonType=Primary, ~onClick=() =>
               confirmRotate(~previous)
             )}
-            {switch previous {
-            | Some(previous) =>
+            {previous->mapOptionOrDefault(React.null, previous =>
               actionButton(~text="Revoke previous URL", ~buttonType=Secondary, ~onClick=() =>
-                confirmRevoke(~current, ~previous)
+                confirmRevoke(previous)
               )
-            | None => React.null
-            }}
+            )}
           </div>
         </RenderIf>
       </>
