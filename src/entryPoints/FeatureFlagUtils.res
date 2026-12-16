@@ -80,6 +80,7 @@ type featureFlag = {
   cugUser: bool,
   devSuperposition: bool,
   paymentLinkOperations: bool,
+  devSecureWebhookUrl: bool,
 }
 
 let featureFlagType = (featureFlags: JSON.t) => {
@@ -162,6 +163,7 @@ let featureFlagType = (featureFlags: JSON.t) => {
     cugUser: dict->getBool("cug_user", false),
     devSuperposition: dict->getBool("dev_superposition", false),
     paymentLinkOperations: dict->getBool("payment_link_operations", false),
+    devSecureWebhookUrl: dict->getBool("dev_secure_webhook_url", false),
   }
 }
 

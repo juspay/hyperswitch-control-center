@@ -237,6 +237,7 @@ let useGetURL = () => {
     ~hyperswitchReconType: hyperswitchReconType=#NONE,
     ~offersType: offersType=#NONE,
     ~alertsType: alertsType=#NONE,
+    ~webhookTokenType: webhookTokenType=#NONE,
     ~hypersenseType: hypersenseType=#NONE,
     ~queryParameters: option<string>=None,
   ) => {
@@ -402,6 +403,13 @@ let useGetURL = () => {
         switch id {
         | Some(mcaId) => Default(`${connectorBaseURL}/webhooks/${mcaId}`)
         | None => Default(connectorBaseURL)
+        }
+      | CONNECTOR_WEBHOOK_TOKEN =>
+        switch (id, webhookTokenType) {
+        | (Some(mcaId), #GENERATE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/generate`)
+        | (Some(mcaId), #ROTATE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/rotate`)
+        | (Some(mcaId), #REVOKE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/revoke`)
+        | _ => Default("")
         }
 
       /* OPERATIONS */
