@@ -441,9 +441,6 @@ let initialFixedFilterFields = (~events=?, ~sampleDataIsEnabled=false) => {
   | Some(fn) => fn
   | _ => () => ()
   }
-  let customButtonStyle = sampleDataIsEnabled
-    ? "!bg-nd_gray-50 !text-nd_gray-400 !rounded-lg !bg-none"
-    : "border !rounded-lg !bg-none"
   let newArr = [
     (
       {
@@ -458,12 +455,9 @@ let initialFixedFilterFields = (~events=?, ~sampleDataIsEnabled=false) => {
             ~disablePastDates={false},
             ~disableFutureDates={true},
             ~predefinedDays=standardPredefinedDays,
-            ~numMonths=2,
-            ~disableApply=false,
             ~dateRangeLimit=180,
             ~disable=sampleDataIsEnabled,
             ~events,
-            ~customButtonStyle,
           ),
           ~inputFields=[],
           ~isRequired=false,

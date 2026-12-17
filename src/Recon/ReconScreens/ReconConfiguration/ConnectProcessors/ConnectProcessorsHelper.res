@@ -191,10 +191,7 @@ module ConnectProcessorsFields = {
               ~label="Secret Key",
               ~name="secret_key",
               ~placeholder="sk_test_1234AbCDeFghijtT1zdp7dc",
-              ~customInput=InputFields.textInput(
-                ~customStyle="rounded-xl bg-nd_gray-50",
-                ~isDisabled=true,
-              ),
+              ~customInput=InputFields.textInput(~isDisabled=true),
               ~isRequired=false,
             )}
           />
@@ -204,10 +201,7 @@ module ConnectProcessorsFields = {
               ~label="Client Verification Key",
               ~name="client_verification_key",
               ~placeholder="hs_1234567890abcdef1234567890abcdef",
-              ~customInput=InputFields.textInput(
-                ~customStyle="rounded-xl bg-nd_gray-50",
-                ~isDisabled=true,
-              ),
+              ~customInput=InputFields.textInput(~isDisabled=true),
               ~isRequired=false,
             )}
           />

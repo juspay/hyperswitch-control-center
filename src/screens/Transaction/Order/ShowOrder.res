@@ -923,11 +923,6 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
     renderTabContent(
       <AccordionAdapter
         accordion=accordionItems
-        accordionTopContainerCss="rounded-lg"
-        accordionBottomContainerCss="p-4"
-        contentExpandCss="px-4 py-3"
-        titleStyle={`${body.md.semibold} text-nd_gray-700`}
-        accordionHeaderTextClass="flex-1"
         gapClass="space-y-5"
         arrowPosition=Left
         initialExpandedArray=[0, 1, 2]

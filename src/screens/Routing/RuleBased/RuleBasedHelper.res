@@ -64,12 +64,7 @@ module DetailsFields = {
       ~name="description",
       ~placeholder=`This is a rule based routing configuration created on ${today}`,
       ~isRequired=true,
-      ~customInput=InputFields.multiLineTextInput(
-        ~isDisabled=false,
-        ~rows=Some(3),
-        ~cols=None,
-        ~customClass=body.md.regular,
-      ),
+      ~customInput=InputFields.multiLineTextInput(~isDisabled=false, ~rows=Some(3), ~cols=None),
     )
     <div className="flex flex-col gap-2">
       <FormRenderer.FieldRenderer field=nameField />
@@ -207,14 +202,14 @@ module ValueInput = {
             ~customButtonStyle=boxBtnStyle,
             ~textStyle=boxTextStyle,
           )
-    | Number(_) => InputFields.numericTextInput(~customStyle=boxInputStyle)
+    | Number(_) => InputFields.numericTextInput()
     | StrValue(_) =>
       lhs
       ->cardBinFieldFromLhs
-      ->mapOptionOrDefault(InputFields.textInput(~customStyle=boxInputStyle), field =>
-        InputFields.numericTextInput(~customStyle=boxInputStyle, ~maxLength=field->cardBinMaxLength)
+      ->mapOptionOrDefault(InputFields.textInput(), field =>
+        InputFields.numericTextInput(~maxLength=field->cardBinMaxLength)
       )
-    | MetadataValue(_) => InputFields.textInput(~customStyle=boxInputStyle)
+    | MetadataValue(_) => InputFields.textInput()
     }
 
     <div className="flex items-center bg-white rounded-lg shadow-sm">
@@ -244,7 +239,7 @@ module MetadataKeyInput = {
             ~name=`${prefix}.value.value.key`,
             ~label="",
             ~placeholder="Enter key",
-            ~customInput=InputFields.textInput(~customStyle=boxInputStyle),
+            ~customInput=InputFields.textInput(),
           )}
           fieldWrapperClass="!p-0"
         />
@@ -456,10 +451,7 @@ module OutcomeWrapper = {
                       ~name=`${prefix}.connectorSelection.data[${i->Int.toString}].split`,
                       ~label="",
                       ~placeholder="0",
-                      ~customInput=InputFields.numericTextInput(
-                        ~customStyle=`!w-12 !px-1.5 !py-1 text-right ${body.sm.regular} text-nd_gray-700`,
-                        ~maxLength=3,
-                      ),
+                      ~customInput=InputFields.numericTextInput(~maxLength=3),
                     )}
                     fieldWrapperClass="!p-0"
                   />

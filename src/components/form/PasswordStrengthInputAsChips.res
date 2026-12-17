@@ -43,7 +43,6 @@ let make = (
   ~customPaddingClass="",
   ~customTextStyle="",
   ~specialCharactersInfoText="",
-  ~customDashboardClass=?,
 ) => {
   let initialPasswordState = {
     number: false,
@@ -117,16 +116,7 @@ let make = (
   let passwordChips = [MinChars, Lowercase, Number, SpecialChar, Uppercase]
 
   <>
-    <TextInputAdapter
-      input=newInput
-      placeholder
-      inputType="password"
-      autoComplete
-      ?leftIcon
-      customStyle
-      customPaddingClass
-      ?customDashboardClass
-    />
+    <TextInputAdapter input=newInput placeholder inputType="password" autoComplete ?leftIcon />
     <div
       className={`${showValidation
           ? "block"

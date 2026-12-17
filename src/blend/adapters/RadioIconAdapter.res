@@ -1,15 +1,8 @@
-type size = CheckBoxIcon.size
+type size = CheckBoxIconAdapter.size
 
 @react.component
-let make = (
-  ~isSelected,
-  ~isDisabled=false,
-  ~setIsSelected=?,
-  ~size: size=Small,
-  ~fill="#0EB025",
-) => {
+let make = (~isSelected, ~isDisabled=false, ~setIsSelected=?, ~size: size=Small) => {
   open LogicUtils
-  let isBlendEnabled = BlendContext.useBlendEnabled()
 
   let mapSize = (s: size) =>
     switch s {
@@ -19,12 +12,5 @@ let make = (
 
   let onChange = setIsSelected->mapOptionOrDefault(_e => (), fn => _e => fn(true))
 
-  <>
-    <RenderIf condition={isBlendEnabled}>
-      <RadioBinding checked={isSelected} onChange disabled={isDisabled} size={mapSize(size)} />
-    </RenderIf>
-    <RenderIf condition={!isBlendEnabled}>
-      <RadioIcon isSelected isDisabled size fill />
-    </RenderIf>
-  </>
+  <RadioBinding checked={isSelected} onChange disabled={isDisabled} size={mapSize(size)} />
 }

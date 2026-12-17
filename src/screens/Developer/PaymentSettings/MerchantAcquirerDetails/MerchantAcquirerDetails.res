@@ -107,11 +107,7 @@ let make = () => {
     </div>
     <RenderIf condition={!isEmpty}>
       <AccordionAdapter
-        accordion=accordionItems
-        arrowPosition=Accordion.Right
-        accordionTopContainerCss="border border-nd_gray-200 rounded-xl "
-        accordionBottomContainerCss="py-4 px-6 !bg-nd_gray-25"
-        gapClass="flex flex-col gap-4"
+        accordion=accordionItems arrowPosition=AccordionAdapter.Right gapClass="flex flex-col gap-4"
       />
     </RenderIf>
     <RenderIf condition={isEmpty}>

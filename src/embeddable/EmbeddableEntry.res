@@ -83,16 +83,14 @@ module ContextWrapper = {
         <Recoil.RecoilRoot>
           <ThemeProvider>
             <ErrorBoundary>
-              <BlendProvider>
-                <BlendThemeProvider foundationTokens={FoundationTokens.defaultFoundationTokens}>
-                  <SnackbarBinding position="top-center" />
-                  <SnackBarContainer>
-                    <ToastContainer>
-                      <ModalContainer> {children} </ModalContainer>
-                    </ToastContainer>
-                  </SnackBarContainer>
-                </BlendThemeProvider>
-              </BlendProvider>
+              <BlendThemeProvider foundationTokens={FoundationTokens.defaultFoundationTokens}>
+                <SnackbarBinding position="top-center" />
+                <SnackBarContainer>
+                  <ToastContainer>
+                    <ModalContainer> {children} </ModalContainer>
+                  </ToastContainer>
+                </SnackBarContainer>
+              </BlendThemeProvider>
             </ErrorBoundary>
           </ThemeProvider>
         </Recoil.RecoilRoot>

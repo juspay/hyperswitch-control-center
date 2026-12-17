@@ -392,7 +392,7 @@ let make = (
                   ~label="Processor Reference ID",
                   ~name="processor_reference_id",
                   ~placeholder="Enter the customer id configured in your billing platform",
-                  ~customInput=InputFields.textInput(~customStyle="border rounded-xl"),
+                  ~customInput=InputFields.textInput(),
                   ~isRequired=true,
                 )}
               />

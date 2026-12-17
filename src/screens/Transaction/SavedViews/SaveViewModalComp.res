@@ -13,8 +13,6 @@ module IncludeDateCheckbox = {
         <CheckBoxIconAdapter
           isSelected=includeDate
           setIsSelected={val => setIncludeDate(_ => val)}
-          isCheckboxSelectedClass=true
-          checkboxDimension="w-3.5 h-3.5"
           stopPropagationNeeded=true
         />
         <div className={`${body.md.medium} text-nd_gray-600`}>

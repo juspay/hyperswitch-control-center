@@ -88,7 +88,7 @@ let makeDisplaySdkOnlyField = () => {
   makeFieldInfo(
     ~label="Display SDK Only",
     ~name="display_sdk_only",
-    ~customInput=InputFields.switchInput(~isDisabled=false, ~boolCustomClass="rounded-lg"),
+    ~customInput=InputFields.switchInput(~isDisabled=false),
   )
 }
 
@@ -96,7 +96,7 @@ let makeHideCardNicknameField = () => {
   makeFieldInfo(
     ~label="Hide Card Nickname Field",
     ~name="hide_card_nickname_field",
-    ~customInput=InputFields.switchInput(~isDisabled=false, ~boolCustomClass="rounded-lg"),
+    ~customInput=InputFields.switchInput(~isDisabled=false),
   )
 }
 
@@ -119,7 +119,7 @@ let makeBrandingVisibilityField = () => {
   makeFieldInfo(
     ~label="Branding Visibility",
     ~name="branding_visibility",
-    ~customInput=InputFields.switchInput(~isDisabled=false, ~boolCustomClass="rounded-lg"),
+    ~customInput=InputFields.switchInput(~isDisabled=false),
   )
 }
 

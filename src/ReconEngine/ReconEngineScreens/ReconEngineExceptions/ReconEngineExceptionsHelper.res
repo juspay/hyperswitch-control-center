@@ -324,10 +324,7 @@ module MetadataInput = {
                     </div>
                   </RenderIf>
                   <div className="flex-1">
-                    {InputFields.textInput(
-                      ~inputStyle="!rounded-xl",
-                      ~isDisabled={disabled || isSchema},
-                    )(
+                    {InputFields.textInput(~isDisabled={disabled || isSchema})(
                       ~input=(
                         {
                           value: row.displayKey->JSON.Encode.string,
@@ -346,12 +343,7 @@ module MetadataInput = {
                   </div>
                   <div className="flex items-center text-nd_gray-400"> {"="->React.string} </div>
                   <div className="flex-1">
-                    {InputFields.textInput(
-                      ~inputStyle={
-                        `!rounded-xl ${validationError->Option.isSome ? "!border-nd_red-500" : ""}`
-                      },
-                      ~isDisabled=disabled,
-                    )(
+                    {InputFields.textInput(~isDisabled=disabled)(
                       ~input=(
                         {
                           value: row.value->JSON.Encode.string,
