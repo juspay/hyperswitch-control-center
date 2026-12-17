@@ -131,6 +131,7 @@ let make = (
   ~format="YYYY-MM-DDTHH:mm:ss.SSS[Z]",
   ~dateRangeLimit: option<int>=?,
   ~allowedDateRange: option<Calendar.dateObj>=?,
+  ~onPresetSelection: option<DateRangePickerBinding.presetSelectionData => unit>=?,
 ) => {
   let startInput = useField(startKey).input
   let endInput = useField(endKey).input
@@ -168,6 +169,7 @@ let make = (
   <DateRangePickerBinding
     value=?blendValue
     onChange=handleChange
+    ?onPresetSelection
     showDateTimePicker=showTime
     isDisabled=disable
     disableFutureDates

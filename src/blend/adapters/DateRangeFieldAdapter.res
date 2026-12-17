@@ -1,15 +1,11 @@
-open ReactFinalForm
-open LogicUtils
 open DateRangePickerAdapter
-
-external mouseTargetToElement: {..} => Dom.element = "%identity"
 
 let isPickerOpeningClick = (ev: ReactEvent.Mouse.t) => {
   open Webapi.Dom
-  let container = ev->ReactEvent.Mouse.currentTarget->mouseTargetToElement
+  let container = ev->ReactEvent.Mouse.currentTarget->Identity.genericObjectToDomElement
   ev
   ->ReactEvent.Mouse.target
-  ->mouseTargetToElement
+  ->Identity.genericObjectToDomElement
   ->Element.closest(`[aria-haspopup="dialog"]`)
   ->Option.filter(trigger => container->Element.contains(~child=trigger))
   ->Option.mapOr(false, trigger =>
@@ -32,30 +28,6 @@ let make = (
   ~allowedDateRange: option<Calendar.dateObj>=?,
   ~events: option<unit => unit>=?,
 ) => {
-  let startInput = useField(startKey).input
-  let endInput = useField(endKey).input
-  let blendValue = switch (
-    startInput.value->getStringFromJson("")->getNonEmptyString,
-    endInput.value->getStringFromJson("")->getNonEmptyString,
-  ) {
-  | (Some(start), Some(end)) =>
-    Some(
-      (
-        {
-          startDate: start->Date.fromString,
-          endDate: Some(end->Date.fromString),
-        }: DateRangePickerBinding.dateRange
-      ),
-    )
-  | _ => None
-  }
-
-  let handleChange = React.useCallback((range: DateRangePickerBinding.dateRange) => {
-    let endDate = range.endDate->Option.getOr(range.startDate)
-    startInput.onChange(formatIsoToFormat(range.startDate, format)->Identity.stringToFormReactEvent)
-    endInput.onChange(formatIsoToFormat(endDate, format)->Identity.stringToFormReactEvent)
-  }, (startInput.onChange, endInput.onChange, format))
-
   let handlePresetSelection = React.useCallback(
     (data: DateRangePickerBinding.presetSelectionData) => {
       let {startDate, endDate} = data.dateRange
@@ -70,34 +42,24 @@ let make = (
     (startKey, endKey, format),
   )
 
-  let customPresets =
-    predefinedDays
-    ->filterPresetsByLimit(dateRangeLimit)
-    ->Array.map(day => toBlendPreset(day, ~disableFutureDates, ~disablePastDates))
-
-  let (minDate, maxDate) = allowedRangeBounds(allowedDateRange)
-
-  let formatConfig = showTime ? None : Some({DateRangePickerBinding.includeTime: false})
-
   let onClick = events->Option.map(fn => ev =>
     if isPickerOpeningClick(ev) {
       fn()
     })
 
   <div className="contents" ?onClick>
-    <DateRangePickerBinding
-      value=?blendValue
-      onChange=handleChange
-      onPresetSelection=handlePresetSelection
-      showDateTimePicker=showTime
-      isDisabled=disable
-      disableFutureDates
+    <DateRangePickerAdapter
+      startKey
+      endKey
+      showTime
+      disable
       disablePastDates
-      customPresets
-      maxRangeDays=?{dateRangeLimit->toMaxRangeDays}
-      ?minDate
-      ?maxDate
-      ?formatConfig
+      disableFutureDates
+      predefinedDays
+      format
+      ?dateRangeLimit
+      ?allowedDateRange
+      onPresetSelection=handlePresetSelection
     />
   </div>
 }

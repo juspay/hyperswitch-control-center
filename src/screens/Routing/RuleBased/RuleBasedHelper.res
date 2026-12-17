@@ -6,7 +6,6 @@ open ConnectorTypes
 
 let boxBtnStyle = "!bg-transparent !border-0 !shadow-none !rounded-lg !px-3 !py-2.5 !w-full"
 let boxTextStyle = `${body.md.medium} text-nd_gray-600`
-let boxInputStyle = `!border-0 !bg-transparent !shadow-none !px-3 !py-2.5 ${boxTextStyle}`
 let boxSelect = (~options, ~buttonText) =>
   InputFields.selectInput(~options, ~buttonText, ~showBorder=false)
 let boxMultiSelect = (~options, ~buttonText) =>
