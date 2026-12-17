@@ -69,7 +69,7 @@ module EmailSentHeader = {
           <span className={`${body.md.semibold} text-nd_gray-700`}> {email->React.string} </span>
         </p>
       </div>
-      <div className="flex justify-center py-12">
+      <div className="flex justify-center py-4">
         <img alt="mail" className="w-16" src={`/assets/mail.svg`} />
       </div>
     </div>

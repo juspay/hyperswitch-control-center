@@ -9,9 +9,13 @@ module AuthCardLayout = {
     <HSwitchUtils.BackgroundImageWrapper customPageCss="overflow-y-auto">
       <div className="min-h-full w-full flex flex-col items-center px-4">
         <div className="flex-1 w-full flex flex-col items-center justify-center py-12">
-          <div className="w-full mobile:w-30-rem flex flex-col items-center gap-10">
+          <div className="w-full mobile:w-30-rem flex flex-col items-center gap-8">
             <Div layoutId="logo">
-              <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+              <HyperSwitchLogo
+                logoHeight={logoVariant == CommonAuthTypes.IconWithURL ? "h-10" : "h-6"}
+                logoVariant
+                iconUrl
+              />
             </Div>
             <div className="w-full flex flex-col gap-6">
               <Div

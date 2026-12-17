@@ -55,17 +55,23 @@ let make = () => {
 
   <>
     {PreLoginUtils.divider}
-    <RenderIf condition={showWorkspaceInput}>
-      <ReactFinalForm.Form
-        initialValues={Dict.make()->JSON.Encode.object}
-        subscription=ReactFinalForm.subscribeToValues
-        validate=SSOUtils.validateWorkspaceForm
-        onSubmit
-        render={({handleSubmit}) =>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <FormRenderer.FieldRenderer
-              field=CommonInputFields.workspaceField labelClass fieldWrapperClass
-            />
+    <ReactFinalForm.Form
+      initialValues={Dict.make()->JSON.Encode.object}
+      subscription=ReactFinalForm.subscribeToValues
+      validate=SSOUtils.validateWorkspaceForm
+      onSubmit
+      render={({handleSubmit}) =>
+        <form onSubmit={handleSubmit} className="flex flex-col">
+          <RenderIf condition={showWorkspaceInput}>
+            <FramerMotion.TransitionComponent id="workspace-input">
+              <div className="pb-5">
+                <FormRenderer.FieldRenderer
+                  field=CommonInputFields.workspaceField labelClass fieldWrapperClass
+                />
+              </div>
+            </FramerMotion.TransitionComponent>
+          </RenderIf>
+          <RenderIf condition={showWorkspaceInput}>
             <FormRenderer.SubmitButton
               text=continueWithWorkspaceText
               buttonType={Secondary}
@@ -74,16 +80,16 @@ let make = () => {
               showToolTip=false
               loadingText="Loading..."
             />
-          </form>}
-      />
-    </RenderIf>
-    <RenderIf condition={!showWorkspaceInput}>
-      <Button
-        text=continueWithWorkspaceText
-        buttonType={Secondary}
-        customButtonStyle="!w-full"
-        onClick={_ => setShowWorkspaceInput(_ => true)}
-      />
-    </RenderIf>
+          </RenderIf>
+          <RenderIf condition={!showWorkspaceInput}>
+            <Button
+              text=continueWithWorkspaceText
+              buttonType={Secondary}
+              customButtonStyle="!w-full"
+              onClick={_ => setShowWorkspaceInput(_ => true)}
+            />
+          </RenderIf>
+        </form>}
+    />
   </>
 }

@@ -46,7 +46,7 @@ module InvitationRow = {
             text="Accept"
             buttonType={Secondary}
             buttonSize={Small}
-            customButtonStyle="!w-fit !h-9 !px-4"
+            customButtonStyle="!w-24 !h-9"
             onClick={_ => onAccept()}
           />
         </div>
