@@ -1,6 +1,7 @@
 type entityName =
   | CONNECTOR
   | CONNECTOR_WEBHOOK
+  | CONNECTOR_WEBHOOK_TOKEN
   | ROUTING
   | MERCHANT_ACCOUNT
   | ORGANIZATION_RETRIEVE
@@ -188,6 +189,8 @@ type offersType = [
   | #NONE
 ]
 
+type webhookTokenType = [#GENERATE | #ROTATE | #REVOKE | #NONE]
+
 type alertsType = [
   | #ALERTS_LIST
   | #ALERTS_DICTIONARY
@@ -282,6 +285,7 @@ type getUrlTypes = (
   ~hyperswitchReconType: hyperswitchReconType=?,
   ~offersType: offersType=?,
   ~alertsType: alertsType=?,
+  ~webhookTokenType: webhookTokenType=?,
   ~hypersenseType: hypersenseType=?,
   ~queryParameters: option<string>=?,
 ) => string

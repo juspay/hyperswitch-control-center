@@ -59,6 +59,18 @@ async function fillStripeFormDefaults(page: Page): Promise<void> {
   await expect(paymentConnector.connectAndProceedButton).toBeEnabled();
 }
 
+// The form can jump back after a scroll, which leaves an open dropdown outside
+// the viewport. Open it only once the button stays in view.
+async function openSelectValueDropdown(page: Page): Promise<void> {
+  const button = page.getByRole("button", { name: "Select Value" }).first();
+  await expect(async () => {
+    await button.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(300);
+    await expect(button).toBeInViewport({ ratio: 1, timeout: 500 });
+  }).toPass({ timeout: 10000 });
+  await button.click();
+}
+
 async function openStripeConnectorForm(page: Page): Promise<void> {
   const paymentConnector = new PaymentConnector(page);
   await gotoConnectorList(page);
@@ -712,7 +724,7 @@ test.describe("Payin Connector tests", () => {
       .getByRole("textbox", { name: "Enter Domain Name" })
       .fill("hyperswitch.io");
     await expect(page.getByText("Merchant Business Country *")).toBeVisible();
-    await page.getByRole("button", { name: "Select Value" }).click();
+    await openSelectValueDropdown(page);
     await page
       .getByRole("searchbox", { name: "Search options..." })
       .fill("UnitedStatesOfAmerica");
@@ -791,10 +803,7 @@ test.describe("Payin Connector tests", () => {
         .filter({ hasText: /^Domain \*$/ })
         .first(),
     ).toBeVisible();
-    await page
-      .getByRole("button", { name: "Select Value" })
-      .first()
-      .click({ force: true });
+    await openSelectValueDropdown(page);
     await page.getByRole("menuitem", { name: "IOS", exact: true }).click();
 
     await expect(
@@ -803,7 +812,7 @@ test.describe("Payin Connector tests", () => {
         .filter({ hasText: /^Merchant Business Country \*$/ })
         .first(),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Select Value" }).click();
+    await openSelectValueDropdown(page);
 
     await page
       .getByRole("searchbox", { name: "Search options..." })
@@ -863,7 +872,7 @@ test.describe("Payin Connector tests", () => {
       .fill("test_value");
 
     await expect(page.getByText("Allowed Auth Methods *")).toBeVisible();
-    await page.getByRole("button", { name: "Select Value" }).click();
+    await openSelectValueDropdown(page);
 
     await page.getByText("PAN_ONLY").click();
     await page.getByText("CRYPTOGRAM_3DS").click();
