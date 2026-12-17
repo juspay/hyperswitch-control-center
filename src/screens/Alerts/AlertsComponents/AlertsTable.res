@@ -13,6 +13,7 @@ let make = (
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let (alertsData, setAlertsData) = React.useState(_ => [])
   let (totalCount, setTotalCount) = React.useState(_ => 0)
+  let (filters, setFilters) = React.useState(_ => None)
   let title = isResolved ? "ResolvedAlerts" : "Alerts"
   let defaultPageDetail: LoadedTable.pageDetails = {offset: 0, resultsPerPage: 10}
   let pageDetailDict = Recoil.useRecoilValueFromAtom(LoadedTable.table_pageDetails)
@@ -52,10 +53,18 @@ let make = (
   }
 
   React.useEffect(() => {
-    getAlerts()->ignore
-    registerRefetch(() => getAlerts()->ignore)
+    setFilters(_ => Some(filterValue))
+    setOffset(_ => 0)
     None
-  }, (offset, filterValue, resultsPerPage))
+  }, [filterValue])
+
+  React.useEffect(() => {
+    if filters->Option.isSome {
+      getAlerts()->ignore
+      registerRefetch(() => getAlerts()->ignore)
+    }
+    None
+  }, (offset, filters, resultsPerPage))
 
   let customUI =
     <NoDataFound
