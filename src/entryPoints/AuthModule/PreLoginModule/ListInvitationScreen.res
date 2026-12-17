@@ -1,3 +1,5 @@
+open Typography
+
 @react.component
 let make = () => {
   open APIUtils
@@ -82,7 +84,7 @@ let make = () => {
       checkIfInvitationAccepted(ele.entityId, ele.entityType)->Option.isSome
     )
   let invitesSubtitle =
-    pendingCount > 0
+    pendindInvites->isNonEmptyArray
       ? `You have ${pendingCount->Int.toString} pending ${pendingCount == 1
             ? "invitation."
             : "invitations."}`
@@ -93,23 +95,18 @@ let make = () => {
       <CommonAuthHelper.AuthCardLayout
         logoVariant=authLogoVariant iconUrl=authIconUrl childrenStyle="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className={Typography.heading.lg.semibold}>
-            {"Welcome to Hyperswitch"->React.string}
-          </h1>
-          <p className={`${Typography.body.md.regular} text-nd_gray-500`}>
-            {invitesSubtitle->React.string}
-          </p>
+          <h1 className={heading.lg.semibold}> {"Welcome to Hyperswitch"->React.string} </h1>
+          <p className={`${body.md.regular} text-nd_gray-500`}> {invitesSubtitle->React.string} </p>
         </div>
-        <RenderIf condition={pendingCount > 0}>
+        <RenderIf condition={pendindInvites->isNonEmptyArray}>
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-4">
-              <p
-                className={`${Typography.body.xs.semibold} uppercase tracking-wide text-nd_gray-500`}>
+              <p className={`${body.xs.semibold} uppercase tracking-wide text-nd_gray-500`}>
                 {"Invitations"->React.string}
               </p>
               <RenderIf condition={pendingCount > 1 && !allInvitesAccepted}>
                 <p
-                  className={`${Typography.body.sm.semibold} text-primary cursor-pointer hover:underline underline-offset-2 shrink-0`}
+                  className={`${body.sm.semibold} text-primary cursor-pointer hover:underline underline-offset-2 shrink-0`}
                   onClick={_ => acceptAllOnClick()}>
                   {"Accept all"->React.string}
                 </p>
@@ -140,17 +137,17 @@ let make = () => {
             buttonSize={Large}
             customButtonStyle="!w-full"
             onClick={_ => onClickLoginToDashboard()->ignore}
-            buttonState={acceptedInvites->Array.length > 0 ? Normal : Disabled}
+            buttonState={acceptedInvites->isNonEmptyArray ? Normal : Disabled}
           />
-          <RenderIf condition={acceptedInvites->Array.length == 0}>
-            <p className={`${Typography.body.sm.regular} text-nd_gray-500 text-center`}>
+          <RenderIf condition={acceptedInvites->isEmptyArray}>
+            <p className={`${body.sm.regular} text-nd_gray-500 text-center`}>
               {"Accept at least one invitation to continue."->React.string}
             </p>
           </RenderIf>
         </div>
         <div className="border-t border-nd_gray-150 pt-5 flex justify-center">
           <div
-            className={`${Typography.body.md.medium} flex items-center gap-2 text-nd_gray-600 cursor-pointer hover:text-nd_gray-800`}
+            className={`${body.md.medium} flex items-center gap-2 text-nd_gray-600 cursor-pointer hover:text-nd_gray-800`}
             onClick={_ => handleLogout()->ignore}>
             <Icon name="nd-arrow-left" size=14 />
             {"Use a different account"->React.string}
@@ -211,7 +208,7 @@ let make = () => {
                 text="Login to Dashboard"
                 buttonType={Primary}
                 onClick={_ => onClickLoginToDashboard()->ignore}
-                buttonState={acceptedInvites->Array.length > 0 ? Normal : Disabled}
+                buttonState={acceptedInvites->isNonEmptyArray ? Normal : Disabled}
               />
             </div>
           </div>
