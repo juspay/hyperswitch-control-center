@@ -16,7 +16,7 @@ let make = (
   let (filters, setFilters) = React.useState(_ => None)
   let title = isResolved ? "ResolvedAlerts" : "Alerts"
   let defaultPageDetail: LoadedTable.pageDetails = {offset: 0, resultsPerPage: 10}
-  let pageDetailDict = Recoil.useRecoilValueFromAtom(LoadedTable.table_pageDetails)
+  let (pageDetailDict, setPageDetails) = Recoil.useRecoilState(LoadedTable.table_pageDetails)
   let pageDetail = pageDetailDict->Dict.get(title)->Option.getOr(defaultPageDetail)
   let resultsPerPage = pageDetail.resultsPerPage
   let (offset, setOffset) = React.useState(_ => pageDetail.offset)
@@ -35,6 +35,12 @@ let make = (
       )
 
       if list->isEmptyArray && offset > 0 {
+        setPageDetails(prev => {
+          let currentPageDetail = prev->getValueFromDict(title, defaultPageDetail)
+          let updatedPageDetails = prev->Dict.toArray->Dict.fromArray
+          updatedPageDetails->Dict.set(title, {...currentPageDetail, offset: 0})
+          updatedPageDetails
+        })
         setOffset(_ => 0)
       } else if list->isNonEmptyArray {
         let padding = Array.make(~length=offset, Dict.make()->AlertsUtils.itemToObjMapper)
@@ -53,8 +59,10 @@ let make = (
   }
 
   React.useEffect(() => {
+    if filters->Option.isSome {
+      setOffset(_ => 0)
+    }
     setFilters(_ => Some(filterValue))
-    setOffset(_ => 0)
     None
   }, [filterValue])
 
