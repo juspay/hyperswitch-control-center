@@ -29,6 +29,16 @@ let make = () => {
         renderShow={(_, _) => <NotFoundPage />}
       />
     </AccessControl>
+  | list{"alerts-occurrences", ...remainingPath} =>
+    <AccessControl isEnabled={devAlerts && devAlertRules} authorization=alertsViewAccess>
+      <EntityScaffold
+        entityName="AlertOccurrences"
+        remainingPath
+        access=alertsViewAccess
+        renderList={() => <AlertOccurrences />}
+        renderShow={(id, _) => <ShowAlertOccurrence id={id->decodeURIComponent} />}
+      />
+    </AccessControl>
   | list{"unauthorized"} => <UnauthorizedPage />
   | _ => <NotFoundPage />
   }
