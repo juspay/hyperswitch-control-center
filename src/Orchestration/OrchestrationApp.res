@@ -74,6 +74,17 @@ let make = () => {
         authorization={userHasAccess(~groupAccess=AlertsView)}>
         <AlertRulesContainer />
       </AccessControl>
+    | list{"alerts-occurrences", ...remainingPath} =>
+      <AccessControl
+        isEnabled={featureFlagDetails.devAlerts && featureFlagDetails.devAlertRules}
+        authorization={userHasAccess(~groupAccess=AlertsView)}>
+        <EntityScaffold
+          entityName="AlertOccurrences"
+          remainingPath
+          renderList={() => <AlertOccurrences />}
+          renderShow={(id, _) => <ShowAlertOccurrence id={id->decodeURIComponent} />}
+        />
+      </AccessControl>
     | list{"monitoring", ..._} =>
       <AccessControl
         isEnabled={featureFlagDetails.devAlerts}
