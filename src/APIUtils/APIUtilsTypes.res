@@ -188,7 +188,15 @@ type offersType = [
   | #NONE
 ]
 
-type alertsType = [#ALERTS_LIST | #ALERTS_DICTIONARY | #ALERTS_DETAILS | #ALERTS_SAVE | #NONE]
+type alertsType = [
+  | #ALERTS_LIST
+  | #ALERTS_DICTIONARY
+  | #ALERTS_DETAILS
+  | #ALERTS_SAVE
+  | #ALERT_RULES_LIST
+  | #ALERT_RULE_DETAILS
+  | #NONE
+]
 
 type userType = [
   | #CONNECT_ACCOUNT

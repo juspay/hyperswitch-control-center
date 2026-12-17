@@ -1830,6 +1830,16 @@ let useGetURL = () => {
           | Post => Default(`${alertsBaseURL}/updateAlert`)
           | _ => Default("")
           }
+        | #ALERT_RULES_LIST =>
+          switch methodType {
+          | Get => Default(`observability-plane/alerts/rules/list`)
+          | _ => Default("")
+          }
+        | #ALERT_RULE_DETAILS =>
+          switch (methodType, id) {
+          | (Get, Some(ruleId)) => Default(`observability-plane/alerts/rules/${ruleId}`)
+          | _ => Default("")
+          }
         | #NONE => Default("")
         }
       | MONITORING_SESSION =>
