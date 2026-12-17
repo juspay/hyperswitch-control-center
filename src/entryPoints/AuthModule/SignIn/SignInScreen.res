@@ -73,5 +73,5 @@ let make = (~setAuthStatus, ~setIsLoginStep) => {
     None
   }, (featureFlagDetails.mixpanel, authType))
 
-  <TwoFaAuth setAuthStatus authType setAuthType />
+  <SignInForm setAuthStatus authType setAuthType />
 }
