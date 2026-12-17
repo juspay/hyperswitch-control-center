@@ -1,23 +1,14 @@
 @react.component
 let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) => {
   open ConnectorUtils
-  open APIUtils
   open LogicUtils
   open ConnectorAccountDetailsHelper
-  let getURL = useGetURL()
-  let url = RescriptReactRouter.useUrl()
   let showToast = ToastAdapter.useShowToast()
   let mixpanelEvent = MixpanelHook.useSendEvent()
   let connector = UrlUtils.useGetFilterDictFromUrl("")->getString("name", "")
-  let connectorID = HSwitchUtils.getConnectorIDFromUrl(url.path->List.toArray, "")
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
-  let updateDetails = useUpdateMethod(~showErrorToast=false)
-
-  let (verifyDone, setVerifyDone) = React.useState(_ => ConnectorTypes.NoAttempt)
-  let (showVerifyModal, setShowVerifyModal) = React.useState(_ => false)
-  let (verifyErrorMessage, setVerifyErrorMessage) = React.useState(_ => None)
   let connectorTypeFromName =
     connector->getConnectorNameTypeFromString(~connectorType=PayoutProcessor)
   let {profileId} = React.useContext(UserInfoProvider.defaultContext).getCommonSessionDetails()
@@ -48,7 +39,6 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
     bodyType,
     connectorAccountFields,
     connectorMetaDataFields,
-    isVerifyConnector,
     connectorWebHookDetails,
     connectorLabelDetailField,
     connectorAdditionalMerchantData,
@@ -97,58 +87,26 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
       setScreenState(_ => Success)
       setInitialValues(_ => body)
     } catch {
-    | Exn.Error(e) => {
-        setShowVerifyModal(_ => false)
-        setVerifyDone(_ => ConnectorTypes.NoAttempt)
-        switch Exn.message(e) {
-        | Some(message) => {
-            let errMsg = message->parseIntoMyData
-            if errMsg.code->Option.getOr("")->String.includes("HE_01") {
-              showToast(
-                ~message="This configuration already exists for the connector. Please try with a different country or label under advanced settings.",
-                ~toastType=ToastState.ToastError,
-              )
-              setCurrentStep(_ => IntegFields)
-              setScreenState(_ => Success)
-            } else {
-              showToast(
-                ~message="Failed to Save the Configuration!",
-                ~toastType=ToastState.ToastError,
-              )
-              setScreenState(_ => Error(message))
-            }
-          }
-
-        | None => setScreenState(_ => Error("Failed to Fetch!"))
-        }
-      }
-    }
-  }
-
-  let onSubmitVerify = async values => {
-    try {
-      let body =
-        generateInitialValuesDict(
-          ~values,
-          ~connector,
-          ~bodyType,
-          ~isLiveMode={featureFlagDetails.isLiveMode},
-          ~connectorType=ConnectorTypes.PayoutProcessor,
-        )->ignoreFields(connectorID, verifyConnectorIgnoreField)
-
-      let url = getURL(~entityName=V1(CONNECTOR), ~methodType=Post, ~connector=Some(connector))
-      let _ = await updateDetails(url, body, Post)
-      setShowVerifyModal(_ => false)
-      onSubmitMain(values)->ignore
-    } catch {
     | Exn.Error(e) =>
       switch Exn.message(e) {
       | Some(message) => {
-          let errorMessage = message->parseIntoMyData
-          setVerifyErrorMessage(_ => errorMessage.message)
-          setShowVerifyModal(_ => true)
-          setVerifyDone(_ => Failure)
+          let errMsg = message->parseIntoMyData
+          if errMsg.code->Option.getOr("")->String.includes("HE_01") {
+            showToast(
+              ~message="This configuration already exists for the connector. Please try with a different country or label under advanced settings.",
+              ~toastType=ToastState.ToastError,
+            )
+            setCurrentStep(_ => IntegFields)
+            setScreenState(_ => Success)
+          } else {
+            showToast(
+              ~message="Failed to Save the Configuration!",
+              ~toastType=ToastState.ToastError,
+            )
+            setScreenState(_ => Error(message))
+          }
         }
+
       | None => setScreenState(_ => Error("Failed to Fetch!"))
       }
     }
@@ -173,18 +131,7 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
     )
   }
 
-  let buttonText = switch verifyDone {
-  | NoAttempt =>
-    if !isUpdateFlow {
-      "Connect and Proceed"
-    } else {
-      "Proceed"
-    }
-  | Failure => "Try Again"
-  | _ => "Loading..."
-  }
-
-  let (suggestedAction, suggestedActionExists) = getSuggestedAction(~verifyErrorMessage, ~connector)
+  let buttonText = isUpdateFlow ? "Proceed" : "Connect and Proceed"
   let handleShowModal = () => {
     setShowModal(_ => true)
   }
@@ -194,16 +141,10 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
   <PageLoaderWrapper screenState>
     <Form
       initialValues={updatedInitialVal}
-      onSubmit={(values, _) => {
+      onSubmit={async (values, _) => {
         mixpanelEvent(~eventName=mixpanelEventName)
-        onSubmit(
-          ~values,
-          ~onSubmitVerify,
-          ~onSubmitMain,
-          ~setVerifyDone,
-          ~verifyDone,
-          ~isVerifyConnector,
-        )
+        await onSubmitMain(values)
+        Nullable.null
       }}
       validate={validateMandatoryField}
       formClass="flex flex-col ">
@@ -236,15 +177,6 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
           <IntegrationHelp.Render connector setShowModal showModal />
         </div>
       </ConnectorHeaderWrapper>
-      <VerifyConnectorModal
-        showVerifyModal
-        setShowVerifyModal
-        connector
-        verifyErrorMessage
-        suggestedActionExists
-        suggestedAction
-        setVerifyDone
-      />
     </Form>
   </PageLoaderWrapper>
 }
