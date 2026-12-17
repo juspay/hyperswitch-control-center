@@ -1,4 +1,5 @@
 open SSOTypes
+open LogicUtils
 
 let authMethodsNameToVariantMapper = value => {
   switch value->String.toLowerCase {
@@ -7,6 +8,7 @@ let authMethodsNameToVariantMapper = value => {
   | "okta" => #Okta
   | "google" => #Google
   | "github" => #Github
+  | "microsoft_entra_id" => #Microsoft_Entra_Id
   | _ => #Password
   }
 }
@@ -20,7 +22,6 @@ let authMethodsTypeToVariantMapper = value => {
 }
 
 let getTypedValueFromResponse: Dict.t<JSON.t> => SSOTypes.authMethodResponseType = dict => {
-  open LogicUtils
   let authMethodsDict = dict->getDictfromDict("auth_method")
   {
     id: dict->getOptionString("id"),
@@ -40,12 +41,96 @@ let getTypedValueFromResponse: Dict.t<JSON.t> => SSOTypes.authMethodResponseType
 }
 
 let getAuthVariants = auth_methods => {
-  open LogicUtils
   auth_methods->Array.map(item => {
     let dictFromJson = item->getDictFromJsonObject
     dictFromJson->getTypedValueFromResponse
   })
 }
+
+let authConfigTypeMapper = (value): option<authConfigTypes> => {
+  switch value {
+  | "sso" => Some(#sso)
+  | "magic_link" => Some(#magic_link)
+  | _ => None
+  }
+}
+
+let getTypedValueFromAuthConfig = (dict, ~ownerName): option<authMethodResponseType> => {
+  let methodDetails = switch dict->getString("type", "")->authConfigTypeMapper {
+  | Some(#sso) =>
+    dict
+    ->getOptionString("value")
+    ->Option.map(ssoType => (
+      Some(ssoType),
+      {\"type": OPEN_ID_CONNECT, name: ssoType->authMethodsNameToVariantMapper},
+    ))
+  | Some(#magic_link) => Some((None, {\"type": MAGIC_LINK, name: #Magic_Link}))
+  | None => None
+  }
+  methodDetails->Option.map(((id, auth_method)) => {
+    id,
+    auth_id: ownerName,
+    auth_method,
+    allow_signup: false,
+  })
+}
+
+let isSsoRedirectProvider = provider =>
+  switch provider->authMethodsNameToVariantMapper {
+  | #Okta | #Google | #Microsoft_Entra_Id => true
+  | _ => false
+  }
+
+let getAuthNameDisplayText = (name: authNameTypes) =>
+  switch name {
+  | #Microsoft_Entra_Id => "Microsoft Entra ID"
+  | _ => (name :> string)
+  }
+
+let getAuthSelectV2Body = (method: authMethodResponseType, ~authId) => {
+  let authType = switch (method.auth_method.\"type", method.id) {
+  | (OPEN_ID_CONNECT, Some(ssoType)) => [
+      ("type", (#sso: authConfigTypes :> string)->JSON.Encode.string),
+      ("value", ssoType->JSON.Encode.string),
+    ]
+  | _ => [("type", (#magic_link: authConfigTypes :> string)->JSON.Encode.string)]
+  }
+  let body = [("auth_type", authType->getJsonFromArrayOfJson)]->Dict.fromArray
+  body->setOptionString("auth_owner_name", authId->getNonEmptyString)
+  body->JSON.Encode.object
+}
+
+let isValidWorkspaceName = name => %re("/^[a-z0-9._-]{1,64}$/")->RegExp.test(name)
+
+let getWorkspaceNameFromValues = values => {
+  values
+  ->getDictFromJsonObject
+  ->getString(CommonInputFields.workspaceFieldName, "")
+  ->String.trim
+  ->String.toLowerCase
+}
+
+let validateWorkspaceForm = values => {
+  let errors = Dict.make()
+  let name = values->getWorkspaceNameFromValues
+  if name->isEmptyString {
+    errors->Dict.set(
+      CommonInputFields.workspaceFieldName,
+      "Please enter your Workspace"->JSON.Encode.string,
+    )
+  } else if !(name->isValidWorkspaceName) {
+    errors->Dict.set(
+      CommonInputFields.workspaceFieldName,
+      "Please enter valid Workspace"->JSON.Encode.string,
+    )
+  }
+  errors->JSON.Encode.object
+}
+
+let removePasswordMethods = (methods: array<authMethodResponseType>, ~passwordDisabled) =>
+  passwordDisabled
+    ? methods->Array.filter(method => method.auth_method.\"type" != PASSWORD)
+    : methods
 
 let ssoDefaultValue = (values: AuthProviderTypes.preLoginType): AuthProviderTypes.preLoginType => {
   {

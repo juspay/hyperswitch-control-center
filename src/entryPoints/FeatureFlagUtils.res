@@ -8,9 +8,11 @@ type merchantSpecificConfig = {newAnalytics: config, devReconEngineV1: config}
 type featureFlag = {
   default: bool,
   email: bool,
+  authV2: bool,
   signupDisabled: bool,
   forgotPasswordDisabled: bool,
   signinMagicLinkFallback: bool,
+  passwordDisabled: bool,
   isLiveMode: bool,
   auditTrail: bool,
   sampleData: bool,
@@ -78,6 +80,7 @@ type featureFlag = {
   cugUser: bool,
   devSuperposition: bool,
   paymentLinkOperations: bool,
+  devSecureWebhookUrl: bool,
 }
 
 let featureFlagType = (featureFlags: JSON.t) => {
@@ -88,9 +91,11 @@ let featureFlagType = (featureFlags: JSON.t) => {
   {
     default: dict->getBool("default", true),
     email: dict->getBool("email", false),
+    authV2: dict->getBool("auth_v2", false),
     signupDisabled: dict->getBool("signup_disabled", false),
     forgotPasswordDisabled: dict->getBool("forgot_password_disabled", false),
     signinMagicLinkFallback: dict->getBool("signin_magic_link_fallback", false),
+    passwordDisabled: dict->getBool("password_disabled", false),
     isLiveMode: dict->getBool("is_live_mode", false),
     auditTrail: dict->getBool("audit_trail", false),
     sampleData: dict->getBool("sample_data", false),
@@ -158,6 +163,7 @@ let featureFlagType = (featureFlags: JSON.t) => {
     cugUser: dict->getBool("cug_user", false),
     devSuperposition: dict->getBool("dev_superposition", false),
     paymentLinkOperations: dict->getBool("payment_link_operations", false),
+    devSecureWebhookUrl: dict->getBool("dev_secure_webhook_url", false),
   }
 }
 

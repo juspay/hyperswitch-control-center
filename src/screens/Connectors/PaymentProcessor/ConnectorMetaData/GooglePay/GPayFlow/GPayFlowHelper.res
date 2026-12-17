@@ -116,7 +116,9 @@ module Landing = {
           <p className={body.md.semibold}> {"Choose Configuration Method"->React.string} </p>
           <DirectFlowLandingCard setGooglePayIntegrationType googlePayIntegrationType />
         </>
-      | Processors(FISERVCOMMERCEHUB) =>
+      | Processors(FISERVCOMMERCEHUB)
+      | Processors(MONERIS)
+      | Processors(WORLDPAYRAFT) =>
         <>
           <p className={body.md.semibold}> {"Choose Configuration Method"->React.string} </p>
           <DirectFlowLandingCard setGooglePayIntegrationType googlePayIntegrationType />

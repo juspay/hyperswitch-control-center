@@ -237,6 +237,7 @@ let useGetURL = () => {
     ~hyperswitchReconType: hyperswitchReconType=#NONE,
     ~offersType: offersType=#NONE,
     ~alertsType: alertsType=#NONE,
+    ~webhookTokenType: webhookTokenType=#NONE,
     ~hypersenseType: hypersenseType=#NONE,
     ~queryParameters: option<string>=None,
   ) => {
@@ -408,6 +409,13 @@ let useGetURL = () => {
         switch id {
         | Some(mcaId) => Default(`${connectorBaseURL}/webhooks/${mcaId}`)
         | None => Default(connectorBaseURL)
+        }
+      | CONNECTOR_WEBHOOK_TOKEN =>
+        switch (id, webhookTokenType) {
+        | (Some(mcaId), #GENERATE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/generate`)
+        | (Some(mcaId), #ROTATE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/rotate`)
+        | (Some(mcaId), #REVOKE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/revoke`)
+        | _ => Default("")
         }
 
       /* OPERATIONS */
@@ -1506,6 +1514,11 @@ let useGetURL = () => {
             Default(`${reconBaseURL}/business_profiles/${profileId}/linking_processor/status`)
           | _ => Default("")
           }
+        | #FLOW_PROCESSOR_STATUS =>
+          switch methodType {
+          | Get => Default(`${reconBaseURL}/business_profiles/${profileId}/flow_processor/status`)
+          | _ => Default("")
+          }
         | #RECON_ENGINE_BUSINESS_PROFILE =>
           switch methodType {
           | Get => Default(`${reconBaseURL}/business_profiles/${profileId}`)
@@ -1554,6 +1567,11 @@ let useGetURL = () => {
           switch queryParameters {
           | Some(params) => Default(`${userUrl}/connect_account?${params}`)
           | None => Default(`${userUrl}/connect_account`)
+          }
+        | #CONNECT_ACCOUNT_V2 =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/v2/connect_account?${params}`)
+          | None => Default(`${userUrl}/v2/connect_account`)
           }
         | #SIGNINV2 => Default(`${userUrl}/v2/signin`)
         | #LAUNCH_SAGE => Default(`${userUrl}/launch_sage`)
@@ -1684,6 +1702,24 @@ let useGetURL = () => {
           }
         | #SIGN_IN_WITH_SSO => Default(`${userUrl}/oidc`)
         | #AUTH_SELECT => Default(`${userUrl}/auth/select`)
+        | #GET_AUTH_CONFIG_BY_NAME =>
+          switch id {
+          | Some(ownerName) =>
+            Default(`${userUrl}/auth/v2/owner?owner_name=${ownerName->encodeURIComponent}`)
+          | None => Default(`${userUrl}/auth/v2/owner`)
+          }
+        | #SIGN_IN_WITH_SSO_V2 => Default(`${userUrl}/v2/oidc`)
+        | #AUTH_SELECT_V2 => Default(`${userUrl}/auth/v2/select`)
+        | #GET_SSO_AUTH_URL =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/auth/url?${params}`)
+          | None => Default(`${userUrl}/auth/url`)
+          }
+        | #GET_SSO_AUTH_URL_V2 =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/auth/v2/url?${params}`)
+          | None => Default(`${userUrl}/auth/v2/url`)
+          }
 
         // user-management revamp
         | #LIST_ROLES_FOR_INVITE =>

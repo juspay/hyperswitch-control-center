@@ -1,5 +1,5 @@
 @react.component
-let make = (~setAuthStatus) => {
+let make = (~setAuthStatus, ~setIsLoginStep) => {
   open CommonAuthTypes
   let url = RescriptReactRouter.useUrl()
   let (_mode, setMode) = React.useState(_ => TestButtonMode)
@@ -12,7 +12,9 @@ let make = (~setAuthStatus) => {
   let pageViewEvent = MixpanelHook.usePageView()
   let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let authInitState =
-    isMagicLinkEnabled() && !isPasswordEnabled() ? LoginWithEmail : LoginWithPassword
+    featureFlagDetails.passwordDisabled || (isMagicLinkEnabled() && !isPasswordEnabled())
+      ? LoginWithEmail
+      : LoginWithPassword
 
   let (authType, setAuthType) = React.useState(_ => authInitState)
 
@@ -32,9 +34,14 @@ let make = (~setAuthStatus) => {
     | _ =>
       //redirection url for dashboard
       switch url.path->HSwitchUtils.urlPath {
-      | list{"login"} => setAuthType(_ => isMagicLinkEnabled() ? LoginWithEmail : LoginWithPassword)
+      | list{"login"} =>
+        setAuthType(_ =>
+          featureFlagDetails.passwordDisabled || isMagicLinkEnabled()
+            ? LoginWithEmail
+            : LoginWithPassword
+        )
       | list{"forget-password"} =>
-        if featureFlagDetails.forgotPasswordDisabled {
+        if featureFlagDetails.forgotPasswordDisabled || featureFlagDetails.passwordDisabled {
           AuthUtils.redirectToLogin()
         } else if checkAuthMethodExists([PASSWORD]) {
           setAuthType(_ => ForgetPassword)
@@ -48,6 +55,12 @@ let make = (~setAuthStatus) => {
 
   React.useEffect(() => {
     setAuthType(_ => authType)
+    setIsLoginStep(_ =>
+      switch authType {
+      | LoginWithPassword | LoginWithEmail => true
+      | _ => false
+      }
+    )
     None
   }, [authType])
 

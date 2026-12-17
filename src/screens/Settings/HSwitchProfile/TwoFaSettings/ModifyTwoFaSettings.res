@@ -4,7 +4,13 @@ let make = () => {
 
   let showToast = ToastAdapter.useShowToast()
   let url = RescriptReactRouter.useUrl()
-  let twofactorAuthType = url.search->LogicUtils.getDictFromUrlSearchParams->Dict.get("type")
+  let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let twoFaSettingsType = passwordDisabled
+    ? HSwitchSettingTypes.ResetTotp
+    : url.search
+      ->LogicUtils.getDictFromUrlSearchParams
+      ->Dict.get("type")
+      ->HSwitchProfileUtils.getTwoFaEnumFromString
   let getURL = useGetURL()
   let fetchDetails = useGetMethod()
 
@@ -37,7 +43,7 @@ let make = () => {
     None
   }, [])
 
-  let pageTitle = switch twofactorAuthType->HSwitchProfileUtils.getTwoFaEnumFromString {
+  let pageTitle = switch twoFaSettingsType {
   | ResetTotp => "Reset totp"
   | RegenerateRecoveryCode => "Regenerate recovery codes"
   }
@@ -49,7 +55,7 @@ let make = () => {
         path=[{title: "Profile", link: "/account-settings/profile"}] currentPageTitle=pageTitle
       />
     </div>
-    {switch twofactorAuthType->HSwitchProfileUtils.getTwoFaEnumFromString {
+    {switch twoFaSettingsType {
     | ResetTotp => <ResetTotp checkTwoFaStatusResponse checkTwoFaStatus />
     | RegenerateRecoveryCode => <RegenerateRC checkTwoFaStatusResponse checkTwoFaStatus />
     }}

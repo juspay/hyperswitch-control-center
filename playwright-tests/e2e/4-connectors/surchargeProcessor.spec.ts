@@ -2,8 +2,13 @@ import { test, expect } from "../../support/test";
 import type { Page, BrowserContext } from "@playwright/test";
 import { HomePage } from "../../support/pages/homepage/HomePage";
 import { SurchargeProcessor } from "../../support/pages/connector/SurchargeProcessor";
+import { PaymentConnector } from "../../support/pages/connector/PaymentConnector";
 import { generateUniqueEmail } from "../../support/helper";
-import { signupUser, loginUI } from "../../support/commands";
+import {
+  signupUser,
+  loginUI,
+  assertConnectorEditPersists,
+} from "../../support/commands";
 
 const PLAYWRIGHT_PASSWORD = process.env.PLAYWRIGHT_PASSWORD || "Playwright00#";
 
@@ -88,5 +93,32 @@ test.describe("Surcharge Processor", () => {
 
     await gotoSurcharge(page);
     await expect(page.getByText("ENABLED", { exact: true })).toBeVisible();
+  });
+
+  test("should edit InterPayments surcharge processor credentials and label", async ({
+    page,
+  }) => {
+    await configureInterPayments(page);
+    await assertConnectorEditPersists(
+      page,
+      () => gotoSurcharge(page),
+      "interpayments_default",
+      "interpayments_updated",
+    );
+  });
+
+  test("should reject duplicate surcharge processor label", async ({
+    page,
+  }) => {
+    await configureInterPayments(page);
+    await page.goto("/dashboard/surcharge-processor/new?name=interpayments");
+    await page
+      .locator('[name*="api_key"]')
+      .first()
+      .fill("interpayments_test_api_key");
+    await new SurchargeProcessor(page).connectAndProceedButton.click();
+    await expect(
+      new PaymentConnector(page).connectorLabelExistsToast,
+    ).toBeVisible({ timeout: 15000 });
   });
 });

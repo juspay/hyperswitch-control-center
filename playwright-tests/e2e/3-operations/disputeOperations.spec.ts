@@ -358,7 +358,7 @@ test.describe("Disputes List page", () => {
       await expect(page.getByText("Generate Dispute Reports")).toBeVisible();
       await expect(page.getByText("Date Range *")).toBeVisible();
       await expect(page.getByText("Report Type")).toBeVisible();
-      await expect(page.getByText("Additional Recipients")).toBeVisible();
+      await expect(page.getByText("Additional Recipients")).toHaveCount(0);
       await page.getByRole("button", { name: "Generate", exact: true }).click();
     });
 

@@ -11,7 +11,10 @@ let make = () => {
 
   <>
     <div className="flex flex-col gap-4">
-      <RenderIf condition={recoveryCodesLeft->Option.isSome && recoveryCode < 3}>
+      <RenderIf
+        condition={!featureFlagDetails.passwordDisabled &&
+        recoveryCodesLeft->Option.isSome &&
+        recoveryCode < 3}>
         <HomeUtils.LowRecoveryCodeBanner recoveryCode />
       </RenderIf>
       <PendingInvitationsHome />

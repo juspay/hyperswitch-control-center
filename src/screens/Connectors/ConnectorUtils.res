@@ -228,6 +228,7 @@ let connectorList: array<connectorTypes> = [
   Processors(ELAVON_PG),
   Processors(GLOBALPAYMENTS_HEARTLAND),
   Processors(PAYHOUND),
+  Processors(IPAY),
 ]
 
 let connectorListForLive: array<connectorTypes> = [
@@ -863,6 +864,10 @@ let payhoundInfo = {
   description: "Crypto payment processor offering secure, compliant crypto payment acceptance for modern businesses.",
 }
 
+let ipayInfo = {
+  description: "iPay is the official online payment gateway and e-commerce acquiring division of Banca Transilvania, Romania's largest financial group.",
+}
+
 let signifydInfo = {
   description: "One platform to protect the entire shopper journey end-to-end",
   validate: [
@@ -1183,6 +1188,7 @@ let getConnectorNameString = (connector: processorTypes) =>
   | ELAVON_PG => "elavon_pg"
   | GLOBALPAYMENTS_HEARTLAND => "globalpayments_heartland"
   | PAYHOUND => "payhound"
+  | IPAY => "ipay"
   }
 
 let getPayoutProcessorNameString = (payoutProcessor: payoutProcessorTypes) =>
@@ -1416,6 +1422,7 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
     | "elavon_pg" => Processors(ELAVON_PG)
     | "globalpayments_heartland" => Processors(GLOBALPAYMENTS_HEARTLAND)
     | "payhound" => Processors(PAYHOUND)
+    | "ipay" => Processors(IPAY)
     | _ => UnknownConnector("Not known")
     }
   | PayoutProcessor =>
@@ -1625,6 +1632,7 @@ let getProcessorInfo = (connector: ConnectorTypes.processorTypes) => {
   | ELAVON_PG => elavonPgInfo
   | GLOBALPAYMENTS_HEARTLAND => globalpaymentsHeartlandInfo
   | PAYHOUND => payhoundInfo
+  | IPAY => ipayInfo
   }
 }
 
@@ -1787,6 +1795,8 @@ let connectorIgnoredField = [
   "profile_id",
   "applepay_verified_domains",
   "connector_account_details",
+  "secure_webhook_url",
+  "retiring_webhook_url",
 ]
 
 let configKeysToIgnore = [
@@ -2131,6 +2141,7 @@ let checkPayloadFields = (dict, valuesFlattenJson) => {
 }
 
 let validateConnectorRequiredFields = (
+  ~metaDataInputKeysToIgnore=ConnectorMetaDataUtils.metaDataInputKeysToIgnore,
   connector: connectorTypes,
   valuesFlattenJson,
   connectorAccountFields,
@@ -2184,7 +2195,7 @@ let validateConnectorRequiredFields = (
 
   {
     connectorMetaDataFields
-    ->ConnectorMetaDataUtils.getMetadataInputFields
+    ->ConnectorMetaDataUtils.getMetadataInputFields(~keysToIgnore=metaDataInputKeysToIgnore)
     ->Array.forEach(({\"type", name, required, label}) => {
       let key = `metadata.${name}`
       let value = switch \"type" {
@@ -2212,7 +2223,11 @@ let validateConnectorRequiredFields = (
     })
   }
 
-  ConnectorMetaDataUtils.validateMetadataGroups(~connectorMetaDataFields, ~valuesFlattenJson)
+  ConnectorMetaDataUtils.validateMetadataGroups(
+    ~connectorMetaDataFields,
+    ~valuesFlattenJson,
+    ~keysToIgnore=metaDataInputKeysToIgnore,
+  )
   ->Dict.toArray
   ->Array.forEach(((key, error)) => newDict->Dict.set(key, error))
 
@@ -2688,6 +2703,7 @@ let getDisplayNameForProcessor = (connector: ConnectorTypes.processorTypes) =>
   | ELAVON_PG => "Elavon Payment Gateway (EPG)"
   | GLOBALPAYMENTS_HEARTLAND => "Global Payments (Heartland)"
   | PAYHOUND => "Payhound"
+  | IPAY => "iPay"
   }
 
 let getDisplayNameForPayoutProcessor = (payoutProcessor: ConnectorTypes.payoutProcessorTypes) =>
@@ -2947,7 +2963,8 @@ let connectorTypeFromConnectorName: string => connector = connectorName =>
 
 let stepsArr = (~connector) => {
   switch connector->getConnectorNameTypeFromString {
-  | Processors(PAYSAFE) => [IntegFields, PaymentMethods, CustomMetadata, SummaryAndTest]
+  | Processors(PAYSAFE)
+  | Processors(JPMORGAN) => [IntegFields, PaymentMethods, CustomMetadata, SummaryAndTest]
   // TODO: Gate webhook details on the WASM value. Blocked: useGetFilterDictFromUrl is initially empty when the WASM value is called.
   | Processors(SANTANDER) => [IntegFields, PaymentMethods, WebhookRegistration, SummaryAndTest]
   | _ => [IntegFields, PaymentMethods, SummaryAndTest]
@@ -2965,7 +2982,9 @@ let checkIfPredecryptFlowEnabledForApplePay = connector => {
   | Processors(STRIPE)
   | Processors(WORLDPAYXML)
   | Processors(IMERCHANTSOLUTIONS)
-  | Processors(REVOLV3) => true
+  | Processors(REVOLV3)
+  | Processors(MONERIS)
+  | Processors(WORLDPAYRAFT) => true
   | _ => false
   }
 }
@@ -2981,7 +3000,9 @@ let checkIfPredecryptFlowEnabledForGooglePay = connector => {
   | Processors(STRIPE)
   | Processors(WORLDPAYXML)
   | Processors(IMERCHANTSOLUTIONS)
-  | Processors(REVOLV3) => true
+  | Processors(REVOLV3)
+  | Processors(MONERIS)
+  | Processors(WORLDPAYRAFT) => true
   | _ => false
   }
 }

@@ -143,12 +143,11 @@ let getFilterValuesKey = (selection, ~dimension: option<dimension>) =>
   ]->Array.joinWith("|")
 
 let getFilterValuesBody = (selection, ~dimension: dimension) =>
-  AnalyticsUtils.filterBody({
-    startTime: selection.startTime,
-    endTime: selection.endTime,
-    groupByNames: [(dimension :> string)],
-    source: "BATCH",
-  })->JSON.Encode.object
+  AnalyticsUtils.getFilterRequestBody(
+    ~startDateTime=selection.startTime,
+    ~endDateTime=selection.endTime,
+    ~groupByNames=Some([(dimension :> string)]),
+  )->JSON.Encode.object
 
 let getFilterValueString = values =>
   values->isEmptyArray

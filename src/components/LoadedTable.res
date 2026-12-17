@@ -201,6 +201,7 @@ let make = (
   ~filterIcon=?,
   ~filterDropdownClass=?,
   ~maxTableHeight="",
+  ~fitToViewport=true,
   ~showTableOnMobileView=false,
   ~labelMargin="",
   ~customFilterRowStyle="",
@@ -824,6 +825,7 @@ let make = (
                 ?filterIcon
                 ?filterDropdownClass
                 maxTableHeight
+                fitToViewport={fitToViewport && !isMobileView}
                 labelMargin
                 customFilterRowStyle
                 ?selectAllCheckBox

@@ -1,6 +1,7 @@
 type entityName =
   | CONNECTOR
   | CONNECTOR_WEBHOOK
+  | CONNECTOR_WEBHOOK_TOKEN
   | ROUTING
   | MERCHANT_ACCOUNT
   | ORGANIZATION_RETRIEVE
@@ -170,6 +171,7 @@ type hyperswitchReconType = [
   | #STAGING_ENTRIES_OVERVIEW
   | #RECON_ENGINE_STATUS
   | #LINKING_PROCESSOR_STATUS
+  | #FLOW_PROCESSOR_STATUS
   | #RECON_ENGINE_BUSINESS_PROFILE
   | #GENERATE_TRANSACTION_REPORT
   | #GENERATE_LINKED_REPORT
@@ -187,6 +189,8 @@ type offersType = [
   | #OFFER_BIN_LIST_DOWNLOAD
   | #NONE
 ]
+
+type webhookTokenType = [#GENERATE | #ROTATE | #REVOKE | #NONE]
 
 type alertsType = [#ALERTS_LIST | #ALERTS_DICTIONARY | #ALERTS_DETAILS | #ALERTS_SAVE | #NONE]
 
@@ -230,6 +234,12 @@ type userType = [
   | #GET_AUTH_LIST
   | #AUTH_SELECT
   | #SIGN_IN_WITH_SSO
+  | #CONNECT_ACCOUNT_V2
+  | #GET_AUTH_CONFIG_BY_NAME
+  | #SIGN_IN_WITH_SSO_V2
+  | #AUTH_SELECT_V2
+  | #GET_SSO_AUTH_URL
+  | #GET_SSO_AUTH_URL_V2
   | #CHANGE_PASSWORD
   | #SWITCH_ORG
   | #LAUNCH_SAGE
@@ -268,6 +278,7 @@ type getUrlTypes = (
   ~hyperswitchReconType: hyperswitchReconType=?,
   ~offersType: offersType=?,
   ~alertsType: alertsType=?,
+  ~webhookTokenType: webhookTokenType=?,
   ~hypersenseType: hypersenseType=?,
   ~queryParameters: option<string>=?,
 ) => string

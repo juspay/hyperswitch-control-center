@@ -49,6 +49,7 @@ type subCode =
   | UR_39
   | UR_59
   | UR_67
+  | UR_70
   | FE_429
 
 type modeType = TestButtonMode | LiveButtonMode

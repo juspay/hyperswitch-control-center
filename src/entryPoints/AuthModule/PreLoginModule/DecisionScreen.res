@@ -31,7 +31,9 @@ let make = () => {
   | TOTP => <TwoFaLanding />
   | FORCE_SET_PASSWORD
   | RESET_PASSWORD =>
-    <ResetPassword flowType />
+    featureFlagDetails.passwordDisabled
+      ? <CommonAuthError onClick=onClickErrorPageButton />
+      : <ResetPassword flowType />
   | ACCEPT_INVITATION_FROM_EMAIL => <AcceptInviteScreenV2 onClick=onClickErrorPageButton />
   | VERIFY_EMAIL => <VerifyUserFromEmail onClick=onClickErrorPageButton />
   | USER_INFO => <UserInfoScreen onClick=onClickErrorPageButton />
