@@ -62,15 +62,9 @@ let make = () => {
       <AccessControl authorization={isCurrentMerchantPlatform ? NoAccess : Access}>
         <TransactionContainer />
       </AccessControl>
-    | list{"alerts-business-insights", ..._} =>
+    | list{"alerts-business-insights", ..._} | list{"alerts-rules", ..._} =>
       <AccessControl
         isEnabled={featureFlagDetails.devAlerts}
-        authorization={userHasAccess(~groupAccess=AlertsView)}>
-        <AlertsContainer />
-      </AccessControl>
-    | list{"alerts-rules", ..._} =>
-      <AccessControl
-        isEnabled={featureFlagDetails.devAlerts && featureFlagDetails.devAlertRules}
         authorization={userHasAccess(~groupAccess=AlertsView)}>
         <AlertsContainer />
       </AccessControl>
