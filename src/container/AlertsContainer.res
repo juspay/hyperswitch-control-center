@@ -1,7 +1,7 @@
 @react.component
 let make = () => {
   let url = RescriptReactRouter.useUrl()
-  let {devAlerts} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {devAlerts, devAlertRules} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
   let alertsViewAccess = userHasAccess(~groupAccess=AlertsView)
 
@@ -17,6 +17,17 @@ let make = () => {
           renderShow={(id, _) => <ShowAlert id={id->decodeURIComponent} />}
         />
       </FilterContext>
+    </AccessControl>
+  | list{"alerts-rules", ...remainingPath} =>
+    <AccessControl isEnabled={devAlerts && devAlertRules} authorization=alertsViewAccess>
+      <EntityScaffold
+        entityName="AlertRules"
+        remainingPath
+        access=alertsViewAccess
+        renderList={() => <AlertRules />}
+        renderNewForm={() => <CreateAlertRule />}
+        renderShow={(_, _) => <NotFoundPage />}
+      />
     </AccessControl>
   | list{"unauthorized"} => <UnauthorizedPage />
   | _ => <NotFoundPage />

@@ -72,7 +72,7 @@ let make = () => {
       <AccessControl
         isEnabled={featureFlagDetails.devAlerts && featureFlagDetails.devAlertRules}
         authorization={userHasAccess(~groupAccess=AlertsView)}>
-        <AlertRulesContainer />
+        <AlertsContainer />
       </AccessControl>
     | list{"monitoring", ..._} =>
       <AccessControl
