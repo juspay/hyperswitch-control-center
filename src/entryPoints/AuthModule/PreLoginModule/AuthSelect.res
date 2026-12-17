@@ -61,7 +61,8 @@ let make = (~setSelectedAuthId) => {
     | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
         text={`Login with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
-        buttonType={isPasswordEnabled() || isMagicLinkEnabled() ? Secondary : Primary}
+        leftIcon={authMethodName->SSOUtils.getSsoButtonIcon}
+        buttonType=Secondary
         buttonSize={Large}
         customButtonStyle="!w-full"
         onClick={_ => handleTerminateSSO(method)->ignore}

@@ -163,10 +163,6 @@ let make = (~children) => {
     None
   }, [authStatus])
 
-  let ssoButtonType: Button.buttonType = checkAuthMethodExists([PASSWORD, MAGIC_LINK])
-    ? Secondary
-    : Primary
-
   let renderComponentForAuthTypes = (method: SSOTypes.authMethodResponseType) => {
     let authMethodType = method.auth_method.\"type"
     let authMethodName = method.auth_method.name
@@ -174,7 +170,8 @@ let make = (~children) => {
     | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
         text={`Continue with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
-        buttonType=ssoButtonType
+        leftIcon={authMethodName->SSOUtils.getSsoButtonIcon}
+        buttonType=Secondary
         customButtonStyle="!w-full"
         onClick={_ => handleLoginWithSso(method.id)}
       />

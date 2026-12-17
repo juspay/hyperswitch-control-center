@@ -75,7 +75,7 @@ let defaultListOfAuth: array<SSOTypes.authMethodResponseType> = [
   },
 ]
 
-let getWorkspaceSignInText = authId => `Sign in to ${authId}`
+let getWorkspaceSignInText = authId => `Sign in to ${authId->LogicUtils.capitalizeString}`
 
 let workspaceNotFoundText = "Workspace not found"
 
