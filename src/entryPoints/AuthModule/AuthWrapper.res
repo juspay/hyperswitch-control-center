@@ -61,7 +61,7 @@ let make = (~children) => {
   )
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Success)
   let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-  let workspaceSignInText = AuthModuleHooks.useWorkspaceSignInText()
+  let workspaceSignInText = SSOHooks.useWorkspaceSignInText()
   let isWorkspaceLogin = workspaceSignInText->Option.isSome
   let (isLoginStep, setIsLoginStep) = React.useState(_ => true)
 
@@ -115,7 +115,7 @@ let make = (~children) => {
     }
   }
 
-  let getSsoAuthUrl = AuthModuleHooks.useSsoAuthUrl()
+  let getSsoAuthUrl = SSOHooks.useSsoAuthUrl()
 
   let handleLoginWithSso = id => {
     switch id {
@@ -193,7 +193,7 @@ let make = (~children) => {
             </p>
           </RenderIf>
           <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
-            <TwoFaAuthScreen setAuthStatus setIsLoginStep />
+            <SignInScreen setAuthStatus setIsLoginStep />
           </RenderIf>
           <RenderIf condition={checkAuthMethodExists([OPEN_ID_CONNECT])}>
             <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>

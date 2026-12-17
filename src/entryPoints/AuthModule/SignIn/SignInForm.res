@@ -30,7 +30,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
     checkAuthMethodExists,
   } = AuthModuleHooks.useAuthMethods()
   let (signUpAllowed, signupMethod) = isSignUpAllowed()
-  let getConnectAccountUrl = AuthModuleHooks.useConnectAccountUrl()
+  let getConnectAccountUrl = SSOHooks.useConnectAccountUrl()
   let handleAuthError = e => {
     open CommonAuthUtils
     let error = e->parseErrorMessage
@@ -285,7 +285,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
     None
   }, [])
 
-  let note = AuthModuleHooks.useNote(authType, setAuthType)
+  let note = SignInHooks.useNote(authType, setAuthType)
   <ReactFinalForm.Form
     key="auth"
     initialValues
