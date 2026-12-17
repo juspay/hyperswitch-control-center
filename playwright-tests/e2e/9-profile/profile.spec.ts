@@ -72,7 +72,7 @@ test.describe("Profile - User Account Menu", () => {
 
     await expect(page).toHaveURL(/.*login/);
     await expect(signInPage.headerText).toContainText(
-      "Hey there, Welcome back!",
+      "Hey there, welcome back!",
     );
   });
 });
@@ -173,7 +173,7 @@ test.describe("Profile Settings - Change Password", () => {
 
     await expect(page).toHaveURL(/.*login/, { timeout: 15000 });
     await expect(signInPage.headerText).toContainText(
-      "Hey there, Welcome back!",
+      "Hey there, welcome back!",
     );
     await expect(
       page
@@ -403,6 +403,7 @@ test.describe("Profile - Two Factor Authentication - TOTP", () => {
     }
     const token = authenticator.generate(totpSecret);
 
+    await signinPage.next2FAButton.click();
     await signinPage.fillOTP(token);
     await signinPage.enable2FA.click();
 
@@ -490,7 +491,7 @@ test.describe("Profile - Two Factor Authentication - TOTP", () => {
 
     await expect(page).toHaveURL(/.*login/);
     await expect(signInPage.headerText).toContainText(
-      "Hey there, Welcome back!",
+      "Hey there, welcome back!",
     );
 
     await signInPage.login(currentEmail, PLAYWRIGHT_PASSWORD);
@@ -853,7 +854,7 @@ test.describe("Profile - Two Factor Authentication - Recovery codes", () => {
 
     await expect(page).toHaveURL(/.*login/);
     await expect(signinPage.headerText).toContainText(
-      "Hey there, Welcome back!",
+      "Hey there, welcome back!",
     );
 
     await signinPage.login(currentEmail, PLAYWRIGHT_PASSWORD);

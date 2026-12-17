@@ -5,7 +5,6 @@ module AttemptsExpiredComponent = {
   let make = (~expiredType, ~setTwoFaPageState, ~setTwoFaStatus) => {
     open TwoFaTypes
     open HSwitchUtils
-    let handleLogout = APIUtils.useHandleLogout()
     let expiredComponent = switch expiredType {
     | TOTP_ATTEMPTS_EXPIRED =>
       <div
@@ -57,14 +56,7 @@ module AttemptsExpiredComponent = {
     <BackgroundImageWrapper>
       <div className="h-full w-full flex flex-col gap-4 items-center justify-center p-6 ">
         {expiredComponent}
-        <div className="text-grey-200 flex gap-2">
-          {"Log in with a different account?"->React.string}
-          <p
-            className="underline cursor-pointer underline-offset-2 hover:text-blue-700"
-            onClick={_ => handleLogout()->ignore}>
-            {"Click here to log out."->React.string}
-          </p>
-        </div>
+        <CommonAuthHelper.LogoutPrompt />
       </div>
     </BackgroundImageWrapper>
   }

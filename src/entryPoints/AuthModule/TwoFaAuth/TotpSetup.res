@@ -1,10 +1,6 @@
 open Typography
 open LogicUtils
 
-let h2TextStyle = HSwitchUtils.getTextClass((H2, Optional))
-let p2Regular = HSwitchUtils.getTextClass((P2, Regular))
-let p3Regular = HSwitchUtils.getTextClass((P3, Regular))
-
 module EnterAccessCode = {
   @react.component
   let make = (
@@ -71,45 +67,25 @@ module EnterAccessCode = {
       )
     }, [recoveryCode])
 
-    <div className={`bg-white h-20-rem w-200 rounded-2xl flex flex-col`}>
-      <div className="p-6 border-b-2 flex justify-between items-center">
-        <p className={`${h2TextStyle} text-grey-900`}> {"Enter access code"->React.string} </p>
-      </div>
-      <div className="px-12 py-8 flex flex-col gap-8 justify-between flex-1">
-        <div className="flex flex-col justify-center items-center gap-4">
-          <TwoFaElements.RecoveryCodesInput recoveryCode setRecoveryCode />
-          <RenderIf condition={!showOnlyRc}>
-            <p className={`${p2Regular} text-jp-gray-700`}>
-              {"Didn't get a code? "->React.string}
-              <span
-                className="cursor-pointer underline underline-offset-2 text-blue-600"
-                onClick={_ => setTwoFaPageState(_ => TwoFaTypes.TOTP_SHOW_QR)}>
-                {"Use totp instead"->React.string}
-              </span>
-            </p>
-          </RenderIf>
-        </div>
-        <div className="flex justify-end gap-4">
-          <RenderIf condition={isSkippable}>
-            <Button
-              text="Skip now"
-              buttonType={Secondary}
-              buttonSize=Small
-              onClick={_ => onClickVerifyAccessCode(~skip_2fa=true)->ignore}
-              dataTestId="skip-now"
-            />
-          </RenderIf>
-          <Button
-            text="Verify recovery code"
-            buttonType=Primary
-            buttonSize=Small
-            buttonState={recoveryCode->String.length < 9 ? Disabled : buttonState}
-            customButtonStyle="group"
-            onClick={_ => verifyAccessCode()->ignore}
-          />
-        </div>
-      </div>
-    </div>
+    <>
+      <TwoFaElements.AuthCardHeader
+        title="Enter recovery code"
+        description="Enter one of the recovery codes you saved when you set up two-factor authentication."
+        onBack=?{showOnlyRc ? None : Some(() => setTwoFaPageState(_ => TwoFaTypes.TOTP_SHOW_QR))}
+      />
+      <TwoFaElements.RecoveryCodesInput recoveryCode setRecoveryCode showLabel=false />
+      <Button
+        text="Verify recovery code"
+        buttonType=Primary
+        buttonSize=Large
+        customButtonStyle="!w-full"
+        buttonState={recoveryCode->String.length < 9 ? Disabled : buttonState}
+        onClick={_ => verifyAccessCode()->ignore}
+      />
+      <RenderIf condition={isSkippable}>
+        <TwoFaElements.SkipLink onClick={() => onClickVerifyAccessCode(~skip_2fa=true)->ignore} />
+      </RenderIf>
+    </>
   }
 }
 
@@ -123,6 +99,8 @@ module ConfigureTotpScreen = {
     ~terminateTwoFactorAuth,
     ~errorHandling,
     ~isSkippable,
+    ~onGenerateNewQr,
+    ~showNewQrNotice,
     ~showOnlyTotp=false,
   ) => {
     open TwoFaTypes
@@ -134,6 +112,8 @@ module ConfigureTotpScreen = {
     let (otp, setOtp) = React.useState(_ => "")
     let (buttonState, setButtonState) = React.useState(_ => Button.Normal)
     let (hasOtpError, setHasOtpError) = React.useState(_ => false)
+    let (setupStep, setSetupStep) = React.useState(_ => SCAN_QR)
+    let isQrReady = isQrVisible && totpUrl->isNonEmptyString
 
     let verifyTOTP = async () => {
       try {
@@ -161,26 +141,28 @@ module ConfigureTotpScreen = {
             errorHandling()
           }
           if errorCode->CommonAuthUtils.errorSubCodeMapper == UR_37 {
-            showToast(~message="Incorrect code, please try again", ~toastType=ToastError)
+            let incorrectCodeMessage = switch twoFaStatus {
+            | TWO_FA_SET => "Incorrect code. Enter the code currently shown in your authenticator app."
+            | TWO_FA_NOT_SET => "Incorrect code. If you've scanned a Hyperswitch QR code before, use the newest entry in your authenticator app."
+            }
+            showToast(~message=incorrectCodeMessage, ~toastType=ToastError)
             setHasOtpError(_ => true)
+          }
+          if errorCode->CommonAuthUtils.errorSubCodeMapper == UR_42 {
+            showToast(
+              ~message="This QR code has expired. Scan the new QR code and try again.",
+              ~toastType=ToastError,
+            )
+            onGenerateNewQr()
           }
           setOtp(_ => "")
           setButtonState(_ => Button.Normal)
         }
       }
     }
-    let borderClass = switch twoFaStatus {
-    | TWO_FA_SET => ""
-    | TWO_FA_NOT_SET => "border-t-1.5"
-    }
-
     let skipTotpSetup = async () => {
       terminateTwoFactorAuth(~skip_2fa=true)->ignore
     }
-
-    let buttonText = twoFaStatus === TWO_FA_SET ? "Verify OTP" : "Enter Code"
-    let modalHeaderText =
-      twoFaStatus === TWO_FA_SET ? "Enter TOTP Code" : "Enable Two Factor Authentication"
 
     let handleKeyUp = ev => {
       open ReactEvent.Keyboard
@@ -212,55 +194,82 @@ module ConfigureTotpScreen = {
       None
     }, [otp])
 
-    <div
-      className={`bg-white ${twoFaStatus === TWO_FA_SET
-          ? "h-20-rem"
-          : "h-40-rem"} w-200 rounded-2xl flex flex-col`}>
-      <div className="p-5 border-b-1.5 border-nd_gray-150 flex justify-between items-center">
-        <p className={`${heading.lg.semibold}`}> {modalHeaderText->React.string} </p>
-      </div>
-      <div className="px-8 py-2 flex flex-col gap-8 justify-end flex-1">
-        <RenderIf condition={twoFaStatus === TWO_FA_NOT_SET}>
-          <TwoFaElements.TotpScanQR totpUrl isQrVisible />
-        </RenderIf>
-        <div className="flex flex-col justify-center items-center gap-4">
-          <TwoFaElements.TotpInput
-            otp setOtp hasError={hasOtpError} isLoginFlow={twoFaStatus === TWO_FA_SET}
-          />
-          <RenderIf condition={twoFaStatus === TWO_FA_SET && !showOnlyTotp}>
-            <p className={`${p2Regular} text-jp-gray-700`}>
+    let otpField = <OTPInputAdapter value=otp setValue=setOtp hasError=hasOtpError />
+
+    let skipLink =
+      <RenderIf condition={isSkippable}>
+        <TwoFaElements.SkipLink onClick={() => skipTotpSetup()->ignore} />
+      </RenderIf>
+
+    let verifyButton = (~text) =>
+      <Button
+        text
+        buttonType=Primary
+        buttonSize=Large
+        customButtonStyle="!w-full"
+        buttonState={otp->String.length === 6 ? buttonState : Disabled}
+        onClick={_ => verifyTOTP()->ignore}
+      />
+
+    switch (twoFaStatus, setupStep) {
+    | (TWO_FA_SET, _) =>
+      <>
+        <TwoFaElements.AuthCardHeader
+          title="Enter verification code"
+          description="Enter the 6-digit code from your authenticator app."
+        />
+        <div className="flex flex-col items-center gap-4">
+          otpField
+          <RenderIf condition={!showOnlyTotp}>
+            <p className={`${body.md.regular} text-nd_gray-500`}>
               {"Didn't get a code? "->React.string}
               <span
-                className="cursor-pointer underline underline-offset-2 text-blue-600"
+                className={`${body.md.semibold} cursor-pointer text-primary`}
                 onClick={_ => setTwoFaPageState(_ => TOTP_INPUT_RECOVERY_CODE)}>
                 {"Use recovery code"->React.string}
               </span>
             </p>
           </RenderIf>
         </div>
-      </div>
-      <div className={`p-9 ${borderClass} border-nd_gray-150 flex justify-end items-center`}>
-        <div className="flex justify-end gap-4">
-          <RenderIf condition={isSkippable}>
-            <Button
-              text="Skip now"
-              buttonType={Secondary}
-              buttonSize=Small
-              onClick={_ => skipTotpSetup()->ignore}
-              dataTestId="skip-now"
-            />
-          </RenderIf>
-          <Button
-            text=buttonText
-            buttonType=Primary
-            buttonSize=Small
-            customButtonStyle="group"
-            buttonState={otp->String.length === 6 ? buttonState : Disabled}
-            onClick={_ => verifyTOTP()->ignore}
-          />
-        </div>
-      </div>
-    </div>
+        {verifyButton(~text="Verify")}
+        skipLink
+      </>
+    | (TWO_FA_NOT_SET, SCAN_QR) =>
+      <>
+        <TwoFaElements.AuthCardHeader
+          title="Set up two-factor authentication"
+          description="Scan this QR code with your authenticator app."
+        />
+        <RenderIf condition={showNewQrNotice}>
+          <TwoFaElements.NewQrNotice />
+        </RenderIf>
+        <TwoFaElements.SetupQrCode totpUrl isQrReady />
+        <Button
+          text="Next"
+          buttonType=Primary
+          buttonSize=Large
+          customButtonStyle="!w-full"
+          buttonState={isQrReady ? Normal : Disabled}
+          onClick={_ => setSetupStep(_ => ENTER_CODE)}
+        />
+        skipLink
+      </>
+    | (TWO_FA_NOT_SET, ENTER_CODE) =>
+      <>
+        <TwoFaElements.AuthCardHeader
+          title="Enable two-factor authentication"
+          description="Enter the 6-digit code shown in your authenticator app."
+          onBack={() => {
+            setOtp(_ => "")
+            setHasOtpError(_ => false)
+            setSetupStep(_ => SCAN_QR)
+          }}
+        />
+        <div className="flex justify-center"> otpField </div>
+        {verifyButton(~text="Enable 2FA")}
+        skipLink
+      </>
+    }
   }
 }
 
@@ -272,13 +281,12 @@ let make = (
   ~isSkippable,
   ~checkTwoFaResponse: TwoFaTypes.checkTwofaResponseType,
 ) => {
-  open HSwitchUtils
   open TwoFaTypes
+  open HyperSwitchEntryUtils
 
   let getURL = APIUtils.useGetURL()
   let showToast = ToastAdapter.useShowToast()
   let fetchDetails = APIUtils.useGetMethod()
-  let handleLogout = APIUtils.useHandleLogout()
   let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
   let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
@@ -286,6 +294,7 @@ let make = (
   let (totpUrl, setTotpUrl) = React.useState(_ => "")
   let (twoFaStatus, setTwoFaStatus) = React.useState(_ => TWO_FA_NOT_SET)
   let (showNewQR, setShowNewQR) = React.useState(_ => false)
+  let (showNewQrNotice, setShowNewQrNotice) = React.useState(_ => false)
 
   let delayTimer = () => {
     let timeoutId = {
@@ -313,6 +322,7 @@ let make = (
       )
 
       let response = await fetchDetails(url)
+      removeSessionData(~key=TwoFaUtils.totpQrIssuedSessionKey)
       setAuthStatus(PreLogin(getPreLoginInfo(response)))
     } catch {
     | Exn.Error(e) => {
@@ -334,7 +344,8 @@ let make = (
     }
   }
 
-  let getTOTPString = async () => {
+  let getTOTPString = async (~logoutOnFailure) => {
+    let previousTotpUrl = totpUrl
     try {
       setTotpUrl(_ => "")
       let url = getURL(~entityName=V1(USERS), ~userType=#BEGIN_TOTP, ~methodType=Get)
@@ -344,6 +355,10 @@ let make = (
       | Object(objectValue) => {
           let otpUrl = objectValue->getString("totp_url", "")
           setTotpUrl(_ => otpUrl)
+          setShowNewQrNotice(_ =>
+            getSessionData(~key=TwoFaUtils.totpQrIssuedSessionKey)->isNonEmptyString
+          )
+          setSessionValue(~key=TwoFaUtils.totpQrIssuedSessionKey, ~value="true")
         }
       | _ => setTwoFaStatus(_ => TWO_FA_SET)
       }
@@ -351,15 +366,22 @@ let make = (
       // NOTE : added delay to show the QR code after loading animation
       delayTimer()->ignore
     } catch {
-    | _ => {
+    | _ =>
+      if logoutOnFailure {
         setScreenState(_ => PageLoaderWrapper.Error("Failed to fetch!"))
         setAuthStatus(LoggedOut)
+      } else {
+        setTotpUrl(_ => previousTotpUrl)
+        showToast(
+          ~message="Couldn't generate a new QR code. Please try again.",
+          ~toastType=ToastError,
+        )
       }
     }
   }
 
   React.useEffect(() => {
-    getTOTPString()->ignore
+    getTOTPString(~logoutOnFailure=true)->ignore
     None
   }, [showNewQR])
 
@@ -380,42 +402,35 @@ let make = (
   }, [checkTwoFaResponse.status])
 
   <PageLoaderWrapper screenState sectionHeight="h-screen">
-    <BackgroundImageWrapper>
-      <div className="h-full w-full flex flex-col gap-4 items-center justify-center p-6">
-        {switch twoFaPageState {
-        | TOTP_SHOW_QR =>
-          <ConfigureTotpScreen
-            isQrVisible
-            totpUrl
-            twoFaStatus
-            setTwoFaPageState
-            terminateTwoFactorAuth
-            errorHandling
-            isSkippable
-            showOnlyTotp
-          />
-        | TOTP_SHOW_RC =>
-          <TotpRecoveryCodes
-            setTwoFaPageState onClickDownload={terminateTwoFactorAuth} setShowNewQR
-          />
-        | TOTP_INPUT_RECOVERY_CODE =>
-          <EnterAccessCode
-            setTwoFaPageState
-            onClickVerifyAccessCode={terminateTwoFactorAuth}
-            errorHandling
-            isSkippable
-            showOnlyRc
-          />
-        }}
-        <div className="text-grey-200 flex gap-2">
-          {"Log in with a different account?"->React.string}
-          <p
-            className="underline cursor-pointer underline-offset-2 hover:text-blue-700"
-            onClick={_ => handleLogout()->ignore}>
-            {"Click here to log out."->React.string}
-          </p>
-        </div>
-      </div>
-    </BackgroundImageWrapper>
+    <CommonAuthHelper.AuthScreenCard>
+      {switch twoFaPageState {
+      | TOTP_SHOW_QR =>
+        <ConfigureTotpScreen
+          key=totpUrl
+          isQrVisible
+          totpUrl
+          twoFaStatus
+          setTwoFaPageState
+          terminateTwoFactorAuth
+          errorHandling
+          isSkippable
+          showOnlyTotp
+          onGenerateNewQr={() => getTOTPString(~logoutOnFailure=false)->ignore}
+          showNewQrNotice
+        />
+      | TOTP_SHOW_RC =>
+        <TotpRecoveryCodes
+          setTwoFaPageState onClickDownload={terminateTwoFactorAuth} setShowNewQR
+        />
+      | TOTP_INPUT_RECOVERY_CODE =>
+        <EnterAccessCode
+          setTwoFaPageState
+          onClickVerifyAccessCode={terminateTwoFactorAuth}
+          errorHandling
+          isSkippable
+          showOnlyRc
+        />
+      }}
+    </CommonAuthHelper.AuthScreenCard>
   </PageLoaderWrapper>
 }

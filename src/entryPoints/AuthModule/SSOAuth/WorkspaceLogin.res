@@ -16,8 +16,9 @@ module UseDifferentWorkspace = {
     }
 
     <div
-      className={`${Typography.body.md.regular} text-center text-grey-650 cursor-pointer hover:underline underline-offset-2`}
+      className={`${Typography.body.md.regular} text-nd_gray-500 hover:text-nd_gray-700 flex items-center justify-center gap-1.5 cursor-pointer`}
       onClick={_ => leaveWorkspace()->ignore}>
+      <Icon name="nd-arrow-left" size=14 />
       {"Use a different workspace"->React.string}
     </div>
   }
@@ -67,7 +68,7 @@ let make = () => {
             />
             <FormRenderer.SubmitButton
               text=continueWithWorkspaceText
-              buttonType={PrimaryOutline}
+              buttonType={Secondary}
               customSubmitButtonStyle="!w-full"
               userInteractionRequired=true
               showToolTip=false
@@ -79,7 +80,7 @@ let make = () => {
     <RenderIf condition={!showWorkspaceInput}>
       <Button
         text=continueWithWorkspaceText
-        buttonType={PrimaryOutline}
+        buttonType={Secondary}
         customButtonStyle="!w-full"
         onClick={_ => setShowWorkspaceInput(_ => true)}
       />

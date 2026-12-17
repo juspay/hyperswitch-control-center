@@ -108,3 +108,24 @@ let redirectToLogin = () => {
 
   RescriptReactRouter.replace(appendDashboardPath(~url=urlToRedirect))
 }
+
+let goBackFromAuthStep = (~authType: CommonAuthTypes.authFlow, ~setAuthType) => {
+  open CommonAuthTypes
+  let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+  switch authType {
+  | MagicLinkFallback | MagicLinkFallbackEmailSent => setAuthType(_ => LoginWithPassword)
+  | _ =>
+    let backState = switch authType {
+    | ForgetPasswordEmailSent => ForgetPassword
+    | ResendVerifyEmailSent => ResendVerifyEmail
+    | _ => LoginWithEmail
+    }
+    let backUrl = switch authType {
+    | ForgetPasswordEmailSent => "/forget-password"
+    | ResendVerifyEmailSent => "/resend-mail"
+    | _ => `/login?auth_id=${authId}`
+    }
+    setAuthType(_ => backState)
+    GlobalVars.appendDashboardPath(~url=backUrl)->RescriptReactRouter.push
+  }
+}

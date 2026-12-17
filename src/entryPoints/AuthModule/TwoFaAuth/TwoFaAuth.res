@@ -257,7 +257,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   | ResetPassword => "Confirm"
   | ForgetPassword => "Reset password"
   | ResendVerifyEmail => "Send mail"
-  | _ => "Get started, for free!"
+  | _ => "Get started for free"
   }
 
   let validateKeys = switch authType {
@@ -328,7 +328,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
           | _ => React.null
           }}
           <AddDataAttributes attributes=[("data-testid", "auth-submit-btn")]>
-            <div id="auth-submit-btn" className="flex flex-col gap-2">
+            <div id="auth-submit-btn" className="flex flex-col gap-2 empty:hidden">
               {switch authType {
               | LoginWithPassword
               | LoginWithEmail
@@ -349,7 +349,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
             </div>
           </AddDataAttributes>
           <AddDataAttributes attributes=[("data-testid", "card-foot-text")]>
-            <div> {note} </div>
+            note
           </AddDataAttributes>
         </form>
       </>

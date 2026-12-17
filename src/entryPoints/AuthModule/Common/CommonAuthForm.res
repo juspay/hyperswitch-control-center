@@ -1,5 +1,5 @@
 let fieldWrapperClass = "w-full flex flex-col"
-let labelClass = "!text-black !font-medium"
+let labelClass = "!text-black !font-medium !ml-0"
 module EmailPasswordForm = {
   @react.component
   let make = () => {

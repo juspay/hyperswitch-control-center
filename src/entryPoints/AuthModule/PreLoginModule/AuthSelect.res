@@ -61,7 +61,7 @@ let make = (~setSelectedAuthId) => {
     | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
         text={`Login with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
-        buttonType={PrimaryOutline}
+        buttonType={isPasswordEnabled() || isMagicLinkEnabled() ? Secondary : Primary}
         buttonSize={Large}
         customButtonStyle="!w-full"
         onClick={_ => handleTerminateSSO(method)->ignore}
@@ -80,38 +80,41 @@ let make = (~setSelectedAuthId) => {
     }
   }
 
+  let authMethodsList =
+    authMethods
+    ->Array.mapWithIndex((authMethod, index) =>
+      <React.Fragment key={index->Int.toString}>
+        {authMethod->renderComponentForAuthTypes}
+        <RenderIf
+          condition={authMethods->SSOUtils.checkToRenderOr(index, featureFlagValues.email) &&
+            index != authMethods->Array.length - 1}>
+          {PreLoginUtils.divider}
+        </RenderIf>
+      </React.Fragment>
+    )
+    ->React.array
+
   <PageLoaderWrapper screenState>
-    <HSwitchUtils.BackgroundImageWrapper
-      customPageCss="flex flex-col items-center  overflow-scroll ">
-      <div
-        className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
-        <div className="flex flex-col items-center gap-6 flex-1 mt-32 w-30-rem">
-          <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
-            <div className="px-7 py-6">
-              <Div layoutId="logo">
-                <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+    {featureFlagValues.newAuthDesign
+      ? <CommonAuthHelper.AuthCardLayout logoVariant iconUrl childrenStyle="flex flex-col gap-4">
+          authMethodsList
+        </CommonAuthHelper.AuthCardLayout>
+      : <HSwitchUtils.BackgroundImageWrapper
+          customPageCss="flex flex-col items-center  overflow-scroll ">
+          <div
+            className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
+            <div className="flex flex-col items-center gap-6 flex-1 mt-32 w-30-rem">
+              <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
+                <div className="px-7 py-6">
+                  <Div layoutId="logo">
+                    <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+                  </Div>
+                </div>
+                <Div layoutId="border" className="border-b w-full" />
+                <div className="flex flex-col gap-4 p-7"> authMethodsList </div>
               </Div>
             </div>
-            <Div layoutId="border" className="border-b w-full" />
-            <div className="flex flex-col gap-4 p-7">
-              {authMethods
-              ->Array.mapWithIndex((authMethod, index) =>
-                <React.Fragment key={index->Int.toString}>
-                  {authMethod->renderComponentForAuthTypes}
-                  <RenderIf
-                    condition={authMethods->SSOUtils.checkToRenderOr(
-                      index,
-                      featureFlagValues.email,
-                    ) && index != authMethods->Array.length - 1}>
-                    {PreLoginUtils.divider}
-                  </RenderIf>
-                </React.Fragment>
-              )
-              ->React.array}
-            </div>
-          </Div>
-        </div>
-      </div>
-    </HSwitchUtils.BackgroundImageWrapper>
+          </div>
+        </HSwitchUtils.BackgroundImageWrapper>}
   </PageLoaderWrapper>
 }

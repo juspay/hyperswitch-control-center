@@ -11,10 +11,11 @@ let make = () => {
   let updateDetails = useUpdateMethod()
   let textHeadingClass = getTextClass((H2, Optional))
   let textSubHeadingClass = getTextClass((P1, Regular))
+  let {newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let authCardBorderClass = newAuthDesign ? "border border-nd_gray-150" : ""
   let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
   let (acceptedInvites, setAcceptedInvites) = React.useState(_ => [])
   let (pendindInvites, setPendingInvites) = React.useState(_ => [])
-  let handleLogout = useHandleLogout()
   let (logoVariant, iconUrl) = switch Window.env.urlThemeConfig.logoUrl {
   | Some(url) => (IconWithURL, Some(url))
   | _ => (IconWithText, None)
@@ -74,7 +75,7 @@ let make = () => {
 
   <BackgroundImageWrapper>
     <div className="h-full w-full flex flex-col gap-4 items-center justify-center p-6">
-      <div className="bg-white h-35-rem w-200 rounded-2xl">
+      <div className={`bg-white h-35-rem w-200 rounded-2xl ${authCardBorderClass}`}>
         <div className="p-6 border-b-2">
           <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
         </div>
@@ -128,14 +129,7 @@ let make = () => {
           />
         </div>
       </div>
-      <div className="text-grey-200 flex gap-2">
-        {"Log in with a different account?"->React.string}
-        <p
-          className="underline cursor-pointer underline-offset-2 hover:text-blue-700"
-          onClick={_ => handleLogout()->ignore}>
-          {"Click here to log out."->React.string}
-        </p>
-      </div>
+      <CommonAuthHelper.LogoutPrompt />
     </div>
   </BackgroundImageWrapper>
 }
