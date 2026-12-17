@@ -20,10 +20,9 @@ let make = () => {
       goToRulesList()
     } catch {
     | Exn.Error(e) =>
-      showToast(
-        ~message=Exn.message(e)->Option.getOr("Failed to create the alert rule"),
-        ~toastType=ToastError,
-      )
+      let err = Exn.message(e)->Option.getOr("Failed to create the alert rule")
+      let errorMessage = err->safeParse->getDictFromJsonObject->getString("message", "")
+      showToast(~message=getErrorMessage(~message=errorMessage, ~error=err), ~toastType=ToastError)
     }
     Nullable.null
   }
