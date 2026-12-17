@@ -260,11 +260,7 @@ let validateAlertRuleForm = values => {
       errors->Dict.set("metric_name", "Enter the metric name"->JSON.Encode.string)
     }
     let dimensionErrors = formValues.dimensions->getDimensionErrors
-    if (
-      dimensionErrors->Array.some(rowErrors =>
-        rowErrors->getDictFromJsonObject->Dict.keysToArray->isNonEmptyArray
-      )
-    ) {
+    if dimensionErrors->Array.some(rowErrors => !(rowErrors->getDictFromJsonObject->isEmptyDict)) {
       errors->Dict.set("dimensions", dimensionErrors->JSON.Encode.array)
     }
   }
@@ -299,8 +295,6 @@ let getAlertRuleCreateBody = (formValues: alertRuleFormValues) => {
   let commonQueryFields = [
     ("datasource", (formValues.datasource :> string)->JSON.Encode.string),
     ("region", formValues.region->JSON.Encode.string),
-    ("period", formValues.period->Option.getOr(0)->JSON.Encode.int),
-    ("end_offset_seconds", formValues.endOffsetSeconds->Option.getOr(0)->JSON.Encode.int),
   ]
   let query = switch formValues.datasource {
   | GrafanaLoki => commonQueryFields->Array.concat([("expr", formValues.expr->JSON.Encode.string)])
@@ -317,7 +311,10 @@ let getAlertRuleCreateBody = (formValues: alertRuleFormValues) => {
         ->getJsonFromArrayOfJson,
       ),
     ])
-  }
+  }->Dict.fromArray
+  query->setOptionInt("period", formValues.period)
+  query->setOptionInt("end_offset_seconds", formValues.endOffsetSeconds)
+
   let severities =
     formValues.severities
     ->Array.filter(((_, threshold)) => threshold.enabled)
@@ -343,18 +340,18 @@ let getAlertRuleCreateBody = (formValues: alertRuleFormValues) => {
   | state => (state :> string)->JSON.Encode.string
   }
 
+  let alertsConfiguration =
+    [
+      ("query", query->JSON.Encode.object),
+      ("thresholds", [("severities", severities)]->getJsonFromArrayOfJson),
+      ("no_data_state", noDataState),
+    ]->Dict.fromArray
+  alertsConfiguration->setOptionInt("interval_seconds", formValues.intervalSeconds)
+
   [
     ("id", formValues.id->JSON.Encode.string),
     ("name", formValues.name->JSON.Encode.string),
     ("status", (formValues.status :> string)->JSON.Encode.string),
-    (
-      "alerts_configuration",
-      [
-        ("interval_seconds", formValues.intervalSeconds->Option.getOr(0)->JSON.Encode.int),
-        ("query", query->getJsonFromArrayOfJson),
-        ("thresholds", [("severities", severities)]->getJsonFromArrayOfJson),
-        ("no_data_state", noDataState),
-      ]->getJsonFromArrayOfJson,
-    ),
+    ("alerts_configuration", alertsConfiguration->JSON.Encode.object),
   ]->getJsonFromArrayOfJson
 }
