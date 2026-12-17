@@ -181,7 +181,18 @@ module ConnectorSummaryGrid = {
           />
         </div>
         <div className="col-span-3">
-          <KeyAndCopyArea copyValue={copyValueOfWebhookEndpoint} />
+          <RenderIf condition=featureFlagDetails.devSecureWebhookUrl>
+            <WebhookEndpointSection
+              connectorInfo
+              legacyUrl=copyValueOfWebhookEndpoint
+              isUpdateFlow
+              getConnectorDetails
+              connectorType
+            />
+          </RenderIf>
+          <RenderIf condition={!featureFlagDetails.devSecureWebhookUrl}>
+            <KeyAndCopyArea copyValue={copyValueOfWebhookEndpoint} />
+          </RenderIf>
         </div>
       </div>
       <div className="grid grid-cols-4 border-b  md:px-10 py-8">

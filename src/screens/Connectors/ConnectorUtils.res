@@ -1795,6 +1795,8 @@ let connectorIgnoredField = [
   "profile_id",
   "applepay_verified_domains",
   "connector_account_details",
+  "secure_webhook_url",
+  "retiring_webhook_url",
 ]
 
 let configKeysToIgnore = [

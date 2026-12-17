@@ -2620,11 +2620,13 @@ export async function safeScrollIntoView(
 export async function setFeatureFlags(
   page: Page,
   flags: Record<string, boolean>,
+  config: Record<string, unknown> = {},
 ): Promise<void> {
   await page.route("**/dashboard/config/feature*", async (route) => {
     const response = await route.fetch();
     const json = await response.json();
     json.features = { ...(json.features ?? {}), ...flags };
+    Object.assign(json, config);
     await route.fulfill({ response, json });
   });
 }
