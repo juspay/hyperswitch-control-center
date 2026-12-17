@@ -6,11 +6,14 @@ module AuthHeaderWrapper = {
     let {branding, newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let (logoVariant, iconUrl) = AuthModuleHooks.useAuthLogo()
 
-    newAuthDesign
-      ? <CommonAuthHelper.AuthCardLayout logoVariant iconUrl childrenStyle>
+    <>
+      <RenderIf condition={newAuthDesign}>
+        <CommonAuthHelper.AuthCardLayout logoVariant iconUrl childrenStyle>
           children
         </CommonAuthHelper.AuthCardLayout>
-      : <HSwitchUtils.BackgroundImageWrapper
+      </RenderIf>
+      <RenderIf condition={!newAuthDesign}>
+        <HSwitchUtils.BackgroundImageWrapper
           customPageCss="flex flex-col items-center justify-center overflow-scroll">
           <div
             className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
@@ -37,6 +40,8 @@ module AuthHeaderWrapper = {
             </RenderIf>
           </div>
         </HSwitchUtils.BackgroundImageWrapper>
+      </RenderIf>
+    </>
   }
 }
 

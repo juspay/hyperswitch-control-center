@@ -1,6 +1,9 @@
+open Typography
+open CommonAuthTypes
+
 module TermsAndCondition = {
   @react.component
-  let make = (~textClass="text-sm text-gray-300") => {
+  let make = (~textClass=`${body.md.regular} text-gray-300`) => {
     <AddDataAttributes attributes=[("data-testid", "tc-text")]>
       <div id="tc-text" className={`text-center ${textClass}`}>
         {"By continuing, you agree to our "->React.string}
@@ -24,7 +27,7 @@ module TermsAndCondition = {
 
 module PageFooterSection = {
   @react.component
-  let make = (~textClass="text-base", ~logoSrc="/icons/juspay-logo-dark.svg") => {
+  let make = (~textClass=body.lg.regular, ~logoSrc="/icons/juspay-logo-dark.svg") => {
     <div
       className={`justify-center ${textClass} flex flex-col md:flex-row md:gap-3 items-center py-5 md:py-7`}>
       <AddDataAttributes attributes=[("data-testid", "footer")]>
@@ -41,7 +44,7 @@ module PageFooterSection = {
 
 module EmailSentHeader = {
   @react.component
-  let make = (~authType: CommonAuthTypes.authFlow, ~setAuthType, ~email) => {
+  let make = (~authType: authFlow, ~setAuthType, ~email) => {
     let sentInfo = switch authType {
     | ForgetPasswordEmailSent => "A reset password link has been sent to"
     | ResendVerifyEmailSent => "A verify email link has been sent to"
@@ -50,22 +53,20 @@ module EmailSentHeader = {
 
     <div className="flex flex-col gap-6 w-full">
       <div
-        className={`${Typography.body.md.semibold} text-primary flex items-center gap-1.5 cursor-pointer w-fit`}
+        className={`${body.md.semibold} text-primary flex items-center gap-1.5 cursor-pointer w-fit`}
         onClick={_ => AuthUtils.goBackFromAuthStep(~authType, ~setAuthType)}>
         <Icon name="nd-arrow-left" size=14 />
         {"Go Back"->React.string}
       </div>
       <div className="flex flex-col gap-2">
         <AddDataAttributes attributes=[("data-testid", "card-header")]>
-          <h1 id="card-header" className={`${Typography.heading.md.semibold} text-nd_gray-800`}>
+          <h1 id="card-header" className={`${heading.md.semibold} text-nd_gray-800`}>
             {"Please check your inbox"->React.string}
           </h1>
         </AddDataAttributes>
-        <p className={`${Typography.body.md.regular} text-nd_gray-500 break-words`}>
+        <p className={`${body.md.regular} text-nd_gray-500 break-words`}>
           {`${sentInfo} `->React.string}
-          <span className={`${Typography.body.md.semibold} text-nd_gray-700`}>
-            {email->React.string}
-          </span>
+          <span className={`${body.md.semibold} text-nd_gray-700`}> {email->React.string} </span>
         </p>
       </div>
       <div className="flex justify-center py-12">
@@ -78,7 +79,6 @@ module EmailSentHeader = {
 module Header = {
   @react.component
   let make = (~authType, ~setAuthType, ~email) => {
-    open CommonAuthTypes
     let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
     let {isSignUpAllowed} = AuthModuleHooks.useAuthMethods()
     let form = ReactFinalForm.useForm()
@@ -104,8 +104,8 @@ module Header = {
     }
 
     let getHeaderLink = (~prefix, ~authType, ~path, ~suffix) => {
-      <div className="flex text-sm items-center gap-2">
-        <div className="text-grey-650"> {prefix->React.string} </div>
+      <div className={`${body.md.regular} flex items-center gap-2`}>
+        <div className="text-nd_gray-500"> {prefix->React.string} </div>
         <AddDataAttributes attributes=[("data-testid", "card-subtitle")]>
           <div
             onClick={_ => {
@@ -115,7 +115,7 @@ module Header = {
               GlobalVars.appendDashboardPath(~url=path)->RescriptReactRouter.push
             }}
             id="card-subtitle"
-            className={`font-semibold ${textColor.primaryNormal} cursor-pointer`}>
+            className={`${body.md.semibold} ${textColor.primaryNormal} cursor-pointer`}>
             {suffix->React.string}
           </div>
         </AddDataAttributes>
@@ -147,22 +147,20 @@ module Header = {
           </div>
         </RenderIf>
         <AddDataAttributes attributes=[("data-testid", "card-header")]>
-          <h1 id="card-header" className="font-semibold text-xl md:text-2xl">
-            {cardHeaderText->React.string}
-          </h1>
+          <h1 id="card-header" className={heading.lg.semibold}> {cardHeaderText->React.string} </h1>
         </AddDataAttributes>
         {switch authType {
         | LoginWithPassword | LoginWithEmail =>
           signupDisabled
-            ? <div className="flex text-sm items-center gap-2">
-                <div className="text-grey-650"> {"New to Hyperswitch?"->React.string} </div>
+            ? <div className={`${body.md.regular} flex items-center gap-2`}>
+                <div className="text-nd_gray-500"> {"New to Hyperswitch?"->React.string} </div>
                 <ToolTipBinding
                   side=Right
                   size=Sm
                   maxWidth="240px"
                   content={"Sign ups are currently disabled. Please reach out to support.global@juspay.io for access."->React.string}>
                   <div
-                    className={`${Typography.body.md.semibold} ${textColor.primaryNormal} opacity-50 cursor-not-allowed`}>
+                    className={`${body.md.semibold} ${textColor.primaryNormal} opacity-50 cursor-not-allowed`}>
                     {"Sign up"->React.string}
                   </div>
                 </ToolTipBinding>
@@ -184,11 +182,11 @@ module Header = {
             ~suffix="Sign in",
           )
         | ForgetPassword =>
-          <div className="text-md text-center text-grey-650 w-full max-w-md">
+          <div className={`${body.md.regular} text-center text-nd_gray-500 w-full max-w-md`}>
             {"Enter your email address associated with your account, and we'll send you a link to reset your password."->React.string}
           </div>
         | MagicLinkFallback =>
-          <div className="text-sm text-grey-650">
+          <div className={`${body.md.regular} text-nd_gray-500`}>
             {"We'll send a sign in link to your email to continue."->React.string}
           </div>
         | _ => React.null

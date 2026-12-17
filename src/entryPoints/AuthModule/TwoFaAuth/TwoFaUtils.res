@@ -99,5 +99,3 @@ let jsonTocheckTwofaResponseType: JSON.t => TwoFaTypes.checkTwofaResponseType = 
     isSkippable,
   }
 }
-
-let totpQrIssuedSessionKey = "totp_qr_issued"

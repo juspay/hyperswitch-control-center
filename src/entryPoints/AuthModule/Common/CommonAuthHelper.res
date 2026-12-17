@@ -1,3 +1,5 @@
+open Typography
+
 module AuthCardLayout = {
   @react.component
   let make = (~children, ~logoVariant, ~iconUrl, ~childrenStyle="") => {
@@ -18,17 +20,14 @@ module AuthCardLayout = {
                 children
               </Div>
               <RenderIf condition={!branding}>
-                <CommonAuth.TermsAndCondition
-                  textClass={`${Typography.body.sm.regular} text-nd_gray-500`}
-                />
+                <CommonAuth.TermsAndCondition textClass={`${body.sm.regular} text-nd_gray-500`} />
               </RenderIf>
             </div>
           </div>
         </div>
         <RenderIf condition={!branding}>
           <CommonAuth.PageFooterSection
-            textClass={`${Typography.body.sm.regular} text-nd_gray-500`}
-            logoSrc="/icons/juspay-logo-light.svg"
+            textClass={`${body.sm.regular} text-nd_gray-500`} logoSrc="/icons/juspay-logo-light.svg"
           />
         </RenderIf>
       </div>
@@ -47,10 +46,7 @@ module LogoutPrompt = {
       {"Log in with a different account?"->React.string}
       <p
         className="underline cursor-pointer underline-offset-2 hover:text-blue-700"
-        onClick={_ => {
-          HyperSwitchEntryUtils.removeSessionData(~key=TwoFaUtils.totpQrIssuedSessionKey)
-          handleLogout()->ignore
-        }}>
+        onClick={_ => handleLogout()->ignore}>
         {"Click here to log out."->React.string}
       </p>
     </div>
@@ -63,18 +59,23 @@ module AuthScreenCard = {
     let {newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let (logoVariant, iconUrl) = AuthModuleHooks.useAuthLogo()
 
-    newAuthDesign
-      ? <AuthCardLayout logoVariant iconUrl childrenStyle="flex flex-col gap-6">
+    <>
+      <RenderIf condition={newAuthDesign}>
+        <AuthCardLayout logoVariant iconUrl childrenStyle="flex flex-col gap-6">
           children
-          <div className={Typography.body.md.regular}>
+          <div className={body.md.regular}>
             <LogoutPrompt />
           </div>
         </AuthCardLayout>
-      : <HSwitchUtils.BackgroundImageWrapper>
+      </RenderIf>
+      <RenderIf condition={!newAuthDesign}>
+        <HSwitchUtils.BackgroundImageWrapper>
           <div className="h-full w-full flex flex-col gap-4 items-center justify-center p-6">
             <div className="bg-white w-30-rem rounded-2xl p-8 flex flex-col gap-6"> children </div>
             <LogoutPrompt />
           </div>
         </HSwitchUtils.BackgroundImageWrapper>
+      </RenderIf>
+    </>
   }
 }

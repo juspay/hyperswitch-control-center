@@ -116,19 +116,9 @@ module SetupQrCode = {
         }}
       </div>
       <p className={`${body.sm.regular} text-nd_gray-500 text-center`}>
-        {"A new QR code is generated each time you reload this page."->React.string}
+        {"Scanned a Hyperswitch QR code before? Delete that entry from your authenticator app, then scan this one. A new code is generated each time this page reloads."->React.string}
       </p>
     </div>
-  }
-}
-
-module NewQrNotice = {
-  @react.component
-  let make = () => {
-    <AlertV2Binding
-      alertType=Primary
-      description="This is a new QR code. If you scanned a Hyperswitch QR code earlier, delete that entry from your authenticator app and scan this one."
-    />
   }
 }
 

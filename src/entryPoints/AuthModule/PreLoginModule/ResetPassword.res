@@ -124,7 +124,7 @@ let make = (~flowType) => {
         )}
       onSubmit>
       <div className="flex flex-col gap-6">
-        <h1 id="card-header" className="font-semibold text-xl md:text-2xl">
+        <h1 id="card-header" className={Typography.heading.lg.semibold}>
           {headerText->React.string}
         </h1>
         <div
@@ -143,11 +143,14 @@ let make = (~flowType) => {
       </div>
     </Form>
 
-  newAuthDesign
-    ? <CommonAuthHelper.AuthCardLayout logoVariant iconUrl>
+  <>
+    <RenderIf condition={newAuthDesign}>
+      <CommonAuthHelper.AuthCardLayout logoVariant iconUrl>
         resetPasswordForm
       </CommonAuthHelper.AuthCardLayout>
-    : <HSwitchUtils.BackgroundImageWrapper
+    </RenderIf>
+    <RenderIf condition={!newAuthDesign}>
+      <HSwitchUtils.BackgroundImageWrapper
         customPageCss="flex flex-col items-center justify-center overflow-scroll ">
         <div
           className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
@@ -164,4 +167,6 @@ let make = (~flowType) => {
           </div>
         </div>
       </HSwitchUtils.BackgroundImageWrapper>
+    </RenderIf>
+  </>
 }

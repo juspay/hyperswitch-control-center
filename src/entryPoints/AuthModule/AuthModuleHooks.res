@@ -1,4 +1,6 @@
 open HyperSwitchEntryUtils
+open Typography
+open CommonAuthTypes
 
 type fetchAuthMethods = unit => promise<unit>
 type checkAuthMethodExists = array<SSOTypes.authMethodTypes> => bool
@@ -276,7 +278,6 @@ let useAuthSelectRequest = () => {
 }
 
 let useNote = (authType, setAuthType) => {
-  open CommonAuthTypes
   let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
   let authId = getSessionData(~key="auth_id")
 
@@ -289,7 +290,7 @@ let useNote = (authType, setAuthType) => {
         setAuthType(_ => authType)
         GlobalVars.appendDashboardPath(~url=path)->RescriptReactRouter.push
       }}
-      className={`text-sm text-center ${textColor.primaryNormal} cursor-pointer hover:underline underline-offset-2`}>
+      className={`${body.md.regular} text-center ${textColor.primaryNormal} cursor-pointer hover:underline underline-offset-2`}>
       {btnText->React.string}
     </div>
   }
@@ -314,7 +315,7 @@ let useNote = (authType, setAuthType) => {
       </RenderIf>
     | SignUP =>
       <RenderIf condition={isMagicLinkEnabled()}>
-        <p className={`${Typography.body.sm.regular} text-nd_gray-500`}>
+        <p className={`${body.sm.regular} text-nd_gray-500`}>
           {(
             passwordDisabled
               ? "We'll email you a magic link. No password needed."
@@ -327,7 +328,7 @@ let useNote = (authType, setAuthType) => {
       <div className="w-full flex justify-center">
         <div
           onClick={_ => AuthUtils.goBackFromAuthStep(~authType, ~setAuthType)}
-          className="text-sm text-center text-primary hover:underline underline-offset-2 cursor-pointer w-fit">
+          className={`${body.md.regular} text-center text-primary hover:underline underline-offset-2 cursor-pointer w-fit`}>
           {"Cancel"->React.string}
         </div>
       </div>
@@ -339,7 +340,7 @@ let useNote = (authType, setAuthType) => {
 let useAuthLogo = () => {
   let {logoURL} = React.useContext(ThemeProvider.themeContext)
   switch logoURL {
-  | Some(url) => (CommonAuthTypes.IconWithURL, Some(url))
-  | None => (CommonAuthTypes.IconWithText, None)
+  | Some(url) => (IconWithURL, Some(url))
+  | None => (IconWithText, None)
   }
 }

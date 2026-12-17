@@ -100,7 +100,6 @@ module ConfigureTotpScreen = {
     ~errorHandling,
     ~isSkippable,
     ~onGenerateNewQr,
-    ~showNewQrNotice,
     ~showOnlyTotp=false,
   ) => {
     open TwoFaTypes
@@ -240,9 +239,6 @@ module ConfigureTotpScreen = {
           title="Set up two-factor authentication"
           description="Scan this QR code with your authenticator app."
         />
-        <RenderIf condition={showNewQrNotice}>
-          <TwoFaElements.NewQrNotice />
-        </RenderIf>
         <TwoFaElements.SetupQrCode totpUrl isQrReady />
         <Button
           text="Next"
@@ -282,7 +278,6 @@ let make = (
   ~checkTwoFaResponse: TwoFaTypes.checkTwofaResponseType,
 ) => {
   open TwoFaTypes
-  open HyperSwitchEntryUtils
 
   let getURL = APIUtils.useGetURL()
   let showToast = ToastAdapter.useShowToast()
@@ -294,7 +289,6 @@ let make = (
   let (totpUrl, setTotpUrl) = React.useState(_ => "")
   let (twoFaStatus, setTwoFaStatus) = React.useState(_ => TWO_FA_NOT_SET)
   let (showNewQR, setShowNewQR) = React.useState(_ => false)
-  let (showNewQrNotice, setShowNewQrNotice) = React.useState(_ => false)
 
   let delayTimer = () => {
     let timeoutId = {
@@ -322,7 +316,6 @@ let make = (
       )
 
       let response = await fetchDetails(url)
-      removeSessionData(~key=TwoFaUtils.totpQrIssuedSessionKey)
       setAuthStatus(PreLogin(getPreLoginInfo(response)))
     } catch {
     | Exn.Error(e) => {
@@ -355,10 +348,6 @@ let make = (
       | Object(objectValue) => {
           let otpUrl = objectValue->getString("totp_url", "")
           setTotpUrl(_ => otpUrl)
-          setShowNewQrNotice(_ =>
-            getSessionData(~key=TwoFaUtils.totpQrIssuedSessionKey)->isNonEmptyString
-          )
-          setSessionValue(~key=TwoFaUtils.totpQrIssuedSessionKey, ~value="true")
         }
       | _ => setTwoFaStatus(_ => TWO_FA_SET)
       }
@@ -416,7 +405,6 @@ let make = (
           isSkippable
           showOnlyTotp
           onGenerateNewQr={() => getTOTPString(~logoutOnFailure=false)->ignore}
-          showNewQrNotice
         />
       | TOTP_SHOW_RC =>
         <TotpRecoveryCodes
