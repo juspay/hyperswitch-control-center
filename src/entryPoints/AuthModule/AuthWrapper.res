@@ -2,43 +2,46 @@ module AuthHeaderWrapper = {
   @react.component
   let make = (~children, ~childrenStyle="") => {
     open FramerMotion.Motion
-    open CommonAuthTypes
 
-    let {branding} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-    let {logoURL} = React.useContext(ThemeProvider.themeContext)
-    let (logoVariant, iconUrl) = switch (logoURL, branding) {
-    | (Some(url), true) => (IconWithURL, Some(url))
-    | (Some(url), false) => (IconWithURL, Some(url))
-    | _ => (IconWithText, None)
-    }
+    let {branding, newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+    let (logoVariant, iconUrl) = AuthModuleHooks.useAuthLogo()
 
-    <HSwitchUtils.BackgroundImageWrapper
-      customPageCss="flex flex-col items-center justify-center overflow-scroll">
-      <div
-        className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
-        <div className="flex flex-col items-center gap-6 flex-1 mt-4 mobile:my-20">
-          <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
-            <div className="px-7 py-6">
-              <Div layoutId="logo">
-                <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+    <>
+      <RenderIf condition={newAuthDesign}>
+        <CommonAuthHelper.AuthCardLayout logoVariant iconUrl childrenStyle>
+          children
+        </CommonAuthHelper.AuthCardLayout>
+      </RenderIf>
+      <RenderIf condition={!newAuthDesign}>
+        <HSwitchUtils.BackgroundImageWrapper
+          customPageCss="flex flex-col items-center justify-center overflow-scroll">
+          <div
+            className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
+            <div className="flex flex-col items-center gap-6 flex-1 mt-4 mobile:my-20">
+              <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
+                <div className="px-7 py-6">
+                  <Div layoutId="logo">
+                    <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+                  </Div>
+                </div>
+                <Div layoutId="border" className="border-b w-full" />
+                <div className={`p-7 ${childrenStyle}`}> {children} </div>
               </Div>
+              <RenderIf condition={!branding}>
+                <Div
+                  layoutId="footer-links"
+                  className="justify-center text-sm mobile:text-base flex flex-col mobile:flex-row mobile:gap-3 items-center w-full max-w-xl text-center">
+                  <CommonAuth.TermsAndCondition />
+                </Div>
+              </RenderIf>
             </div>
-            <Div layoutId="border" className="border-b w-full" />
-            <div className={`p-7 ${childrenStyle}`}> {children} </div>
-          </Div>
-          <RenderIf condition={!branding}>
-            <Div
-              layoutId="footer-links"
-              className="justify-center text-sm mobile:text-base flex flex-col mobile:flex-row mobile:gap-3 items-center w-full max-w-xl text-center">
-              <CommonAuth.TermsAndCondition />
-            </Div>
-          </RenderIf>
-        </div>
-        <RenderIf condition={!branding}>
-          <CommonAuth.PageFooterSection />
-        </RenderIf>
-      </div>
-    </HSwitchUtils.BackgroundImageWrapper>
+            <RenderIf condition={!branding}>
+              <CommonAuth.PageFooterSection />
+            </RenderIf>
+          </div>
+        </HSwitchUtils.BackgroundImageWrapper>
+      </RenderIf>
+    </>
   }
 }
 
@@ -167,7 +170,8 @@ let make = (~children) => {
     | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
         text={`Continue with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
-        buttonType={PrimaryOutline}
+        leftIcon={authMethodName->SSOUtils.getSsoButtonIcon}
+        buttonType=Secondary
         customButtonStyle="!w-full"
         onClick={_ => handleLoginWithSso(method.id)}
       />

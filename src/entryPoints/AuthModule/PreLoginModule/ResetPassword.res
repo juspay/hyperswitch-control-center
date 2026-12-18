@@ -43,7 +43,7 @@ let make = (~flowType) => {
     }
   }
 
-  let {branding} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {branding, newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
   let (logoVariant, iconUrl) = switch (Window.env.urlThemeConfig.logoUrl, branding) {
   | (Some(url), true) => (IconWithURL, Some(url))
@@ -109,54 +109,64 @@ let make = (~flowType) => {
     None
   }, [])
 
-  <HSwitchUtils.BackgroundImageWrapper
-    customPageCss="flex flex-col items-center justify-center overflow-scroll ">
-    <div
-      className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
-      <div className="flex flex-col items-center justify-center gap-6 flex-1 mt-4 w-30-rem">
-        <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
-          <div className="px-7 py-6">
-            <Div layoutId="logo">
-              <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+  let resetPasswordForm =
+    <Form
+      key="auth"
+      initialValues
+      validate={values =>
+        TwoFaUtils.validateTotpForm(
+          values,
+          ["create_password", "confirm_password"],
+          Some({
+            key1: "create_password",
+            key2: "confirm_password",
+          }),
+        )}
+      onSubmit>
+      <div className="flex flex-col gap-6">
+        <h1 id="card-header" className={Typography.heading.lg.semibold}>
+          {headerText->React.string}
+        </h1>
+        <div
+          className="flex flex-col justify-evenly gap-5 h-full w-full !overflow-visible text-grey-600">
+          <ResetPasswordForm />
+          <div id="auth-submit-btn" className="flex flex-col gap-2">
+            <FormRenderer.SubmitButton
+              customSubmitButtonStyle="!w-full !rounded"
+              text="Confirm"
+              userInteractionRequired=true
+              showToolTip=false
+              loadingText="Loading..."
+            />
+          </div>
+        </div>
+      </div>
+    </Form>
+
+  <>
+    <RenderIf condition={newAuthDesign}>
+      <CommonAuthHelper.AuthCardLayout logoVariant iconUrl>
+        resetPasswordForm
+      </CommonAuthHelper.AuthCardLayout>
+    </RenderIf>
+    <RenderIf condition={!newAuthDesign}>
+      <HSwitchUtils.BackgroundImageWrapper
+        customPageCss="flex flex-col items-center justify-center overflow-scroll ">
+        <div
+          className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
+          <div className="flex flex-col items-center justify-center gap-6 flex-1 mt-4 w-30-rem">
+            <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
+              <div className="px-7 py-6">
+                <Div layoutId="logo">
+                  <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+                </Div>
+              </div>
+              <Div layoutId="border" className="border-b w-full" />
+              <div className="p-7"> resetPasswordForm </div>
             </Div>
           </div>
-          <Div layoutId="border" className="border-b w-full" />
-          <div className="p-7">
-            <Form
-              key="auth"
-              initialValues
-              validate={values =>
-                TwoFaUtils.validateTotpForm(
-                  values,
-                  ["create_password", "confirm_password"],
-                  Some({
-                    key1: "create_password",
-                    key2: "confirm_password",
-                  }),
-                )}
-              onSubmit>
-              <div className="flex flex-col gap-6">
-                <h1 id="card-header" className="font-semibold text-xl md:text-2xl">
-                  {headerText->React.string}
-                </h1>
-                <div
-                  className="flex flex-col justify-evenly gap-5 h-full w-full !overflow-visible text-grey-600">
-                  <ResetPasswordForm />
-                  <div id="auth-submit-btn" className="flex flex-col gap-2">
-                    <FormRenderer.SubmitButton
-                      customSubmitButtonStyle="!w-full !rounded"
-                      text="Confirm"
-                      userInteractionRequired=true
-                      showToolTip=false
-                      loadingText="Loading..."
-                    />
-                  </div>
-                </div>
-              </div>
-            </Form>
-          </div>
-        </Div>
-      </div>
-    </div>
-  </HSwitchUtils.BackgroundImageWrapper>
+        </div>
+      </HSwitchUtils.BackgroundImageWrapper>
+    </RenderIf>
+  </>
 }
