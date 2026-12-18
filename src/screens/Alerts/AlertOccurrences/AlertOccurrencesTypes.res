@@ -3,11 +3,6 @@ type occurrenceReason =
   | @as("no_data") NoData
   | @as("unknown") UnknownReason
 
-type alertLabel = {
-  key: string,
-  value: string,
-}
-
 type alertOccurrence = {
   id: string,
   ruleId: string,

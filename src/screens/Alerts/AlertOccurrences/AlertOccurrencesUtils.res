@@ -70,15 +70,6 @@ let singleOccurrencePage = (occurrence): cursorPage => {
   cursors: {next: None, prev: None},
 }
 
-let labelsResponseMapper = json =>
-  json
-  ->getDictFromJsonObject
-  ->getJsonObjectFromDict("labels")
-  ->getArrayDataFromJson((dict): alertLabel => {
-    key: dict->getString("key", ""),
-    value: dict->getString("value", ""),
-  })
-
 let getOccurrencesListBody = (~ruleId, ~sortBy, ~direction) => {
   let filters = Dict.make()
   filters->setOptionString("rule_id", ruleId->getNonEmptyString)

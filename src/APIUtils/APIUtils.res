@@ -1856,12 +1856,6 @@ let useGetURL = () => {
             Default(`observability-plane/alerts/occurrences/${occurrenceId}`)
           | _ => Default("")
           }
-        | #ALERT_OCCURRENCE_LABELS =>
-          switch (methodType, id) {
-          | (Get, Some(occurrenceId)) =>
-            Default(`observability-plane/alerts/labels/list?occurrence_id=${occurrenceId}`)
-          | _ => Default("")
-          }
         | #NONE => Default("")
         }
       | MONITORING_SESSION =>

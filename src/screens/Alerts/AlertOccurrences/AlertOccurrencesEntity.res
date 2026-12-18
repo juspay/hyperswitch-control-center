@@ -69,10 +69,4 @@ let alertOccurrencesEntity = EntityType.makeEntity(
   ~getHeading,
   ~getCell,
   ~dataKey="",
-  ~getShowLink={
-    occurrence =>
-      GlobalVars.appendDashboardPath(
-        ~url=`/alerts-occurrences/${occurrence.id->encodeURIComponent}`,
-      )
-  },
 )

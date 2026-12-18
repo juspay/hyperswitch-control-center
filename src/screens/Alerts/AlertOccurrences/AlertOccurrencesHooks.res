@@ -45,26 +45,6 @@ let useAlertOccurrenceDetails = () => {
   }
 }
 
-let useAlertOccurrenceLabels = () => {
-  let getURL = useGetURL()
-  let fetchDetails = useGetMethod(~showErrorToast=false)
-
-  async (~occurrenceId) => {
-    try {
-      let url = getURL(
-        ~entityName=V1(ALERTS),
-        ~methodType=Get,
-        ~alertsType=#ALERT_OCCURRENCE_LABELS,
-        ~id=Some(occurrenceId),
-      )
-      let response = await fetchDetails(url)
-      response->labelsResponseMapper
-    } catch {
-    | Exn.Error(e) => Exn.raiseError(Exn.message(e)->Option.getOr("Failed to fetch labels"))
-    }
-  }
-}
-
 let useCursorPagination = (
   ~fetchPage: (~sortBy: cursor, ~direction: cursorDirection) => promise<cursorPage>,
 ) => {
