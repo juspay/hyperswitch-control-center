@@ -18,7 +18,7 @@ let make = (
         ~label,
         ~name="connector_label",
         ~placeholder="Enter Connector Label name",
-        ~customInput=InputFields.textInput(~customStyle="rounded-xl "),
+        ~customInput=InputFields.textInput(),
         ~isRequired=true,
       )}
       labelTextStyleClass

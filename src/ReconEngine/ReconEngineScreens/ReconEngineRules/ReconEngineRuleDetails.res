@@ -354,12 +354,10 @@ module TriggerRules = {
               customButtonStyle="w-16 h-10"
             />
             <div className="flex-1 flex flex-col gap-2 max-w-325">
-              {InputFields.textInput(
-                ~isDisabled=true,
-                ~inputStyle="rounded-lg",
-                ~customDashboardClass="h-10 text-sm font-normal",
-                ~onDisabledStyle=`!bg-nd_gray-50 border-nd_gray-200 !text-nd_gray-500 ${body.md.semibold}`,
-              )(~input=valueInput, ~placeholder="Enter trigger value")}
+              {InputFields.textInput(~isDisabled=true)(
+                ~input=valueInput,
+                ~placeholder="Enter trigger value",
+              )}
             </div>
           </div>
         })

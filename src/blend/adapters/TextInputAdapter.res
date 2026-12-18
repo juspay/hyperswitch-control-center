@@ -19,26 +19,13 @@ let make = (
   ~leftIcon: option<React.element>=?,
   ~rightIcon: option<React.element>=?,
   ~rightIconOnClick: option<ReactEvent.Mouse.t => unit>=?,
-  ~inputStyle: string="",
   ~onKeyUp: option<ReactEvent.Keyboard.t => unit>=?,
-  ~customStyle: string="",
   ~customWidth: string="w-full",
   ~readOnly: option<bool>=?,
-  ~iconOpacity: string="opacity-30",
-  ~customPaddingClass: string="",
-  ~widthMatchwithPlaceholderLength=None,
-  ~rightIconCustomStyle: string="",
-  ~leftIconCustomStyle: string="",
-  ~onHoverCss: string="",
-  ~onDisabledStyle: string="",
-  ~onActiveStyle: string="",
-  ~customDarkBackground: string="dark:bg-nd_gray-800",
   ~phoneInput: bool=false,
   ~removeValidationCheck: bool=false,
   ~focusOnKeyPress: option<ReactEvent.Keyboard.t => bool>=?,
-  ~customDashboardClass: option<string>=?,
 ) => {
-  let isBlendEnabled = BlendContext.useBlendEnabled()
   let showPopUp = PopUpState.useShowPopUp()
 
   let isPasswordType = inputType == "password" || inputType == "password_without_icon"
@@ -144,74 +131,32 @@ let make = (
 
   let blendLeftSlot = isPasswordType ? None : leftSlot
 
-  <>
-    <RenderIf condition={isBlendEnabled}>
-      <div className=customWidth>
-        <TextInputBinding
-          value
-          onChange=handleChange
-          onBlur=input.onBlur
-          onFocus=input.onFocus
-          name=input.name
-          placeholder
-          size=blendSize
-          disabled=isDisabled
-          hintText=?{description->getNonEmptyString}
-          error=isInValid
-          leftSlot=?blendLeftSlot
-          rightSlot=?blendRightSlot
-          type_=inputType
-          ?pattern
-          ?autoComplete
-          ?maxLength
-          ?min
-          ?max
-          inputMode
-          ?readOnly
-          autoFocus
-          passwordToggle=isPasswordType
-          ?onKeyUp
-          onKeyDown=?handleKeyDown
-        />
-      </div>
-    </RenderIf>
-    <RenderIf condition={!isBlendEnabled}>
-      <TextInput
-        input
-        placeholder
-        description
-        isDisabled
-        type_=inputType
-        inputMode
-        ?pattern
-        ?autoComplete
-        shouldSubmitForm
-        ?min
-        ?max
-        ?maxLength
-        autoFocus
-        ?leftIcon
-        ?rightIcon
-        ?rightIconOnClick
-        inputStyle
-        ?onKeyUp
-        customStyle
-        customWidth
-        ?readOnly
-        iconOpacity
-        customPaddingClass
-        widthMatchwithPlaceholderLength
-        rightIconCustomStyle
-        leftIconCustomStyle
-        onHoverCss
-        onDisabledStyle
-        onActiveStyle
-        customDarkBackground
-        phoneInput
-        removeValidationCheck
-        ?focusOnKeyPress
-        ?customDashboardClass
-      />
-    </RenderIf>
-  </>
+  <div className=customWidth>
+    <TextInputBinding
+      value
+      onChange=handleChange
+      onBlur=input.onBlur
+      onFocus=input.onFocus
+      name=input.name
+      placeholder
+      size=blendSize
+      disabled=isDisabled
+      hintText=?{description->getNonEmptyString}
+      error=isInValid
+      leftSlot=?blendLeftSlot
+      rightSlot=?blendRightSlot
+      type_=inputType
+      ?pattern
+      ?autoComplete
+      ?maxLength
+      ?min
+      ?max
+      inputMode
+      ?readOnly
+      autoFocus
+      passwordToggle=isPasswordType
+      ?onKeyUp
+      onKeyDown=?handleKeyDown
+    />
+  </div>
 }

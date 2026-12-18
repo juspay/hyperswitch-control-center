@@ -32,7 +32,7 @@ module BaseDropdown = {
     ~showClearAll: option<bool>=?,
     ~showSelectAll: option<bool>=?,
     ~options: array<SelectBox.dropdownOption>,
-    ~optionSize: option<CheckBoxIcon.size>=?,
+    ~optionSize: option<CheckBoxIconAdapter.size>=?,
     ~isSelectedStateMinus: option<bool>=?,
     ~hideMultiSelectButtons: bool,
     ~deselectDisable: bool=false,
@@ -121,8 +121,7 @@ module BaseDropdown = {
     ~variant: option<MultiSelectBindings.selectMenuItemVariant>=?,
     ~selectionTagType: option<MultiSelectBindings.selectionTagType>=?,
   ) => {
-    let isBlendEnabled = BlendContext.useBlendEnabled()
-    let useBlend = isBlendEnabled && baseComponentMethod->Option.isNone
+    let useBlend = baseComponentMethod->Option.isNone
 
     let blendAlignment = switch alignment {
     | Some(_) => alignment
@@ -302,7 +301,7 @@ let make = (
   ~allowMultiSelect: bool=false,
   ~isDropDown: bool=true,
   ~hideMultiSelectButtons: option<bool>=?,
-  ~optionSize: option<CheckBoxIcon.size>=?,
+  ~optionSize: option<CheckBoxIconAdapter.size>=?,
   ~isSelectedStateMinus: option<bool>=?,
   ~isHorizontal: option<bool>=?,
   ~deselectDisable: bool=false,
@@ -368,7 +367,6 @@ let make = (
   ~leftIcon: option<Button.iconType>=?,
   ~customBackColor: option<string>=?,
   ~customSelectAllStyle: option<string>=?,
-  ~checkboxDimension: option<string>=?,
   ~showToolTipOptions: option<bool>=?,
   ~textEllipsisForDropDownOptions: option<bool>=?,
   ~showBtnTextToolTip: option<bool>=?,
@@ -395,9 +393,7 @@ let make = (
   ~selectionTagType: option<MultiSelectBindings.selectionTagType>=?,
   ~enableVirtualization: option<bool>=?,
 ) => {
-  let isBlendEnabled = BlendContext.useBlendEnabled()
-
-  let useBlend = isBlendEnabled && isDropDown && baseComponentMethod->Option.isNone
+  let useBlend = isDropDown && baseComponentMethod->Option.isNone
 
   let blendAlignment = switch alignment {
   | Some(_) => alignment
@@ -554,7 +550,6 @@ let make = (
         ?leftIcon
         ?customBackColor
         ?customSelectAllStyle
-        ?checkboxDimension
         ?showToolTipOptions
         ?textEllipsisForDropDownOptions
         ?showBtnTextToolTip

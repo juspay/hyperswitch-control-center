@@ -6,15 +6,10 @@ let make = (
   ~input: ReactFinalForm.fieldRenderPropsInput,
   ~placeholder,
   ~isDisabled=false,
-  ~customStyle="",
   ~precision=?,
   ~maxLength=?,
   ~removeLeadingZeroes=false,
-  ~rightIcon=?,
-  ~rightIconCustomStyle=?,
 ) => {
-  let isBlendEnabled = BlendContext.useBlendEnabled()
-
   let cleanNumericString = rawValue => {
     let isIntegerPrecision = precision == Some(0)
     let cleanableRawValue = isIntegerPrecision
@@ -64,30 +59,13 @@ let make = (
     }
   }
 
-  <>
-    <RenderIf condition=isBlendEnabled>
-      <NumberInputBinding
-        value=blendValue
-        onChange=blendOnChange
-        disabled=isDisabled
-        placeholder
-        ?maxLength
-        ?step
-        preventNegative=true
-      />
-    </RenderIf>
-    <RenderIf condition={!isBlendEnabled}>
-      <NumericTextInput
-        input
-        placeholder
-        isDisabled
-        customStyle
-        ?precision
-        ?maxLength
-        removeLeadingZeroes
-        ?rightIcon
-        ?rightIconCustomStyle
-      />
-    </RenderIf>
-  </>
+  <NumberInputBinding
+    value=blendValue
+    onChange=blendOnChange
+    disabled=isDisabled
+    placeholder
+    ?maxLength
+    ?step
+    preventNegative=true
+  />
 }

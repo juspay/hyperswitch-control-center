@@ -140,7 +140,6 @@ module PMSelectAll = {
         isSelected={isSelectedAll}
         setIsSelected={isSelectedAll => onClickSelectAll(isSelectedAll)}
         isDisabled={false}
-        boolCustomClass="rounded-lg"
       />
     </div>
   }

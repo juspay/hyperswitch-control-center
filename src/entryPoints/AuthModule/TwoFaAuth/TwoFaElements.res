@@ -120,11 +120,7 @@ module RecoveryCodesInput = {
     <div className="flex flex-col gap-4 items-center">
       <p> {"Enter an 8-digit recovery code provided during signup."->React.string} </p>
       <TextInputAdapter
-        input=recoveryCodeInput
-        placeholder="XXXX-XXXX"
-        customWidth="w-28"
-        customStyle="h-16 text-xl justify-center text-center"
-        maxLength=9
+        input=recoveryCodeInput placeholder="XXXX-XXXX" customWidth="w-28" maxLength=9
       />
     </div>
   }

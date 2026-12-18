@@ -1,16 +1,10 @@
-let textInput = (~field: CommonConnectorTypes.inputField, ~formName, ~customStyle=?) => {
+let textInput = (~field: CommonConnectorTypes.inputField, ~formName) => {
   let {placeholder, label, required} = field
-  let customStyle = {
-    switch customStyle {
-    | Some(val) => val
-    | None => ""
-    }
-  }
   FormRenderer.makeFieldInfo(
     ~label,
     ~name={formName},
     ~placeholder,
-    ~customInput=InputFields.textInput(~customStyle),
+    ~customInput=InputFields.textInput(),
     ~isRequired=required,
   )
 }
@@ -72,7 +66,7 @@ let toggleInput = (~field: CommonConnectorTypes.inputField, ~formName) => {
   FormRenderer.makeFieldInfo(
     ~name={formName},
     ~label,
-    ~customInput=InputFields.switchInput(~isDisabled=false, ~boolCustomClass="rounded-lg"),
+    ~customInput=InputFields.switchInput(~isDisabled=false),
   )
 }
 
@@ -245,7 +239,7 @@ let connectorMetaDataValueInput = (~connectorMetaDataFields: CommonConnectorType
   {
     switch (\"type", name) {
     | (Select, "merchant_config_currency") => currencyField(~name=formName)
-    | (Text, _) => textInput(~field={connectorMetaDataFields}, ~formName, ~customStyle="rounded-xl")
+    | (Text, _) => textInput(~field={connectorMetaDataFields}, ~formName)
     | (Select, _) => selectInput(~field={connectorMetaDataFields}, ~formName)
     | (Toggle, _) => toggleInput(~field={connectorMetaDataFields}, ~formName)
     | (MultiSelect, _) => multiSelectInput(~field={connectorMetaDataFields}, ~formName)
@@ -266,7 +260,6 @@ module ProcessorStatus = {
       isSelected={!connectorInfo.disabled}
       setIsSelected={isSelected => updateConnectorStatus(isSelected)}
       isDisabled=false
-      boolCustomClass="rounded-lg"
     />
   }
 }

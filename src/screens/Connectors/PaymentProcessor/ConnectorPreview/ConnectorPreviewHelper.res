@@ -152,11 +152,6 @@ module EnableDisableConnectorToggle = {
       <SwitchAdapter
         isSelected={!isConnectorDisabled}
         setIsSelected={_ => disableConnector(isConnectorDisabled)->ignore}
-        boolCustomClass="rounded-xl"
-        customToggleHeight="20px"
-        customToggleWidth="36px"
-        customInnerCircleHeight="10px"
-        transformValue="20px"
       />
       <span> {connectorStatusAvailableToSwitch->React.string} </span>
     </div>
