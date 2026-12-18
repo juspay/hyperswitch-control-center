@@ -3,6 +3,21 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.18.0
+
+### Features
+
+- **alerts:** Add alert rules list page ([#5869](https://github.com/juspay/hyperswitch-control-center/pull/5869)) ([`5a55e30`](https://github.com/juspay/hyperswitch-control-center/commit/5a55e3050a7a3901d5c1ed38e50be1489e13eb7f))
+- Integrate secure tokenised webhook url flow in connector flow ([#5868](https://github.com/juspay/hyperswitch-control-center/pull/5868)) ([`3946be8`](https://github.com/juspay/hyperswitch-control-center/commit/3946be8c6f6cdf104f5e94812007ce2292ef519f))
+
+### Bug Fixes
+
+- **alerts:** Reset to first page on filter change to stop repeated list calls ([#5875](https://github.com/juspay/hyperswitch-control-center/pull/5875)) ([`1e88294`](https://github.com/juspay/hyperswitch-control-center/commit/1e882943f7f4596b7c6f5cc10f8c072555c6a02a))
+
+**Full Changelog:** [`2026.12.15.0...2026.12.18.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.15.0...2026.12.18.0)
+
+- - -
+
 ## 2026.12.15.0
 
 ### Bug Fixes
