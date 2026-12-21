@@ -248,6 +248,8 @@ let make = (~previewOnly=false) => {
   }, [])
 
   let customTitleStyle = previewOnly ? "py-0 !pt-0" : ""
+  let hasSearchText = searchText->String.trim->isNonEmptyString
+  let isAdvancedSearch = isAdvancedView && hasSearchText
 
   let customUI =
     <>
@@ -258,12 +260,13 @@ let make = (~previewOnly=false) => {
       </RenderIf>
       <NoDataFound
         customCssClass="my-6"
-        message="No results found"
+        message={isAdvancedSearch
+          ? "No payments match your search across any date range"
+          : "No results found"}
         renderType=ExtendDateUI
-        handleClick=handleExtendDateButtonClick
+        handleClick=?{isAdvancedSearch ? None : Some(handleExtendDateButtonClick)}
       />
     </>
-  let hasSearchText = searchText->String.trim->isNonEmptyString
   let filtersUI = React.useMemo(() => {
     let searchPlaceholder = isAdvancedView
       ? "Search ID, email, card last 4..."
