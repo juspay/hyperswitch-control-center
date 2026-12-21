@@ -178,16 +178,6 @@ let unmeasurableNote = (source: source, measure: measure) =>
   | _ => "No data in this period"
   }
 
-let unmeasurableReason = (source: source, measure: measure) =>
-  switch (source, measure) {
-  | (#dispute, #success_rate | #failure_rate) => "no decided disputes"
-  | (#intent, #success_rate | #failure_rate) => "no decided payments"
-  | (#attempt, #success_rate | #failure_rate) => "no decided attempts"
-  | (#refund, #success_rate | #failure_rate) => "no decided refunds"
-  | (_, #authorization_rate | #authorization_failure_rate) => "none sent for authorization"
-  | _ => "no eligible records"
-  }
-
 let dimensionLabel = (key: dimension) =>
   switch key {
   | #connector => "Connector"
@@ -199,6 +189,7 @@ let dimensionLabel = (key: dimension) =>
   | #error_reason => "Error reason"
   | #currency => "Currency"
   | #profile_id => "Profile"
+  | #merchant_id => "Merchant"
   | #routing_approach => "Routing approach"
   | #client_source => "Client source"
   | #client_version => "Client version"
@@ -212,6 +203,11 @@ let dimensionLabel = (key: dimension) =>
   | #flow => "Flow"
   }
 
+let droppedFiltersNote = (source, measure, dropped: array<dimension>) =>
+  `${dropped
+    ->Array.map(dimensionLabel)
+    ->Array.joinWith(", ")} filter removed. It doesn't apply to ${measureLabel(source, measure)}.`
+
 let dimensionDescription = (source: source, key: dimension) =>
   switch (source, key) {
   | (_, #connector) => "Processor that handled it."
@@ -224,6 +220,7 @@ let dimensionDescription = (source: source, key: dimension) =>
   | (_, #error_reason) => "Error returned by the connector for a failed attempt."
   | (_, #currency) => "Currency of the payment."
   | (_, #profile_id) => "Business profile it belongs to."
+  | (_, #merchant_id) => "Merchant account it belongs to."
   | (
       _,
       #routing_approach,
@@ -298,6 +295,7 @@ let getDimensionValueLabel = (
   key: dimension,
   value,
   ~profileList: array<OMPSwitchTypes.ompListTypes>,
+  ~merchantList: array<OMPSwitchTypes.ompListTypes>,
 ) =>
   switch (key, value) {
   | (_, "") => `No ${dimensionLabel(key)->String.toLowerCase}`
@@ -306,7 +304,20 @@ let getDimensionValueLabel = (
     profileList
     ->Array.find(profile => profile.id == value)
     ->mapOptionOrDefault(value, profile => profile.name)
-  | (#status | #refund_status | #refund_type | #dispute_stage, _) => value->snakeToTitle
+  | (#merchant_id, _) =>
+    merchantList
+    ->Array.find(merchant => merchant.id == value)
+    ->mapOptionOrDefault(value, merchant => merchant.name)
+  | (
+      #status
+      | #refund_status
+      | #refund_type
+      | #dispute_stage
+      | #payment_method
+      | #payment_method_type,
+      _,
+    ) =>
+    value->snakeToTitle
   | (#connector, _) => value->ConnectorUtils.getDisplayNameForConnector
   | _ => value
   }
