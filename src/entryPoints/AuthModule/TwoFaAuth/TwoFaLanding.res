@@ -1,3 +1,5 @@
+open Typography
+
 let p2Regular = HSwitchUtils.getTextClass((P2, Regular))
 
 module AttemptsExpiredComponent = {
@@ -52,7 +54,7 @@ module AttemptsExpiredComponent = {
     <>
       <RenderIf condition={newAuthDesign}>
         <CommonAuthHelper.AuthScreenCard>
-          <div className={`${Typography.body.md.semibold} text-center flex flex-col gap-4`}>
+          <div className={`${body.md.semibold} text-center flex flex-col gap-4`}>
             expiredContent
           </div>
         </CommonAuthHelper.AuthScreenCard>
@@ -61,7 +63,7 @@ module AttemptsExpiredComponent = {
         <BackgroundImageWrapper>
           <div className="h-full w-full flex flex-col gap-4 items-center justify-center p-6 ">
             <div
-              className="bg-white px-6 py-12 rounded-md border w-1/3 text-center font-semibold flex flex-col gap-4">
+              className={`${body.lg.semibold} bg-white px-6 py-12 rounded-md border w-1/3 text-center flex flex-col gap-4`}>
               expiredContent
             </div>
             <CommonAuthHelper.LogoutPrompt />

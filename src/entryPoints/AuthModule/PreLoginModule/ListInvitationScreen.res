@@ -163,7 +163,7 @@ let make = () => {
               <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
             </div>
             <div className="p-6 flex flex-col gap-2">
-              <p className={`${textHeadingClass} text-grey-900`}>
+              <p className={`${textHeadingClass} text-nd_gray-800`}>
                 {"Hey there, welcome to Hyperswitch!"->React.string}
               </p>
               <p className=textSubHeadingClass>
@@ -180,9 +180,9 @@ let make = () => {
                     <Icon size=40 name="group-users" />
                     <div>
                       {`You've been invited to the Hyperswitch dashboard by `->React.string}
-                      <span className="font-bold"> {{ele.entityId}->React.string} </span>
+                      <span className={body.lg.bold}> {{ele.entityId}->React.string} </span>
                       {` as `->React.string}
-                      <span className="font-bold"> {{ele.roleId}->React.string} </span>
+                      <span className={body.lg.bold}> {{ele.roleId}->React.string} </span>
                     </div>
                   </div>
                   {switch checkIfInvitationAccepted(ele.entityId, ele.entityType) {
