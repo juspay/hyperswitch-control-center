@@ -25,10 +25,14 @@ module BackgroundImageWrapper = {
     ~customPageCss="",
     ~isBackgroundFullScreen=true,
   ) => {
+    let {newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let heightWidthCss = isBackgroundFullScreen ? "h-screen w-screen" : "h-full w-full"
+    let (backgroundColor, backgroundImageUrl) = newAuthDesign
+      ? ("bg-white", "/images/hyperswitchImages/AuthLightBackground.png")
+      : ("bg-hyperswitch_dark_bg", backgroundImageUrl)
     <RenderIf condition={children->Option.isSome}>
       <div
-        className={`bg-no-repeat bg-center bg-hyperswitch_dark_bg bg-fixed ${customPageCss} ${heightWidthCss}`}
+        className={`bg-no-repeat bg-center ${backgroundColor} bg-fixed ${customPageCss} ${heightWidthCss}`}
         style={
           backgroundImage: `url(${backgroundImageUrl})`,
           backgroundSize: `cover`,
