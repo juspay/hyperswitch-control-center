@@ -260,9 +260,7 @@ let make = (~previewOnly=false) => {
       </RenderIf>
       <NoDataFound
         customCssClass="my-6"
-        message={isAdvancedSearch
-          ? "No payments match your search across any date range"
-          : "No results found"}
+        message="No results found"
         renderType=ExtendDateUI
         handleClick=?{isAdvancedSearch ? None : Some(handleExtendDateButtonClick)}
       />

@@ -104,6 +104,7 @@ let make = (
             </div>
           </div>
         | ExtendDateUI =>
+          let hasExtendDateButton = handleClick->Option.isSome
           <div className=containerClass>
             <div className="items-center text-2xl text-black font-bold mb-4">
               {message->React.string}
@@ -117,11 +118,16 @@ let make = (
               | None => React.null
               }}
               <div className="flex justify-center">
-                <div className="mt-6">
-                  {(
-                    handleClick->Option.isSome ? "Or try the following:" : "Try the following:"
-                  )->React.string}
-                  <ul className="list-disc">
+                <div className={hasExtendDateButton ? "mt-6" : "mt-6 text-center"}>
+                  <div>
+                    {(
+                      hasExtendDateButton ? "Or try the following:" : "Try the following:"
+                    )->React.string}
+                  </div>
+                  <ul
+                    className={hasExtendDateButton
+                      ? "list-disc"
+                      : "list-disc list-inside inline-block text-left"}>
                     <li> {"Try a different search parameter"->React.string} </li>
                     <li> {"Adjust or remove filters and search once more"->React.string} </li>
                   </ul>
