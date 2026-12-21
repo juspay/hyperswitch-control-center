@@ -3,6 +3,24 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.21.0
+
+### Features
+
+- **auth:** Add light auth design behind new_auth_design flag and redesign 2fa setup ([#5871](https://github.com/juspay/hyperswitch-control-center/pull/5871)) ([`d253704`](https://github.com/juspay/hyperswitch-control-center/commit/d2537048269e431db78da4d499280279b2dab90e))
+
+### Bug Fixes
+
+- **analytics:** Fix explorer issues from the legacy parity check ([#5864](https://github.com/juspay/hyperswitch-control-center/pull/5864)) ([`194a773`](https://github.com/juspay/hyperswitch-control-center/commit/194a7738bec0e258f323eee961296c3ad4c59341))
+
+### Miscellaneous Tasks
+
+- **connector:** Rename D24 to Eron ([#5881](https://github.com/juspay/hyperswitch-control-center/pull/5881)) ([`b281997`](https://github.com/juspay/hyperswitch-control-center/commit/b2819974c533f40e69106a7d329f43775c63eea6))
+
+**Full Changelog:** [`2026.12.18.0...2026.12.21.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.18.0...2026.12.21.0)
+
+- - -
+
 ## 2026.12.18.0
 
 ### Features
