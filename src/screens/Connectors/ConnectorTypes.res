@@ -160,7 +160,7 @@ type processorTypes =
   | MERCHANTE
   | SAFERPAY
   | JPMORGAN_ORBITAL
-  | D24
+  | ERON
   | PAYNEARME
   | PAYDOTCOM
   | ELAVON_PG

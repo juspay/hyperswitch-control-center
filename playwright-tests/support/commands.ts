@@ -2162,7 +2162,7 @@ export async function assertPaymentMethodTypes(
   >,
 ): Promise<void> {
   for (const section of Object.values(sections)) {
-    // D24 uses "Card Redirect" for both the heading and its method label.
+    // Eron uses "Card Redirect" for both the heading and its method label.
     const sectionHeader = page
       .getByText(section.label, { exact: true })
       .first();

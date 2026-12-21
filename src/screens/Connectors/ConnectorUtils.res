@@ -222,7 +222,7 @@ let connectorList: array<connectorTypes> = [
   Processors(MERCHANTE),
   Processors(SAFERPAY),
   Processors(JPMORGAN_ORBITAL),
-  Processors(D24),
+  Processors(ERON),
   Processors(PAYNEARME),
   Processors(PAYDOTCOM),
   Processors(ELAVON_PG),
@@ -840,8 +840,8 @@ let jpmorganOrbitalInfo = {
   description: "J.P. Morgan Orbital is a payment gateway for securely processing online card payments.",
 }
 
-let d24Info = {
-  description: "D24 is a payment platform for accepting deposits and issuing cashouts through local payment methods.",
+let eronInfo = {
+  description: "Eron (formerly D24): a Latin America payments provider offering local pay-ins and payouts, including bank transfers, WebPay and other local payment methods across the region.",
 }
 
 let paynearmeInfo = {
@@ -1182,7 +1182,7 @@ let getConnectorNameString = (connector: processorTypes) =>
   | MERCHANTE => "merchante"
   | SAFERPAY => "saferpay"
   | JPMORGAN_ORBITAL => "jpmorgan_orbital"
-  | D24 => "d24"
+  | ERON => "eron"
   | PAYNEARME => "paynearme"
   | PAYDOTCOM => "paydotcom"
   | ELAVON_PG => "elavon_pg"
@@ -1416,7 +1416,7 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
     | "merchante" => Processors(MERCHANTE)
     | "saferpay" => Processors(SAFERPAY)
     | "jpmorgan_orbital" => Processors(JPMORGAN_ORBITAL)
-    | "d24" => Processors(D24)
+    | "eron" => Processors(ERON)
     | "paynearme" => Processors(PAYNEARME)
     | "paydotcom" => Processors(PAYDOTCOM)
     | "elavon_pg" => Processors(ELAVON_PG)
@@ -1626,7 +1626,7 @@ let getProcessorInfo = (connector: ConnectorTypes.processorTypes) => {
   | MERCHANTE => merchanteInfo
   | SAFERPAY => saferpayInfo
   | JPMORGAN_ORBITAL => jpmorganOrbitalInfo
-  | D24 => d24Info
+  | ERON => eronInfo
   | PAYNEARME => paynearmeInfo
   | PAYDOTCOM => paydotcomInfo
   | ELAVON_PG => elavonPgInfo
@@ -2697,7 +2697,7 @@ let getDisplayNameForProcessor = (connector: ConnectorTypes.processorTypes) =>
   | MERCHANTE => "MerchantE"
   | SAFERPAY => "Saferpay"
   | JPMORGAN_ORBITAL => "JP Morgan Orbital"
-  | D24 => "D24"
+  | ERON => "Eron"
   | PAYNEARME => "PayNearMe"
   | PAYDOTCOM => "Pay.com"
   | ELAVON_PG => "Elavon Payment Gateway (EPG)"
