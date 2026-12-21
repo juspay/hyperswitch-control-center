@@ -160,7 +160,7 @@ type processorTypes =
   | MERCHANTE
   | SAFERPAY
   | JPMORGAN_ORBITAL
-  | D24
+  | ERON
   | PAYNEARME
   | PAYDOTCOM
   | ELAVON_PG
@@ -468,6 +468,8 @@ type connectorPayload = {
   status: string,
   connector_webhook_details: JSON.t,
   additional_merchant_data: JSON.t,
+  secure_webhook_url?: string,
+  retiring_webhook_url?: string,
 }
 
 type connectorPayloadV2 = {

@@ -96,14 +96,25 @@ let alerts = (~userHasAccess) => {
   })
 }
 
-let alertsSection = (~isAlertsEnabled, ~userHasAccess) =>
+let alertRules = (~userHasAccess) => {
+  SubLevelLink({
+    name: "Rules",
+    link: `/alerts-rules`,
+    access: userHasAccess(~groupAccess=AlertsView),
+    searchOptions: [("View alert rules", "")],
+  })
+}
+
+let alertsSection = (~isAlertsEnabled, ~isAlertRulesEnabled, ~userHasAccess) =>
   isAlertsEnabled && userHasAccess(~groupAccess=AlertsView) == Access
     ? Section({
         name: "Alerts",
         icon: "nd-alerts",
         selectedIcon: "nd-alerts-fill",
         showSection: true,
-        links: [alerts(~userHasAccess)],
+        links: [alerts(~userHasAccess)]->Array.concat(
+          isAlertRulesEnabled ? [alertRules(~userHasAccess)] : [],
+        ),
       })
     : emptyComponent
 
