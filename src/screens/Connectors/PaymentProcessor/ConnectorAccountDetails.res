@@ -3,7 +3,6 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
   open ConnectorUtils
   open LogicUtils
   open ConnectorAccountDetailsHelper
-  let showToast = ToastAdapter.useShowToast()
   let mixpanelEvent = MixpanelHook.useSendEvent()
   let connector = UrlUtils.useGetFilterDictFromUrl("")->LogicUtils.getString("name", "")
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
@@ -67,39 +66,14 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
     open ConnectorTypes
     let eventName = isUpdateFlow ? "processor_step1_onUpdate" : "processor_step1"
     mixpanelEvent(~eventName)
-    try {
-      let body = generateInitialValuesDict(
-        ~values,
-        ~connector,
-        ~bodyType,
-        ~isLiveMode={featureFlagDetails.isLiveMode},
-      )
-      setInitialValues(_ => body)
-      setCurrentStep(_ => PaymentMethods)
-    } catch {
-    | Exn.Error(e) =>
-      switch Exn.message(e) {
-      | Some(message) => {
-          let errMsg = message->parseIntoMyData
-          if errMsg.code->Option.getOr("")->String.includes("HE_01") {
-            showToast(
-              ~message="This configuration already exists for the connector. Please try with a different country or label under advanced settings.",
-              ~toastType=ToastState.ToastError,
-            )
-            setCurrentStep(_ => IntegFields)
-            setScreenState(_ => Success)
-          } else {
-            showToast(
-              ~message="Failed to Save the Configuration!",
-              ~toastType=ToastState.ToastError,
-            )
-            setScreenState(_ => Error(message))
-          }
-        }
-
-      | None => setScreenState(_ => Error("Failed to Fetch!"))
-      }
-    }
+    let body = generateInitialValuesDict(
+      ~values,
+      ~connector,
+      ~bodyType,
+      ~isLiveMode={featureFlagDetails.isLiveMode},
+    )
+    setInitialValues(_ => body)
+    setCurrentStep(_ => PaymentMethods)
     Nullable.null
   }
 

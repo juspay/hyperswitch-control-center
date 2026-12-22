@@ -1798,10 +1798,10 @@ let connectorIgnoredField = [
 
 let configKeysToIgnore = [
   "connector_auth",
+  "is_verifiable",
   "metadata",
   "connector_webhook_details",
   "additional_merchant_data",
-  "is_verifiable",
   "connector_wallets_details",
   "connector_webhook_register_details",
   "pay_via_single_use_token",
@@ -1986,7 +1986,7 @@ let getConnectorFormInitialValues = (
   ~isUpdateFlow,
   ~isDummyConnector,
 ) => {
-  if isUpdateFlow || !connector->isNonEmptyString {
+  if isUpdateFlow || connector->isEmptyString {
     initialValues
   } else {
     let fields = initialValues->getDictFromJsonObject->Dict.copy
