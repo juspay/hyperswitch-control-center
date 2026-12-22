@@ -17,6 +17,11 @@ module PaymentLinkDomainFields = {
       ->getDictFromJsonObject
       ->getDictfromDict("payment_link_config")
 
+    let hasDomainConfig =
+      paymentLinkConfigDict->getString("domain_name", "")->String.trim->isNonEmptyString ||
+      paymentLinkConfigDict->getString("allowed_domains", "")->String.trim->isNonEmptyString ||
+      paymentLinkConfigDict->getArrayFromDict("allowed_domains", [])->isNonEmptyArray
+
     let allowEditConfiguration = () => {
       setDisabled(_ => false)
       setAllowEdit(_ => true)
@@ -24,9 +29,8 @@ module PaymentLinkDomainFields = {
     }
 
     React.useEffect(() => {
-      let isEmpty = paymentLinkConfigDict->isEmptyDict
-      setDisabled(_ => !isEmpty)
-      setAllowEdit(_ => isEmpty)
+      setDisabled(_ => hasDomainConfig)
+      setAllowEdit(_ => !hasDomainConfig)
       None
     }, [])
 
@@ -35,7 +39,7 @@ module PaymentLinkDomainFields = {
         <p className={`!text-nd_gray-700 !${heading.sm.semibold}`}>
           {"Payment Link Domain"->React.string}
         </p>
-        <RenderIf condition={!(paymentLinkConfigDict->isEmptyDict) && isDisabled && !allowEdit}>
+        <RenderIf condition={hasDomainConfig && isDisabled && !allowEdit}>
           <div
             className="flex gap-2 items-center cursor-pointer"
             onClick={_ => setShowModal(_ => true)}>

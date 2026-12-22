@@ -1690,7 +1690,7 @@ test.describe("Payment Settings", () => {
       await expect(paymentSettings.allowedDomainInput).toBeVisible();
       await expect(paymentSettings.updateButton).toBeVisible();
       await expect(paymentSettings.cancelButton).toBeVisible();
-      await expect(paymentSettings.updateButton).toBeDisabled();
+      await expect(paymentSettings.updateButton).toBeEnabled();
 
       const domainName = "example.com";
       const allowedDomain = "https://example.com";
@@ -1716,6 +1716,70 @@ test.describe("Payment Settings", () => {
       await expect(paymentSettings.allowedDomainInput).toHaveValue(
         allowedDomain,
       );
+    });
+
+    test("should edit saved values, then clear them and show Update on reload", async ({
+      page,
+    }) => {
+      const paymentSettings = new PaymentSettings(page);
+
+      const saveAndReload = async () => {
+        await expect(paymentSettings.updateButton).toBeEnabled();
+        await paymentSettings.clickUpdate();
+        await expect(paymentSettings.detailsUpdatedToast).toBeVisible({
+          timeout: 10000,
+        });
+        await page.reload();
+        await paymentSettings.paymentLinkTab.click();
+      };
+
+      const unlockEdit = async () => {
+        await expect(paymentSettings.editButton).toBeVisible({
+          timeout: 10000,
+        });
+        await paymentSettings.editButton.click();
+        await paymentSettings.proceedButton.click();
+        await expect(paymentSettings.updateButton).toBeEnabled();
+      };
+
+      await paymentSettings.fillPaymentLinkDomain(
+        "example.com",
+        "https://example.com",
+      );
+      await saveAndReload();
+      await expect(paymentSettings.domainNameInput).toHaveValue("example.com", {
+        timeout: 10000,
+      });
+      await expect(paymentSettings.allowedDomainInput).toHaveValue(
+        "https://example.com",
+      );
+
+      await unlockEdit();
+      await paymentSettings.fillPaymentLinkDomain(
+        "updated.com",
+        "https://updated.com",
+      );
+      await saveAndReload();
+      await expect(paymentSettings.domainNameInput).toHaveValue("updated.com", {
+        timeout: 10000,
+      });
+      await expect(paymentSettings.allowedDomainInput).toHaveValue(
+        "https://updated.com",
+      );
+
+      await unlockEdit();
+      await paymentSettings.fillPaymentLinkDomain("", "");
+      await expect(paymentSettings.validUrlError).toHaveCount(0);
+      await expect(paymentSettings.allowedDomainsError).toHaveCount(0);
+      await saveAndReload();
+      await expect(paymentSettings.domainNameInput).toHaveValue("", {
+        timeout: 10000,
+      });
+      await expect(paymentSettings.allowedDomainInput).toHaveValue("");
+      await expect(paymentSettings.editButton).toHaveCount(0);
+      await expect(paymentSettings.domainNameInput).toBeEditable();
+      await expect(paymentSettings.updateButton).toBeVisible();
+      await expect(paymentSettings.updateButton).toBeEnabled();
     });
 
     test("should show validation errors for each field", async ({ page }) => {
