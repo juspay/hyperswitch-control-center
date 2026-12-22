@@ -14,7 +14,6 @@ let getStepName = step => {
   | SummaryAndTest => "Summary"
   | Preview => "Preview"
   | CustomMetadata => "Metadata"
-  | AutomaticFlow => "AutomaticFlow"
   | WebhookRegistration => "Register Webhook"
   }
 }
@@ -277,8 +276,6 @@ let connectorListForLive: array<connectorTypes> = [
   Processors(PAYJUSTNOW),
   Processors(PAYJUSTNOWINSTORE),
 ]
-
-let connectorListWithAutomaticFlow = [PAYPAL]
 
 let getPaymentMethodFromString = paymentMethod => {
   switch paymentMethod->String.toLowerCase {
@@ -1829,14 +1826,6 @@ let isPayViaSingleUseTokenInDecryptFlow = (
   ->getPayViaSingleUseTokenEntry(~paymentMethodType=(paymentMethodType :> string))
   ->mapOptionOrDefault(false, entry => entry->isPayViaSingleUseTokenFlow(Decrypt))
 
-let verifyConnectorIgnoreField = [
-  "business_country",
-  "business_label",
-  "business_sub_label",
-  "merchant_connector_id",
-  "applepay_verified_domains",
-]
-
 let ignoreFields = (json, id, fields) => {
   if id->String.length <= 0 || id === "new" {
     json
@@ -1987,6 +1976,29 @@ let removeMethod = (
   }
 
   pmts
+}
+
+let getConnectorFormInitialValues = (
+  ~initialValues,
+  ~connector,
+  ~profileId,
+  ~profileName,
+  ~isUpdateFlow,
+  ~isDummyConnector,
+) => {
+  if isUpdateFlow || connector->isEmptyString {
+    initialValues
+  } else {
+    let fields = initialValues->getDictFromJsonObject->Dict.copy
+    let label = fields->getString("connector_label", `${connector}_${profileName}`)
+    fields->Dict.set("connector_label", label->JSON.Encode.string)
+    fields->Dict.set("profile_id", fields->getString("profile_id", profileId)->JSON.Encode.string)
+    if isDummyConnector && fields->Dict.get("connector_account_details")->Option.isNone {
+      let details = [("api_key", "test_key"->JSON.Encode.string)]->Dict.fromArray
+      fields->Dict.set("connector_account_details", details->JSON.Encode.object)
+    }
+    fields->JSON.Encode.object
+  }
 }
 
 let generateInitialValuesDict = (
@@ -2273,7 +2285,6 @@ let getConnectorFields = connectorDetails => {
   | _ => connectorAccountDict->getDictFromJsonObject->getDictfromDict(bodyType)
   }
   let connectorMetaDataFields = connectorDetails->getDictFromJsonObject->getDictfromDict("metadata")
-  let isVerifyConnector = connectorDetails->getDictFromJsonObject->getBool("is_verifiable", false)
   let connectorWebHookDetails =
     connectorDetails->getDictFromJsonObject->getDictfromDict("connector_webhook_details")
   let connectorAdditionalMerchantData =
@@ -2285,7 +2296,6 @@ let getConnectorFields = connectorDetails => {
     bodyType,
     connectorAccountFields,
     connectorMetaDataFields,
-    isVerifyConnector,
     connectorWebHookDetails,
     connectorLabelDetailField,
     connectorAdditionalMerchantData,
@@ -2344,56 +2354,6 @@ let validate = (~selectedConnector, ~dict, ~fieldName, ~isLiveMode) => values =>
     Dict.set(errors, "Profile Id", `Please select your business profile`->JSON.Encode.string)
   }
   validateRequiredFiled(valuesFlattenJson, dict, fieldName, errors->JSON.Encode.object)
-}
-
-let getSuggestedAction = (~verifyErrorMessage, ~connector) => {
-  let (suggestedAction, suggestedActionExists) = {
-    open SuggestedActionHelper
-    let msg = verifyErrorMessage->Option.getOr("")
-    switch connector->getConnectorNameTypeFromString {
-    | Processors(STRIPE) => (
-        {
-          if msg->String.includes("Sending credit card numbers directly") {
-            <StripSendingCreditCard />
-          } else if msg->String.includes("Invalid API Key") {
-            <StripeInvalidAPIKey />
-          } else {
-            React.null
-          }
-        },
-        true,
-      )
-    | Processors(PAYPAL) => (
-        {
-          if msg->String.includes("Client Authentication failed") {
-            <PaypalClientAuthenticationFailed />
-          } else {
-            React.null
-          }
-        },
-        true,
-      )
-    | _ => (React.null, false)
-    }
-  }
-  (suggestedAction, suggestedActionExists)
-}
-
-let onSubmit = async (
-  ~values,
-  ~onSubmitVerify,
-  ~onSubmitMain,
-  ~setVerifyDone,
-  ~verifyDone,
-  ~isVerifyConnector,
-) => {
-  setVerifyDone(_ => Loading)
-  if verifyDone === NoAttempt && isVerifyConnector {
-    onSubmitVerify(values)->ignore
-  } else {
-    onSubmitMain(values)->ignore
-  }
-  Nullable.null
 }
 
 let getWebhookUrlTypeFromString = webhookUrlType =>

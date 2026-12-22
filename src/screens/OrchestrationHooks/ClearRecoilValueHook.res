@@ -4,7 +4,6 @@ let useClearRecoilValue = () => {
   let setMerchantDetailsValue = merchantDetailsValueAtom->Recoil.useSetRecoilState
   let setConnectorListAtom = connectorListAtom->Recoil.useSetRecoilState
   let setEnumVariantAtom = enumVariantAtom->Recoil.useSetRecoilState
-  let setPaypalAccountStatusAtom = paypalAccountStatusAtom->Recoil.useSetRecoilState
   let setUserPermissionAtom = userPermissionAtom->Recoil.useSetRecoilState
   let setUserGroupACLAtom = userGroupACLAtom->Recoil.useSetRecoilState
   let setSwitchMerchantListAtom = switchMerchantListAtom->Recoil.useSetRecoilState
@@ -23,7 +22,6 @@ let useClearRecoilValue = () => {
     )
     setConnectorListAtom(_ => [])
     setEnumVariantAtom(_ => "")
-    setPaypalAccountStatusAtom(_ => PayPalFlowTypes.Connect_paypal_landing)
     setUserPermissionAtom(_ => GroupACLMapper.defaultValueForGroupAccessJson)
     setUserGroupACLAtom(_ => None)
     setSwitchMerchantListAtom(_ => [SwitchMerchantUtils.defaultValue])
