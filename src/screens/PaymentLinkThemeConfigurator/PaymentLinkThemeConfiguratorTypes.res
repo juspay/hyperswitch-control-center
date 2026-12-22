@@ -2,6 +2,12 @@ type stepType =
   | Checkout
   | Configurator
 
+type sandboxToProductionStep =
+  | SelectStyleIdInSandbox
+  | ConfigureAndSaveTheme
+  | CopyThemeConfigJson
+  | ApplyToProduction
+
 type styleType =
   | @as("default") Default
   | @as("") Custom

@@ -248,12 +248,6 @@ let buildDataset = (selection, allResponses) => {
     ->Array.filter(group => group.current.total > 0.0)
     ->Array.slice(~start=0, ~end=topGroupCount),
     topMeasured: groups->Array.slice(~start=0, ~end=topGroupCount),
-    unmeasured: isRate(measure)
-      ? currentGroups
-        ->Dict.valuesToArray
-        ->Array.filter(((_, counts)) => !measurable(source, measure, counts))
-        ->Array.toSorted(((_, a), (_, b)) => compareLogic(a.total, b.total))
-      : [],
     currentDaily: responses.currentDaily->dailyOf,
     previousDaily: responses.previousDaily->dailyOf,
     flowCounts: hasFlows(source) ? getFlowCounts(source, allResponses.currentRows) : Dict.make(),

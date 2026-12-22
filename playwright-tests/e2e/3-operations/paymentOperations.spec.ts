@@ -1720,7 +1720,7 @@ test.describe("Payment Operations", () => {
       await expect(page.getByText("Generate Payment Reports")).toBeVisible();
       await expect(page.getByText("Date Range *")).toBeVisible();
       await expect(page.getByText("Report Type")).toBeVisible();
-      await expect(page.getByText("Additional Recipients")).toBeVisible();
+      await expect(page.getByText("Additional Recipients")).toHaveCount(0);
       await expect(
         page.getByText(
           "Each generated report is limited to 50,000 rows. Narrow the date range if needed.",

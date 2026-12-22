@@ -93,18 +93,11 @@ module FlowConfigField = {
 module ReportFields = {
   @react.component
   let make = (~reportConfig: reportConfig, ~additionalFields=React.null) => {
-    open LogicUtils
-    let form = ReactFinalForm.useForm()
     let validateRange = React.useCallback((_, values) =>
       getReportDateRangeError(~limit=reportConfig.dateRangeLimit, values)
       ->Nullable.fromOption
       ->Promise.resolve
     , [reportConfig.dateRangeLimit])
-    let recipients =
-      form.getState().values
-      ->getDictFromJsonObject
-      ->getArrayFromDict("emails", [])
-      ->Array.map(email => email->getStringFromJson(""))
 
     <>
       <div className="mb-4">
@@ -149,17 +142,6 @@ module ReportFields = {
           </RenderIf>
         </>}
       </ReactFinalForm.Field>
-      <FormRenderer.FieldRenderer
-        field={FormRenderer.makeFieldInfo(
-          ~label="Additional Recipients",
-          ~name="emails",
-          ~customInput=(~input as _, ~placeholder as _) => {
-            <PillInput
-              name="emails" initialItems=recipients placeholder="Enter email(s)" singleLine=true
-            />
-          },
-        )}
-      />
       <FormRenderer.SubmitButton text="Generate" customSubmitButtonStyle="mt-5 mb-3" />
     </>
   }
@@ -249,7 +231,6 @@ module ReportForm = {
         ("start_time", startTime->JSON.Encode.string),
         ("end_time", endTime->JSON.Encode.string),
       ])
-      formValues->Dict.get("emails")->Option.forEach(emails => body->Dict.set("emails", emails))
       if variant === Transactions && reportType === LinkedReport {
         formValues
         ->Dict.get("flow_config_id")
