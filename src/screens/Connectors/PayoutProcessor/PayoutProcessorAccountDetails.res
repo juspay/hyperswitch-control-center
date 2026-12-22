@@ -46,34 +46,24 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
 
   let (showModal, setShowModal) = React.useState(_ => false)
 
+  let profileName = businessProfileRecoilVal.profile_name
+  let isDummyConnector =
+    connectorTypeFromName->checkIsDummyConnector(featureFlagDetails.testProcessors)
   let updatedInitialVal = React.useMemo(() => {
-    let initialValuesToDict = initialValues->getDictFromJsonObject
+    getConnectorFormInitialValues(
+      ~initialValues,
+      ~connector,
+      ~profileId,
+      ~profileName,
+      ~isUpdateFlow,
+      ~isDummyConnector,
+    )
+  }, (initialValues, connector, profileId, profileName, isUpdateFlow, isDummyConnector))
 
-    // TODO: Refactor for generic case
-    if !isUpdateFlow {
-      if connector->isNonEmptyString {
-        initialValuesToDict->Dict.set(
-          "connector_label",
-          `${connector}_${businessProfileRecoilVal.profile_name}`->JSON.Encode.string,
-        )
-        initialValuesToDict->Dict.set("profile_id", profileId->JSON.Encode.string)
-      }
-    }
-    if (
-      connectorTypeFromName->checkIsDummyConnector(featureFlagDetails.testProcessors) &&
-        !isUpdateFlow
-    ) {
-      let apiKeyDict = [("api_key", "test_key"->JSON.Encode.string)]->Dict.fromArray
-      initialValuesToDict->Dict.set("connector_account_details", apiKeyDict->JSON.Encode.object)
-
-      initialValuesToDict->JSON.Encode.object
-    } else {
-      initialValues
-    }
-  }, [connector, profileId])
-
-  let onSubmitMain = async values => {
+  let onSubmit = async (values, _) => {
     open ConnectorTypes
+    let eventName = isUpdateFlow ? "processor_step1_onUpdate" : "processor_step1"
+    mixpanelEvent(~eventName)
     try {
       let body = generateInitialValuesDict(
         ~values,
@@ -82,10 +72,8 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
         ~isLiveMode={featureFlagDetails.isLiveMode},
         ~connectorType=ConnectorTypes.PayoutProcessor,
       )
-      setScreenState(_ => Loading)
-      setCurrentStep(_ => PaymentMethods)
-      setScreenState(_ => Success)
       setInitialValues(_ => body)
+      setCurrentStep(_ => PaymentMethods)
     } catch {
     | Exn.Error(e) =>
       switch Exn.message(e) {
@@ -110,6 +98,7 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
       | None => setScreenState(_ => Error("Failed to Fetch!"))
       }
     }
+    Nullable.null
   }
 
   let validateMandatoryField = values => {
@@ -136,16 +125,10 @@ let make = (~setCurrentStep, ~setInitialValues, ~initialValues, ~isUpdateFlow) =
     setShowModal(_ => true)
   }
 
-  let mixpanelEventName = isUpdateFlow ? "processor_step1_onUpdate" : "processor_step1"
-
   <PageLoaderWrapper screenState>
     <Form
       initialValues={updatedInitialVal}
-      onSubmit={async (values, _) => {
-        mixpanelEvent(~eventName=mixpanelEventName)
-        await onSubmitMain(values)
-        Nullable.null
-      }}
+      onSubmit
       validate={validateMandatoryField}
       formClass="flex flex-col ">
       <ConnectorHeaderWrapper

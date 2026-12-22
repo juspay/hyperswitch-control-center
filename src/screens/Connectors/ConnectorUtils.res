@@ -1801,6 +1801,7 @@ let configKeysToIgnore = [
   "metadata",
   "connector_webhook_details",
   "additional_merchant_data",
+  "is_verifiable",
   "connector_wallets_details",
   "connector_webhook_register_details",
   "pay_via_single_use_token",
@@ -1975,6 +1976,29 @@ let removeMethod = (
   }
 
   pmts
+}
+
+let getConnectorFormInitialValues = (
+  ~initialValues,
+  ~connector,
+  ~profileId,
+  ~profileName,
+  ~isUpdateFlow,
+  ~isDummyConnector,
+) => {
+  if isUpdateFlow || !connector->isNonEmptyString {
+    initialValues
+  } else {
+    let fields = initialValues->getDictFromJsonObject->Dict.copy
+    let label = fields->getString("connector_label", `${connector}_${profileName}`)
+    fields->Dict.set("connector_label", label->JSON.Encode.string)
+    fields->Dict.set("profile_id", fields->getString("profile_id", profileId)->JSON.Encode.string)
+    if isDummyConnector && fields->Dict.get("connector_account_details")->Option.isNone {
+      let details = [("api_key", "test_key"->JSON.Encode.string)]->Dict.fromArray
+      fields->Dict.set("connector_account_details", details->JSON.Encode.object)
+    }
+    fields->JSON.Encode.object
+  }
 }
 
 let generateInitialValuesDict = (
