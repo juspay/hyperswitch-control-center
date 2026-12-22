@@ -63,6 +63,26 @@ let singleOccurrencePage = (occurrence): cursorPage => {
   cursors: {next: None, prev: None},
 }
 
+let emptyOccurrencePage: cursorPage = {
+  items: [],
+  cursors: {next: None, prev: None},
+}
+
+let searchTypeFromString = str =>
+  switch str {
+  | "occurrence_id" => SearchOccurrenceId
+  | "rule_id" => SearchRuleId
+  | _ => UnknownOccurrenceSearchType
+  }
+
+let searchTypeOptions: array<SearchInput.searchTypeOption> = [
+  SearchOccurrenceId,
+  SearchRuleId,
+]->Array.map((searchType): SearchInput.searchTypeOption => {
+  label: (searchType :> string)->snakeToTitle,
+  value: (searchType :> string),
+})
+
 let getOccurrencesListBody = (~ruleId, ~sortBy, ~direction) => {
   let filters = Dict.make()
   filters->setOptionString("rule_id", ruleId->getNonEmptyString)

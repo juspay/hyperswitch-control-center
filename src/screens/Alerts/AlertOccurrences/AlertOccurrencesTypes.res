@@ -14,6 +14,11 @@ type alertOccurrence = {
   createdAt: string,
 }
 
+type occurrenceSearchType =
+  | @as("occurrence_id") SearchOccurrenceId
+  | @as("rule_id") SearchRuleId
+  | @as("unknown") UnknownOccurrenceSearchType
+
 type cursorDirection = [#next | #previous]
 
 type cursorValue = {
