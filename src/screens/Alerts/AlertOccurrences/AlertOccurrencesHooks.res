@@ -1,7 +1,6 @@
 open APIUtils
 open AlertOccurrencesTypes
 open AlertOccurrencesUtils
-open LogicUtils
 
 let useAlertOccurrencesList = () => {
   let getURL = useGetURL()
@@ -20,27 +19,6 @@ let useAlertOccurrencesList = () => {
     } catch {
     | Exn.Error(e) =>
       Exn.raiseError(Exn.message(e)->Option.getOr("Failed to fetch alert occurrences"))
-    }
-  }
-}
-
-let useAlertOccurrenceDetails = () => {
-  let getURL = useGetURL()
-  let fetchDetails = useGetMethod(~showErrorToast=false)
-
-  async (~id) => {
-    try {
-      let url = getURL(
-        ~entityName=V1(ALERTS),
-        ~methodType=Get,
-        ~alertsType=#ALERT_OCCURRENCE_DETAILS,
-        ~id=Some(id),
-      )
-      let response = await fetchDetails(url)
-      response->getDictFromJsonObject->itemToObjMapper
-    } catch {
-    | Exn.Error(e) =>
-      Exn.raiseError(Exn.message(e)->Option.getOr("Failed to fetch alert occurrence"))
     }
   }
 }

@@ -41,7 +41,7 @@ let getCell = (occurrence: alertOccurrence, colType): Table.cell =>
       title: occurrence.severity->AlertRulesUtils.severityLabel,
       color: occurrence.severity->severityToLabelColor,
     })
-  | Reason => Text(occurrence.reason->reasonLabel)
+  | Reason => Text((occurrence.reason :> string)->LogicUtils.snakeToTitle)
   | Value => Text(occurrence.current->formatMetricValue)
   | Threshold => Text(occurrence.threshold->formatMetricValue)
   | Description =>

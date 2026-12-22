@@ -1,3 +1,4 @@
+open APIUtils
 open AlertOccurrencesTypes
 open AlertOccurrencesUtils
 open LogicUtils
@@ -5,7 +6,8 @@ open LogicUtils
 @react.component
 let make = () => {
   let fetchOccurrences = AlertOccurrencesHooks.useAlertOccurrencesList()
-  let fetchOccurrenceDetails = AlertOccurrencesHooks.useAlertOccurrenceDetails()
+  let getURL = useGetURL()
+  let fetchDetails = useGetMethod(~showErrorToast=false)
   let (searchText, setSearchText) = React.useState(_ => "")
   let (offset, setOffset) = React.useState(_ => 0)
 
@@ -14,8 +16,14 @@ let make = () => {
     let isFirstPage = sortBy.cursorValue->Option.isNone
     if searchValue->isNonEmptyString && isFirstPage {
       try {
-        let occurrence = await fetchOccurrenceDetails(~id=searchValue)
-        occurrence->singleOccurrencePage
+        let url = getURL(
+          ~entityName=V1(ALERTS),
+          ~methodType=Get,
+          ~alertsType=#ALERT_OCCURRENCE_DETAILS,
+          ~id=Some(searchValue),
+        )
+        let response = await fetchDetails(url)
+        response->getDictFromJsonObject->itemToObjMapper->singleOccurrencePage
       } catch {
       | Exn.Error(e) if Exn.message(e)->Option.getOr("")->String.includes("HE_02") =>
         await fetchOccurrences(~ruleId=searchValue, ~sortBy, ~direction)

@@ -11,13 +11,6 @@ let reasonFromString = reason =>
   | _ => UnknownReason
   }
 
-let reasonLabel = reason =>
-  switch reason {
-  | ThresholdBreached => "Threshold breached"
-  | NoData => "No data"
-  | UnknownReason => "Unknown"
-  }
-
 let severityToLabelColor = (severity: AlertRulesTypes.severity): TableUtils.labelColor =>
   switch severity {
   | Sev1 => LabelRed
