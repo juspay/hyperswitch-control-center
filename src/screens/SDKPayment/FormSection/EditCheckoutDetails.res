@@ -84,6 +84,10 @@ let make = (
     />}>
     <div className="flex flex-col gap-5">
       <FieldRenderer field=enterEmailField fieldWrapperClass="!w-full" />
+      <DesktopRow itemWrapperClass="mx-0">
+        <FieldRenderer field=selectDocumentTypeField />
+        <FieldRenderer field=enterDocumentNumberField />
+      </DesktopRow>
       <AccordionAdapter
         initialExpandedArray=[0]
         accordion={[
