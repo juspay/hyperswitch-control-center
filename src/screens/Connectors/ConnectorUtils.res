@@ -46,6 +46,7 @@ let payoutConnectorList: array<connectorTypes> = [
   PayoutProcessor(DEUTSCHEBANK),
   PayoutProcessor(GOTYME),
   PayoutProcessor(MIFINITY),
+  PayoutProcessor(ERON),
 ]
 
 let payoutConnectorListForLive: array<connectorTypes> = [
@@ -1215,6 +1216,7 @@ let getPayoutProcessorNameString = (payoutProcessor: payoutProcessorTypes) =>
   | DEUTSCHEBANK => "deutschebank"
   | GOTYME => "gotyme_sanlam"
   | MIFINITY => "mifinity"
+  | ERON => "eron"
   }
 
 let getThreeDsAuthenticatorNameString = (threeDsAuthenticator: threeDsAuthenticatorTypes) =>
@@ -1449,6 +1451,7 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
     | "deutschebank" => PayoutProcessor(DEUTSCHEBANK)
     | "gotyme_sanlam" => PayoutProcessor(GOTYME)
     | "mifinity" => PayoutProcessor(MIFINITY)
+    | "eron" => PayoutProcessor(ERON)
     | _ => UnknownConnector("Not known")
     }
   | ThreeDsAuthenticator =>
@@ -1660,6 +1663,7 @@ let getPayoutProcessorInfo = (payoutconnector: ConnectorTypes.payoutProcessorTyp
   | DEUTSCHEBANK => deutscheBankInfo
   | GOTYME => gotymeInfo
   | MIFINITY => mifinityInfo
+  | ERON => eronInfo
   }
 }
 
@@ -2730,6 +2734,7 @@ let getDisplayNameForPayoutProcessor = (payoutProcessor: ConnectorTypes.payoutPr
   | DEUTSCHEBANK => "Deutsche Bank"
   | GOTYME => "GoTyme"
   | MIFINITY => "MiFinity"
+  | ERON => "Eron"
   }
 
 let getDisplayNameForThreedsAuthenticator = threeDsAuthenticator =>
