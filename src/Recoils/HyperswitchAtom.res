@@ -53,11 +53,6 @@ let merchantSpecificConfigAtom: Recoil.recoilAtom<
   FeatureFlagUtils.merchantSpecificConfig,
 > = Recoil.atom("merchantSpecificConfig", JSON.Encode.null->FeatureFlagUtils.merchantSpecificConfig)
 
-let paypalAccountStatusAtom: Recoil.recoilAtom<PayPalFlowTypes.setupAccountStatus> = Recoil.atom(
-  "paypalAccountStatusAtom",
-  PayPalFlowTypes.Connect_paypal_landing,
-)
-// TODO: remove this after userGroupPermissionsAtom is stable
 let userPermissionAtom: Recoil.recoilAtom<UserManagementTypes.groupAccessJsonType> = Recoil.atom(
   "userPermissionAtom",
   GroupACLMapper.defaultValueForGroupAccessJson,
