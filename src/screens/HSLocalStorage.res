@@ -14,14 +14,6 @@ let getFromUserDetails = key => {
   getInfoFromLocalStorage(~lStorageKey="user")->LogicUtils.getString(key, "")
 }
 
-let getIsPlaygroundFromLocalStorage = () => {
-  getBooleanFromLocalStorage(~key="isPlayground")
-}
-
-let setIsPlaygroundInLocalStorage = (val: bool) => {
-  LocalStorage.setItem("isPlayground", val->JSON.Encode.bool->JSON.stringify)
-}
-
 let removeItemFromLocalStorage = (~key) => {
   LocalStorage.removeItem(key)
 }
