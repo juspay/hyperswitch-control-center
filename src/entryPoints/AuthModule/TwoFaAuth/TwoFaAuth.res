@@ -1,3 +1,5 @@
+open CommonAuthTypes
+
 @react.component
 let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   open APIUtils
@@ -35,7 +37,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
     switch error.code->errorSubCodeMapper {
     | UR_03 => "An account already exists with this email"
     | UR_05 => {
-        setAuthType(_ => CommonAuthTypes.ResendVerifyEmail)
+        setAuthType(_ => ResendVerifyEmail)
         "Kindly verify your account"
       }
     | UR_16 => "Please use a valid email"
@@ -56,8 +58,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
       if magicLinkSent {
         setAuthType(_ =>
           switch authType {
-          | CommonAuthTypes.MagicLinkFallback | CommonAuthTypes.MagicLinkFallbackEmailSent =>
-            CommonAuthTypes.MagicLinkFallbackEmailSent
+          | MagicLinkFallback | MagicLinkFallbackEmailSent => MagicLinkFallbackEmailSent
           | _ => MagicLinkEmailSent
           }
         )
@@ -69,8 +70,8 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
       let errorCode =
         (e->CommonAuthUtils.parseErrorMessage).code->CommonAuthUtils.errorSubCodeMapper
       switch (authType, errorCode) {
-      | (CommonAuthTypes.MagicLinkFallback, UR_01)
-      | (CommonAuthTypes.MagicLinkFallbackEmailSent, UR_01) =>
+      | (MagicLinkFallback, UR_01)
+      | (MagicLinkFallbackEmailSent, UR_01) =>
         setAuthType(_ => MagicLinkFallbackEmailSent)
       | _ => showToast(~message={e->handleAuthError}, ~toastType=ToastError)
       }
@@ -88,7 +89,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
       let errorCode =
         (e->CommonAuthUtils.parseErrorMessage).code->CommonAuthUtils.errorSubCodeMapper
       switch (fallbackToMagicLink, errorCode) {
-      | (true, UR_01) | (true, UR_67) => setAuthType(_ => CommonAuthTypes.MagicLinkFallback)
+      | (true, UR_01) | (true, UR_67) => setAuthType(_ => MagicLinkFallback)
       | _ => showToast(~message={e->handleAuthError}, ~toastType=ToastError)
       }
     }
@@ -257,7 +258,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   | ResetPassword => "Confirm"
   | ForgetPassword => "Reset password"
   | ResendVerifyEmail => "Send mail"
-  | _ => "Get started, for free!"
+  | _ => "Get started for free"
   }
 
   let validateKeys = switch authType {
@@ -328,7 +329,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
           | _ => React.null
           }}
           <AddDataAttributes attributes=[("data-testid", "auth-submit-btn")]>
-            <div id="auth-submit-btn" className="flex flex-col gap-2">
+            <div id="auth-submit-btn" className="flex flex-col gap-2 empty:hidden">
               {switch authType {
               | LoginWithPassword
               | LoginWithEmail
@@ -349,7 +350,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
             </div>
           </AddDataAttributes>
           <AddDataAttributes attributes=[("data-testid", "card-foot-text")]>
-            <div> {note} </div>
+            note
           </AddDataAttributes>
         </form>
       </>

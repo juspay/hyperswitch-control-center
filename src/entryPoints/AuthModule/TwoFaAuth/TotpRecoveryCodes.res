@@ -1,5 +1,3 @@
-let h2TextStyle = HSwitchUtils.getTextClass((H2, Optional))
-
 @react.component
 let make = (~setTwoFaPageState, ~onClickDownload, ~setShowNewQR) => {
   let showToast = ToastAdapter.useShowToast()
@@ -46,44 +44,33 @@ let make = (~setTwoFaPageState, ~onClickDownload, ~setShowNewQR) => {
   }, [])
 
   <PageLoaderWrapper screenState>
-    <div className={`bg-white h-40-rem w-133 rounded-2xl flex flex-col`}>
-      <div className="p-6 border-b-2 flex justify-between items-center">
-        <p className={`${h2TextStyle} text-grey-900`}>
-          {"Two factor recovery codes"->React.string}
-        </p>
-      </div>
-      <div className="px-8 py-8 flex flex-col flex-1 justify-between">
-        <div className="flex flex-col  gap-6">
-          <p className="text-jp-gray-700">
-            {"Recovery codes provide a way to access your account if you lose your device and can't receive two-factor authentication codes."->React.string}
-          </p>
-          <AlertV2Binding
-            alertType=Warning
-            slot={{slot: <Icon name="nd-toast-warning" size=20 className="text-nd_yellow-500" />}}
-            description="These codes are the last resort for accessing your account in case you lose your password and second factors. If you cannot find these codes, you will lose access to your account."
-          />
-          <TwoFaElements.ShowRecoveryCodes recoveryCodes />
-        </div>
-        <div className="flex gap-4 justify-end">
-          <Button
-            leftIcon={CustomIcon(<Icon name="nd-copy" className="cursor-pointer" />)}
-            text={"Copy"}
-            buttonType={Secondary}
-            buttonSize={Small}
-            onClick={copyRecoveryCodes}
-          />
-          <Button
-            leftIcon={FontAwesome("download-api-key")}
-            text={"Download"}
-            buttonType={Primary}
-            buttonSize={Small}
-            onClick={_ => {
-              TwoFaUtils.downloadRecoveryCodes(~recoveryCodes)
-              onClickDownload(~skip_2fa=false)->ignore
-            }}
-          />
-        </div>
-      </div>
+    <div className="flex flex-col gap-6">
+      <TwoFaElements.AuthCardHeader
+        title="Save your recovery codes"
+        description="Use these codes to access your account if you lose your device and can't receive two-factor authentication codes."
+      />
+      <AlertV2Binding
+        alertType=Warning
+        slot={{slot: <Icon name="nd-toast-warning" size=20 className="text-nd_yellow-500" />}}
+        description="These codes are the last resort for accessing your account in case you lose your password and second factors. If you cannot find these codes, you will lose access to your account."
+      />
+      <TwoFaElements.ShowRecoveryCodes recoveryCodes />
+      <Button
+        leftIcon={FontAwesome("download-api-key")}
+        text="Download and continue"
+        buttonType=Primary
+        buttonSize=Large
+        customButtonStyle="!w-full"
+        onClick={_ => {
+          TwoFaUtils.downloadRecoveryCodes(~recoveryCodes)
+          onClickDownload(~skip_2fa=false)->ignore
+        }}
+      />
+      <p
+        className={`${Typography.body.md.semibold} text-primary text-center cursor-pointer`}
+        onClick={copyRecoveryCodes}>
+        {"Copy codes"->React.string}
+      </p>
     </div>
   </PageLoaderWrapper>
 }

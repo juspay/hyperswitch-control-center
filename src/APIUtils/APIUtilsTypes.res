@@ -40,7 +40,6 @@ type entityName =
   | CONNECTOR_EVENT_LOGS
   | PRISM_CONNECTOR_EVENT_LOGS
   | ROUTING_EVENT_LOGS
-  | GENERATE_SAMPLE_DATA
   | USERS
   | INTEGRATION_DETAILS
   | FRAUD_RISK_MANAGEMENT
@@ -53,10 +52,6 @@ type entityName =
   | REFUND_REPORT
   | DISPUTE_REPORT
   | AUTHENTICATION_REPORT
-  | PAYPAL_ONBOARDING
-  | PAYPAL_ONBOARDING_SYNC
-  | ACTION_URL
-  | RESET_TRACKING_ID
   | SURCHARGE
   | CUSTOMERS
   | CUSTOMERS_COUNT
@@ -191,7 +186,15 @@ type offersType = [
 
 type webhookTokenType = [#GENERATE | #ROTATE | #REVOKE | #NONE]
 
-type alertsType = [#ALERTS_LIST | #ALERTS_DICTIONARY | #ALERTS_DETAILS | #ALERTS_SAVE | #NONE]
+type alertsType = [
+  | #ALERTS_LIST
+  | #ALERTS_DICTIONARY
+  | #ALERTS_DETAILS
+  | #ALERTS_SAVE
+  | #ALERT_RULES_LIST
+  | #ALERT_RULE_DETAILS
+  | #NONE
+]
 
 type userType = [
   | #CONNECT_ACCOUNT
@@ -271,7 +274,6 @@ type getUrlTypes = (
   ~methodType: Fetch.requestMethod,
   ~id: option<string>=?,
   ~idType: option<string>=?,
-  ~connector: option<string>=?,
   ~userType: userType=?,
   ~userRoleTypes: userRoleTypes=?,
   ~hyperswitchReconType: hyperswitchReconType=?,

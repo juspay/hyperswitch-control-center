@@ -4,7 +4,6 @@ type steps =
   | CustomMetadata
   | SummaryAndTest
   | Preview
-  | AutomaticFlow
   | WebhookRegistration
 
 type webhookUrlType = Mtls | NonMtls
@@ -32,7 +31,6 @@ type integrationFields = {
   inputFieldDescription?: string,
 }
 
-type verifyResponse = Success | Failure | NoAttempt | Loading
 type authType = [#HeaderKey | #BodyKey | #SignatureKey | #MultiAuthKey | #CurrencyAuthKey | #Nokey]
 type cashToCodeMthd = [#Classic | #Evoucher]
 
@@ -160,7 +158,7 @@ type processorTypes =
   | MERCHANTE
   | SAFERPAY
   | JPMORGAN_ORBITAL
-  | D24
+  | ERON
   | PAYNEARME
   | PAYDOTCOM
   | ELAVON_PG
@@ -529,7 +527,6 @@ type connectorFieldTypes = {
   bodyType: string,
   connectorAccountFields: Dict.t<JSON.t>,
   connectorMetaDataFields: Dict.t<JSON.t>,
-  isVerifyConnector: bool,
   connectorWebHookDetails: Dict.t<JSON.t>,
   connectorLabelDetailField: Dict.t<JSON.t>,
   connectorAdditionalMerchantData: Dict.t<JSON.t>,

@@ -257,7 +257,7 @@ let getTrendChartOptions = (context: chartContext) => {
       labelFormatter: LineGraphUtils.valueFormatter,
     },
   })
-  {...base, plotOptions: {...base.plotOptions, line: {marker: {enabled: true}, connectNulls: true}}}
+  {...base, plotOptions: {...base.plotOptions, line: {marker: {enabled: true}}}}
 }
 
 let getHorizontalBarOptions = (~series, ~measure, ~currency, ~barCount) => {

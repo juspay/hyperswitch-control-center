@@ -231,7 +231,6 @@ let useGetURL = () => {
     ~methodType: Fetch.requestMethod,
     ~id=None,
     ~idType=None,
-    ~connector=None,
     ~userType: userType=#NONE,
     ~userRoleTypes: userRoleTypes=NONE,
     ~hyperswitchReconType: hyperswitchReconType=#NONE,
@@ -389,13 +388,9 @@ let useGetURL = () => {
             }
           }
         | Post | Delete =>
-          switch connector {
-          | Some(_con) => Default(`account/connectors/verify`)
-          | None =>
-            switch id {
-            | Some(connectorID) => Default(`${connectorBaseURL}/${connectorID}`)
-            | None => Default(connectorBaseURL)
-            }
+          switch id {
+          | Some(connectorID) => Default(`${connectorBaseURL}/${connectorID}`)
+          | None => Default(connectorBaseURL)
           }
         | _ => Default("")
         }
@@ -1038,21 +1033,12 @@ let useGetURL = () => {
           }
         | _ => Default("")
         }
-      /* SAMPLE DATA */
-      | GENERATE_SAMPLE_DATA => Default(`user/sample_data`)
-
       /* VERIFY APPLE PAY */
       | VERIFY_APPLE_PAY =>
         switch id {
         | Some(merchant_id) => Default(`verify/apple_pay/${merchant_id}`)
         | None => Default(`verify/apple_pay`)
         }
-
-      /* PAYPAL ONBOARDING */
-      | PAYPAL_ONBOARDING => Default(`connector_onboarding`)
-      | PAYPAL_ONBOARDING_SYNC => Default(`connector_onboarding/sync`)
-      | ACTION_URL => Default(`connector_onboarding/action_url`)
-      | RESET_TRACKING_ID => Default(`connector_onboarding/reset_tracking_id`)
 
       /* BUSINESS PROFILE */
       | BUSINESS_PROFILE =>
@@ -1836,6 +1822,16 @@ let useGetURL = () => {
         | #ALERTS_SAVE =>
           switch methodType {
           | Post => Default(`${alertsBaseURL}/updateAlert`)
+          | _ => Default("")
+          }
+        | #ALERT_RULES_LIST =>
+          switch methodType {
+          | Get => Default(`observability-plane/alerts/rules/list`)
+          | _ => Default("")
+          }
+        | #ALERT_RULE_DETAILS =>
+          switch (methodType, id) {
+          | (Get, Some(ruleId)) => Default(`observability-plane/alerts/rules/${ruleId}`)
           | _ => Default("")
           }
         | #NONE => Default("")

@@ -150,10 +150,10 @@ test.describe("Visual Testing - Auth Pages", () => {
     await page.waitForTimeout(500);
 
     await expect(signinPage.headerText2FA).toContainText(
-      "Enable Two Factor Authentication",
+      "Set up two-factor authentication",
     );
     await expect(signinPage.skip2FAButton).toBeVisible();
-    await expect(signinPage.enable2FA).toBeVisible();
+    await expect(signinPage.next2FAButton).toBeVisible();
     // QR encodes a per-user TOTP secret, so it differs on every run.
     await expect(signinPage.qrCode2FA).toBeVisible();
 
@@ -195,6 +195,7 @@ test.describe("Visual Testing - Auth Pages", () => {
 
     const token = authenticator.generate(totpSecret);
 
+    await signinPage.next2FAButton.click();
     await signinPage.fillOTP(token);
 
     await signinPage.enable2FA.click();
