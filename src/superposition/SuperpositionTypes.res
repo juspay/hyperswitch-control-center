@@ -1,10 +1,10 @@
 type dimensionEntity =
-  | OrganizationId
-  | ProcessorMerchantId
-  | ProviderMerchantId
-  | ProfileID
+  | @as("organization_id") OrganizationId
+  | @as("processor_merchant_id") ProcessorMerchantId
+  | @as("provider_merchant_id") ProviderMerchantId
+  | @as("profile_id") ProfileID
 
-type keyOwnership = Owned | Managed
+type keyOwnership = Owned | Customizable
 
 type valueKind =
   | BoolValue
@@ -88,8 +88,6 @@ type configsData = {
   resolved: option<Dict.t<resolvedEntry>>,
 }
 
-// Default: nothing changed it. Updated: it differs from the default because a broader level
-// changed it. Custom: set at this level.
 type valueStatus =
   | DefaultStatus
   | UpdatedStatus
@@ -137,3 +135,33 @@ type auditColType =
   | AuditTableCol
   | UserCol
   | ChangedKeysCol
+
+type modalState =
+  | Closed
+  | EditRow(configRow)
+  | BulkCustomize(array<configRow>)
+  | BulkSpecialize(array<configRow>)
+  | ResetRow(configRow)
+  | ExplainRow(configRow)
+
+type superpositionApi = {
+  loadConfigs: unit => promise<configsData>,
+  loadSpecializations: unit => promise<configsData>,
+  explain: string => promise<array<explainStep>>,
+  putContext: (
+    ~condition: Dict.t<JSON.t>,
+    ~override: Dict.t<JSON.t>,
+    ~description: string,
+    ~changeReason: string,
+  ) => promise<unit>,
+  removeKeys: (~context: context, ~keys: array<string>, ~changeReason: string) => promise<unit>,
+  listAuditLogs: unit => promise<array<auditLog>>,
+}
+
+type configsPage = {
+  screenState: PageLoaderWrapper.viewType,
+  rows: array<configRow>,
+  dimensions: array<dimension>,
+  contexts: array<context>,
+  reload: unit => unit,
+}

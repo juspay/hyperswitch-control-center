@@ -1,6 +1,7 @@
 open SuperpositionTypes
 open SuperpositionUtils
 open SuperpositionHelper
+open SuperpositionHooks
 open LogicUtils
 open Typography
 
@@ -64,8 +65,8 @@ module SpecializationModal = {
     ~removeText="Remove specialization",
     ~onSaved,
   ) => {
-    let api = SuperpositionHooks.useSuperpositionApi()
-    let scope = SuperpositionHooks.useScope()
+    let superpositionApi = useSuperpositionApi()
+    let scope = useScope()
     let showToast = ToastAdapter.useShowToast()
     let (isSaving, setIsSaving) = React.useState(_ => false)
     let (reason, setReason) = React.useState(_ => "")
@@ -80,7 +81,7 @@ module SpecializationModal = {
       rows->Array.map(row => (row.key, row.kind->valueToDraft(row->initialValue)))->Dict.fromArray
     )
     let (conditions, setConditions) = React.useState(_ =>
-      existingContext->Option.mapOr([], context =>
+      existingContext->mapOptionOrDefault([], context =>
         context.condition
         ->getExtraConditions(scope)
         ->Dict.toArray
@@ -155,7 +156,12 @@ module SpecializationModal = {
           }
           runWrite(
             () =>
-              api.putContext(~condition, ~override, ~description=contextDescription, ~changeReason),
+              superpositionApi.putContext(
+                ~condition,
+                ~override,
+                ~description=contextDescription,
+                ~changeReason,
+              ),
             extra->Dict.keysToArray->isEmptyArray ? "Custom value saved" : "Specialization saved",
           )->ignore
         }
@@ -167,13 +173,18 @@ module SpecializationModal = {
       | Error(message) => setErrorMessage(_ => Some(message))
       | Ok(changeReason) =>
         runWrite(
-          () => api.removeKeys(~context, ~keys=rows->Array.map(row => row.key), ~changeReason),
+          () =>
+            superpositionApi.removeKeys(
+              ~context,
+              ~keys=rows->Array.map(row => row.key),
+              ~changeReason,
+            ),
           "Specialization removed",
         )->ignore
       })
 
     let isEditingExisting = existingContext->Option.isSome
-    let appliedCondition = existingContext->Option.mapOr(scope, context => context.condition)
+    let appliedCondition = existingContext->mapOptionOrDefault(scope, context => context.condition)
 
     <Modal
       modalHeading=heading
@@ -184,7 +195,7 @@ module SpecializationModal = {
       modalClass
       childClass="p-6"
       borderBottom=true>
-      <div className="flex flex-col gap-6 max-h-[70vh] overflow-y-auto">
+      <div className="flex flex-col gap-6 max-h-68-vh overflow-y-auto">
         <div className="flex flex-col gap-3">
           <SectionLabel
             label="Applies to"
@@ -302,7 +313,7 @@ module ReasonModal = {
 module RemoveSpecializationModal = {
   @react.component
   let make = (~entry: specializationEntry, ~onClose, ~onChanged) => {
-    let api = SuperpositionHooks.useSuperpositionApi()
+    let superpositionApi = useSuperpositionApi()
     let showToast = ToastAdapter.useShowToast()
     let (reason, setReason) = React.useState(_ => "")
     let (isSaving, setIsSaving) = React.useState(_ => false)
@@ -314,7 +325,7 @@ module RemoveSpecializationModal = {
       setIsSaving(_ => true)
       setErrorMessage(_ => None)
       try {
-        await api.removeKeys(~context=spec.context, ~keys=[row.key], ~changeReason)
+        await superpositionApi.removeKeys(~context=spec.context, ~keys=[row.key], ~changeReason)
         showToast(~message="Specialization removed", ~toastType=ToastSuccess)
         onClose()
         onChanged()
@@ -375,15 +386,15 @@ module RemoveSpecializationModal = {
 module ExplainTimeline = {
   @react.component
   let make = (~row: configRow, ~contexts) => {
-    let api = SuperpositionHooks.useSuperpositionApi()
-    let scope = SuperpositionHooks.useScope()
+    let superpositionApi = useSuperpositionApi()
+    let scope = useScope()
     let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
     let (steps, setSteps) = React.useState(_ => [])
 
     React.useEffect(() => {
       let load = async () => {
         try {
-          let timeline = await api.explain(row.key)
+          let timeline = await superpositionApi.explain(row.key)
           setSteps(_ => timeline->getOverridingSteps(~key=row.key, ~contexts))
           setScreenState(_ => PageLoaderWrapper.Success)
         } catch {
@@ -398,7 +409,7 @@ module ExplainTimeline = {
     }, [row.key])
 
     let defaultValue =
-      steps->Array.get(0)->Option.mapOr(row.inheritedValue, step => step.valueBefore)
+      steps->Array.get(0)->mapOptionOrDefault(row.inheritedValue, step => step.valueBefore)
 
     let stepCard = (~title, ~subtitle, ~value, ~isLast) =>
       <div className="flex gap-4">
@@ -424,7 +435,7 @@ module ExplainTimeline = {
       </div>
 
     <PageLoaderWrapper screenState sectionHeight="h-40">
-      <div className="flex flex-col max-h-[70vh] overflow-y-auto">
+      <div className="flex flex-col max-h-68-vh overflow-y-auto">
         {stepCard(
           ~title="Default",
           ~subtitle="Value before any level changes it",
@@ -512,7 +523,7 @@ module AuditDetailModal = {
       modalClass="w-full max-w-4xl mx-auto my-auto dark:!bg-jp-gray-lightgray_background"
       childClass="p-6"
       borderBottom=true>
-      <div className="flex flex-col gap-6 max-h-[70vh] overflow-y-auto">
+      <div className="flex flex-col gap-6 max-h-68-vh overflow-y-auto">
         <RenderIf condition={conditionBefore->Option.isSome || conditionAfter->Option.isSome}>
           <div className="flex flex-col gap-3">
             <SectionLabel

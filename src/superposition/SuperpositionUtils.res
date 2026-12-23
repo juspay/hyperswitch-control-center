@@ -4,14 +4,6 @@ open LogicUtils
 let getConfigKey = ({folder, name}: HyperSwitchConfigTypes.superpositionDisplayConfig) =>
   folder->mapOptionOrDefault(name, folder => `${folder}.${name}`)
 
-let getDimensionsForFixedContext = dimensionEntity =>
-  switch dimensionEntity {
-  | OrganizationId => "organization_id"
-  | ProcessorMerchantId => "processor_merchant_id"
-  | ProviderMerchantId => "provider_merchant_id"
-  | ProfileID => "profile_id"
-  }
-
 let getDimensionLabel = dimensionEntity =>
   switch dimensionEntity {
   | OrganizationId => "Organization"
@@ -22,7 +14,7 @@ let getDimensionLabel = dimensionEntity =>
 
 let scopeDimensionEntities = [OrganizationId, ProviderMerchantId, ProcessorMerchantId, ProfileID]
 
-let scopeDimensionNames = scopeDimensionEntities->Array.map(getDimensionsForFixedContext)
+let scopeDimensionNames = scopeDimensionEntities->Array.map(entity => (entity :> string))
 
 // Superposition's own dimensions (experiments); never shown or set from here.
 let reservedDimensionNames = ["variantIds"]
@@ -32,16 +24,32 @@ let isReservedDimension = (dimension: dimension) =>
 
 let getScopeContext = (~orgId, ~processorMerchantId, ~profileId, ~providerMerchantId) =>
   [
-    (getDimensionsForFixedContext(OrganizationId), JSON.Encode.string(orgId)),
-    (getDimensionsForFixedContext(ProcessorMerchantId), JSON.Encode.string(processorMerchantId)),
-    (getDimensionsForFixedContext(ProviderMerchantId), JSON.Encode.string(providerMerchantId)),
-    (getDimensionsForFixedContext(ProfileID), JSON.Encode.string(profileId)),
+    ((OrganizationId :> string), JSON.Encode.string(orgId)),
+    ((ProcessorMerchantId :> string), JSON.Encode.string(processorMerchantId)),
+    ((ProviderMerchantId :> string), JSON.Encode.string(providerMerchantId)),
+    ((ProfileID :> string), JSON.Encode.string(profileId)),
   ]->Dict.fromArray
 
+let getDisplayPrefixes = () =>
+  Window.env.superpositionConfigs->mapOptionOrDefault([], configs =>
+    configs.display_configs->Array.map(getConfigKey)
+  )
+
+// The proxy checks these against the org and workspace it is configured for.
+let getProxyHeaders = () =>
+  Window.env.superpositionConfigs->mapOptionOrDefault(Dict.make(), configs =>
+    [("x-org-id", configs.organization_id), ("x-workspace", configs.workspace)]->Dict.fromArray
+  )
+
+let isConfigured = () =>
+  Window.env.superpositionConfigs->mapOptionOrDefault(false, configs =>
+    configs.organization_id->isNonEmptyString && configs.workspace->isNonEmptyString
+  )
+
+let auditLogFetchLimit = 100
+
 let getDimensionDisplayName = name =>
-  switch scopeDimensionEntities->Array.find(entity =>
-    getDimensionsForFixedContext(entity) == name
-  ) {
+  switch scopeDimensionEntities->Array.find(entity => (entity :> string) == name) {
   | Some(entity) => getDimensionLabel(entity)
   | None => name->snakeToTitle
   }
@@ -195,7 +203,7 @@ let getAuditActionVerb = action =>
   }
 
 let getAuditSnapshot = (data: option<JSON.t>) =>
-  data->Option.mapOr(Dict.make(), getDictFromJsonObject)
+  data->mapOptionOrDefault(Dict.make(), getDictFromJsonObject)
 
 let getAuditValues = (log: auditLog, data) => {
   let snapshot = data->getAuditSnapshot
@@ -361,7 +369,7 @@ let draftToValue = (kind, draft): result<JSON.t, string> =>
   }
 
 let conditionValueMatches = (scope: Dict.t<JSON.t>, name, value) =>
-  scope->Dict.get(name)->Option.mapOr(false, scopeValue => jsonEquals(scopeValue, value))
+  scope->Dict.get(name)->mapOptionOrDefault(false, scopeValue => jsonEquals(scopeValue, value))
 
 let appliesToScope = (condition: Dict.t<JSON.t>, scope) =>
   condition->Dict.toArray->Array.every(((name, value)) => scope->conditionValueMatches(name, value))
@@ -385,17 +393,15 @@ let mergeConditions = (scope: Dict.t<JSON.t>, extra: Dict.t<JSON.t>) =>
 let getLevelLabel = (condition: Dict.t<JSON.t>) =>
   scopeDimensionEntities
   ->Array.reduce(None, (deepest, entity) =>
-    condition->Dict.get(getDimensionsForFixedContext(entity))->Option.isSome
-      ? Some(entity)
-      : deepest
+    condition->Dict.get((entity :> string))->Option.isSome ? Some(entity) : deepest
   )
-  ->Option.mapOr("Default", getDimensionLabel)
+  ->mapOptionOrDefault("Default", getDimensionLabel)
 
 // Keys shown read-only under "Owned". Every other key the proxy returns is customizable, so
 // the two together are the backend's allowlist.
 let ownedKeys: array<string> = []
 
-let getKeyOwnership = key => ownedKeys->Array.includes(key) ? Owned : Managed
+let getKeyOwnership = key => ownedKeys->Array.includes(key) ? Owned : Customizable
 
 let getValueStatus = (row: configRow) =>
   switch row.thisLevelContext {
@@ -471,6 +477,34 @@ let getSegmentTabs = (rows: array<configRow>, ~depth) => {
   (leaves, tabs)
 }
 
+let rec followPath = (rows, ~depth, path) =>
+  switch path {
+  | list{label, ...rest} => {
+      let (_, tabs) = rows->getSegmentTabs(~depth)
+      switch tabs->Array.find(tab => tab.label == label) {
+      | Some(tab) => list{(tabs, tab), ...followPath(tab.tabRows, ~depth=tab.depth, rest)}
+      | None => list{}
+      }
+    }
+  | list{} => list{}
+  }
+
+let rec getFirstPath = (rows, ~depth) =>
+  switch rows->getSegmentTabs(~depth) {
+  | ([], tabs) =>
+    switch tabs->Array.get(0) {
+    | Some(first) => list{first.label, ...getFirstPath(first.tabRows, ~depth=first.depth)}
+    | None => list{}
+    }
+  | _ => list{}
+  }
+
+let rec getSingleChildPath = (rows, ~depth) =>
+  switch rows->getSegmentTabs(~depth) {
+  | ([], [only]) => list{only.label, ...getSingleChildPath(only.tabRows, ~depth=only.depth)}
+  | _ => list{}
+  }
+
 let matchesDisplayPrefixes = (key, prefixes) =>
   prefixes->Array.length == 0 || prefixes->Array.some(prefix => key->String.startsWith(prefix))
 
@@ -503,7 +537,7 @@ let buildConfigRows = (~data: configsData, ~scope, ~displayPrefixes) => {
     let value =
       data.resolved
       ->Option.flatMap(resolved => resolved->Dict.get(key))
-      ->Option.mapOr(fallbackValue, entry => entry.resolvedValue)
+      ->mapOptionOrDefault(fallbackValue, entry => entry.resolvedValue)
 
     {
       key,

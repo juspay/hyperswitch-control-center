@@ -1,5 +1,6 @@
 open SuperpositionTypes
 open SuperpositionUtils
+open SuperpositionHooks
 open LogicUtils
 open Typography
 
@@ -44,9 +45,9 @@ module GroupsTable = {
     ~onEdit,
     ~onRemove,
   ) => {
-    let (expanded, setExpanded) = React.useState(_ => [])
-    let toggle = key =>
-      setExpanded(prev =>
+    let (expandedKeys, setExpandedKeys) = React.useState(_ => [])
+    let toggleExpanded = key =>
+      setExpandedKeys(prev =>
         prev->Array.includes(key)
           ? prev->Array.filter(item => item != key)
           : prev->Array.concat([key])
@@ -55,7 +56,7 @@ module GroupsTable = {
       {groups
       ->Array.map(group => {
         let key = group.groupRow.key
-        let count = group.entries->Array.length
+        let specializationCount = group.entries->Array.length
         <SuperpositionHelper.ExpandableSection
           key
           title={<div className="flex flex-col gap-0.5 min-w-0" title=key>
@@ -68,9 +69,12 @@ module GroupsTable = {
               </span>
             </RenderIf>
           </div>}
-          meta={`${count->Int.toString} ${count == 1 ? "specialization" : "specializations"}`}
-          isExpanded={isSearching || expanded->Array.includes(key)}
-          onToggle={() => toggle(key)}>
+          meta={`${specializationCount->Int.toString} ${pluralize(
+              ~count=specializationCount,
+              ~singular="specialization",
+            )}`}
+          isExpanded={isSearching || expandedKeys->Array.includes(key)}
+          onToggle={() => toggleExpanded(key)}>
           <SpecializationRows group canManage onEdit onRemove />
         </SuperpositionHelper.ExpandableSection>
       })
@@ -81,15 +85,13 @@ module GroupsTable = {
 
 @react.component
 let make = () => {
-  let {screenState, rows, dimensions, contexts, reload} = SuperpositionHooks.useConfigsPage(
-    ~specializations=true,
-  )
-  let scope = SuperpositionHooks.useScope()
-  let canManage = SuperpositionHooks.useCanManageConfigurations()
+  let {screenState, rows, dimensions, contexts, reload} = useConfigsPage(~specializations=true)
+  let scope = useScope()
+  let canManage = useCanManageConfigurations()
   let (searchText, setSearchText) = React.useState(_ => "")
   let (tabIndex, setTabIndex) = React.useState(_ => 0)
-  let (editing, setEditing) = React.useState(_ => None)
-  let (removing, setRemoving) = React.useState(_ => None)
+  let (entryToEdit, setEntryToEdit) = React.useState(_ => None)
+  let (entryToRemove, setEntryToRemove) = React.useState(_ => None)
 
   let groups = React.useMemo(
     () => getSpecializationGroups(~rows, ~contexts, ~scope),
@@ -121,15 +123,18 @@ let make = () => {
         title: `${namespace->humanizeKeySegment} (${tabGroups->Array.length->Int.toString})`,
         renderContent: () =>
           <div className="pt-4">
-            {tabGroups->isNonEmptyArray
-              ? <GroupsTable
-                  groups=tabGroups
-                  isSearching={searchText->String.trim->isNonEmptyString}
-                  canManage
-                  onEdit={entry => setEditing(_ => Some(entry))}
-                  onRemove={entry => setRemoving(_ => Some(entry))}
-                />
-              : <NewAnalyticsHelper.NoData height="h-40" message="No keys match." />}
+            <RenderIf condition={tabGroups->isNonEmptyArray}>
+              <GroupsTable
+                groups=tabGroups
+                isSearching={searchText->String.trim->isNonEmptyString}
+                canManage
+                onEdit={entry => setEntryToEdit(_ => Some(entry))}
+                onRemove={entry => setEntryToRemove(_ => Some(entry))}
+              />
+            </RenderIf>
+            <RenderIf condition={tabGroups->isEmptyArray}>
+              <NewAnalyticsHelper.NoData height="h-40" message="No keys match." />
+            </RenderIf>
           </div>,
       }
     })
@@ -162,31 +167,28 @@ let make = () => {
           autoFocus=false
         />
       </div>
-      {tabs->isNonEmptyArray
-        ? <Tabs
-            tabs initialIndex=tabIndex onTitleClick={index => setTabIndex(_ => index)} size=Md
-          />
-        : <NewAnalyticsHelper.NoData height="h-40" message="No specializations yet." />}
-      {switch editing {
-      | Some({entryRow, spec}) =>
+      <RenderIf condition={tabs->isNonEmptyArray}>
+        <Tabs tabs initialIndex=tabIndex onTitleClick={index => setTabIndex(_ => index)} size=Md />
+      </RenderIf>
+      <RenderIf condition={tabs->isEmptyArray}>
+        <NewAnalyticsHelper.NoData height="h-40" message="No specializations yet." />
+      </RenderIf>
+      {entryToEdit->mapOptionOrDefault(React.null, ({entryRow, spec}) =>
         <SuperpositionModals.SpecializationModal
           showModal=true
-          setShowModal={_ => setEditing(_ => None)}
+          setShowModal={_ => setEntryToEdit(_ => None)}
           heading="Edit specialization"
           rows=[entryRow]
           dimensions
           existingContext=spec.context
           onSaved=reload
         />
-      | None => React.null
-      }}
-      {switch removing {
-      | Some(entry) =>
+      )}
+      {entryToRemove->mapOptionOrDefault(React.null, entry =>
         <SuperpositionModals.RemoveSpecializationModal
-          entry onClose={() => setRemoving(_ => None)} onChanged=reload
+          entry onClose={() => setEntryToRemove(_ => None)} onChanged=reload
         />
-      | None => React.null
-      }}
+      )}
     </div>
   </PageLoaderWrapper>
 }

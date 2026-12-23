@@ -20,41 +20,7 @@ let useCanManageConfigurations = () => {
   userHasAccess(~groupAccess=ConfigurationsManage) == Access
 }
 
-let getDisplayPrefixes = () =>
-  Window.env.superpositionConfigs->Option.mapOr([], configs =>
-    configs.display_configs->Array.map(getConfigKey)
-  )
-
-// The proxy checks these against the org and workspace it is configured for.
-let getProxyHeaders = () =>
-  switch Window.env.superpositionConfigs {
-  | Some(configs) =>
-    [("x-org-id", configs.organization_id), ("x-workspace", configs.workspace)]->Dict.fromArray
-  | None => Dict.make()
-  }
-
-let isConfigured = () =>
-  switch Window.env.superpositionConfigs {
-  | Some(configs) =>
-    configs.organization_id->isNonEmptyString && configs.workspace->isNonEmptyString
-  | None => false
-  }
-
-type api = {
-  loadConfigs: unit => promise<configsData>,
-  loadSpecializations: unit => promise<configsData>,
-  explain: string => promise<array<explainStep>>,
-  putContext: (
-    ~condition: Dict.t<JSON.t>,
-    ~override: Dict.t<JSON.t>,
-    ~description: string,
-    ~changeReason: string,
-  ) => promise<unit>,
-  removeKeys: (~context: context, ~keys: array<string>, ~changeReason: string) => promise<unit>,
-  listAudit: unit => promise<array<auditLog>>,
-}
-
-let useSuperpositionApi = (): api => {
+let useSuperpositionApi = (): superpositionApi => {
   let getURL = useGetURL()
   let getMethod = useGetMethod(~showErrorToast=false)
   let updateMethod = useUpdateMethod(~showErrorToast=false)
@@ -165,11 +131,11 @@ let useSuperpositionApi = (): api => {
     }
   }
 
-  let listAudit = async () => {
+  let listAuditLogs = async () => {
     let response = await request(
       ~path="audit",
       ~method=Get,
-      ~query=`count=100&page=1&sort_by=desc&${scope->getDimensionQuery}`,
+      ~query=`count=${auditLogFetchLimit->Int.toString}&page=1&sort_by=desc&${scope->getDimensionQuery}`,
     )
     response
     ->getListFromResponse
@@ -177,29 +143,23 @@ let useSuperpositionApi = (): api => {
     ->Array.filter(log => !(log->isNoOpAuditUpdate))
   }
 
-  {loadConfigs, loadSpecializations, explain, putContext, removeKeys, listAudit}
-}
-
-type configsPage = {
-  screenState: PageLoaderWrapper.viewType,
-  rows: array<configRow>,
-  dimensions: array<dimension>,
-  contexts: array<context>,
-  reload: unit => unit,
+  {loadConfigs, loadSpecializations, explain, putContext, removeKeys, listAuditLogs}
 }
 
 let useConfigsPage = (~specializations=false): configsPage => {
-  let api = useSuperpositionApi()
+  let superpositionApi = useSuperpositionApi()
   let scope = useScope()
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let (data, setData) = React.useState(_ => None)
 
-  let load = async (~silent=false) => {
+  let fetchConfigs = async (~silent=false) => {
     if !silent {
       setScreenState(_ => PageLoaderWrapper.Loading)
     }
     try {
-      let configs = await (specializations ? api.loadSpecializations() : api.loadConfigs())
+      let configs = await (
+        specializations ? superpositionApi.loadSpecializations() : superpositionApi.loadConfigs()
+      )
       setData(_ => Some(configs))
       setScreenState(_ => PageLoaderWrapper.Success)
     } catch {
@@ -211,13 +171,13 @@ let useConfigsPage = (~specializations=false): configsPage => {
   }
 
   React.useEffect(() => {
-    load()->ignore
+    fetchConfigs()->ignore
     None
   }, [scope])
 
   let rows = React.useMemo(
     () =>
-      data->Option.mapOr([], data =>
+      data->mapOptionOrDefault([], data =>
         buildConfigRows(~data, ~scope, ~displayPrefixes=getDisplayPrefixes())
       ),
     (data, scope),
@@ -226,8 +186,8 @@ let useConfigsPage = (~specializations=false): configsPage => {
   {
     screenState,
     rows,
-    dimensions: data->Option.mapOr([], data => data.dimensions),
-    contexts: data->Option.mapOr([], data => data.contexts),
-    reload: () => load(~silent=true)->ignore,
+    dimensions: data->mapOptionOrDefault([], data => data.dimensions),
+    contexts: data->mapOptionOrDefault([], data => data.contexts),
+    reload: () => fetchConfigs(~silent=true)->ignore,
   }
 }

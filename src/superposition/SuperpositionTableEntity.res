@@ -9,8 +9,6 @@ let ownedColumns = [KeyCol, ValueCol, ActionsCol]
 
 let getConfigHeading = colType =>
   switch colType {
-  // Fixed widths keep the columns in place while switching between tabs. Name takes the rest,
-  // and sits 24px closer to the checkbox than the table's padding allows; its cell matches.
   | KeyCol => Table.makeHeaderInfo(~key="key", ~title="Name", ~customWidth="!pl-2")
   | ValueCol => Table.makeHeaderInfo(~key="value", ~title="Value", ~customWidth="!w-[30%]")
   | StatusCol =>
@@ -61,7 +59,7 @@ let getConfigCell = (
   | ValueCol =>
     CustomCell(
       <div className="flex items-center gap-2 min-w-0">
-        <RenderIf condition={row.ownership == Managed}>
+        <RenderIf condition={row.ownership == Customizable}>
           <div className="shrink-0">
             <ActionIcon
               iconName="nd-info-circle"
@@ -78,9 +76,7 @@ let getConfigCell = (
   | ActionsCol =>
     CustomCell(
       <div className="flex items-center gap-4">
-        // Customizable keys keep a slot for reset on every row, so Edit never moves. Only a
-        // custom value has something to go back to.
-        <RenderIf condition={row.ownership == Managed}>
+        <RenderIf condition={row.ownership == Customizable}>
           <div className="w-4 shrink-0">
             <RenderIf condition={status == CustomStatus}>
               <ActionIcon

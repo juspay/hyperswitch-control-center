@@ -1,5 +1,6 @@
 open SuperpositionTypes
 open SuperpositionUtils
+open SuperpositionHooks
 open LogicUtils
 open Typography
 
@@ -11,9 +12,6 @@ let makeInput = (~name, ~value, ~onChange): ReactFinalForm.fieldRenderPropsInput
   value,
   checked: false,
 }
-
-let toDropdownOptions = (values: array<string>): array<SelectBox.dropdownOption> =>
-  values->Array.map(value => {SelectBox.label: value, value})
 
 module ActionIcon = {
   @react.component
@@ -37,13 +35,18 @@ module ValueText = {
   @react.component
   let make = (~value: JSON.t) => {
     let text = value->formatValue
-    text->isEmptyString
-      ? <span className={`${body.md.regular} text-nd_gray-400 italic`}>
+    <>
+      <RenderIf condition={text->isEmptyString}>
+        <span className={`${body.md.regular} text-nd_gray-400 italic`}>
           {"Empty"->React.string}
         </span>
-      : <span className={`${code.md.regular} text-nd_gray-700 break-all line-clamp-2`} title=text>
+      </RenderIf>
+      <RenderIf condition={text->isNonEmptyString}>
+        <span className={`${code.md.regular} text-nd_gray-700 break-all line-clamp-2`} title=text>
           {text->React.string}
         </span>
+      </RenderIf>
+    </>
   }
 }
 
@@ -61,11 +64,9 @@ module SectionLabel = {
   let make = (~label, ~hint=?) => {
     <div className="flex flex-col gap-0.5">
       <span className={`${body.md.semibold} text-nd_gray-700`}> {label->React.string} </span>
-      {switch hint {
-      | Some(hint) =>
+      {hint->mapOptionOrDefault(React.null, hint =>
         <span className={`${body.sm.regular} text-nd_gray-500`}> {hint->React.string} </span>
-      | None => React.null
-      }}
+      )}
     </div>
   }
 }
@@ -78,7 +79,7 @@ module ReasonInput = {
     | _ => None
     }
     <div className="flex flex-col gap-2">
-      <SectionLabel label="Reason" hint="Required. Recorded in the audit trail." />
+      <SectionLabel label="Reason" hint="Required. Recorded in the audit log." />
       <TextInputAdapter
         input={makeInput(~name="change-reason", ~value=reason->JSON.Encode.string, ~onChange=ev => {
           let value = ReactEvent.Form.target(ev)["value"]
@@ -88,11 +89,9 @@ module ReasonInput = {
         maxLength=changeReasonMaxLength
         isDisabled=disabled
       />
-      {switch error {
-      | Some(message) =>
+      {error->mapOptionOrDefault(React.null, message =>
         <span className={`${body.sm.regular} text-nd_red-500`}> {message->React.string} </span>
-      | None => React.null
-      }}
+      )}
     </div>
   }
 }
@@ -139,7 +138,7 @@ module ConditionChips = {
 module FixedScope = {
   @react.component
   let make = () => {
-    let scope = SuperpositionHooks.useScope()
+    let scope = useScope()
     <div className="flex flex-col gap-3 border border-nd_gray-150 rounded-xl px-5 py-4">
       <SectionLabel
         label="Fixed scope"
@@ -154,7 +153,6 @@ module ValueEditor = {
   @react.component
   let make = (~name, ~kind, ~draft, ~setDraft: string => unit, ~disabled=false) => {
     let onTextChange = ev => setDraft(ReactEvent.Form.target(ev)["value"])
-    let onSelectChange = ev => setDraft(ev->Identity.formReactEventToString)
     switch kind {
     | BoolValue =>
       <SwitchAdapter
@@ -176,12 +174,15 @@ module ValueEditor = {
         isDisabled=disabled
       />
     | EnumValue(options) =>
-      <SingleSelectWrapper
-        items={options->toDropdownOptions->SingleSelectWrapper.makeItems(~selectedValue=draft)}
-        placeholder="Select a value"
-        input={makeInput(~name, ~value=draft->JSON.Encode.string, ~onChange=onSelectChange)}
-        disabled
-        fullWidth=true
+      <SelectBoxAdapter
+        input={makeInput(~name, ~value=draft->JSON.Encode.string, ~onChange=ev =>
+          setDraft(ev->Identity.formReactEventToString)
+        )}
+        options={options->SelectBox.makeOptions}
+        buttonText="Select a value"
+        deselectDisable=true
+        disableSelect=disabled
+        fullLength=true
       />
     | StringListValue(options) if options->isNonEmptyArray => {
         let selectedValues =
@@ -189,9 +190,7 @@ module ValueEditor = {
           ->safeParse
           ->getArrayFromJson([])
           ->Array.filterMap(JSON.Decode.string)
-        <MultiSelectWrapper
-          items={options->toDropdownOptions->MultiSelectWrapper.makeItems(~selectedValues)}
-          placeholder="Select values"
+        <SelectBoxAdapter
           input={makeInput(
             ~name,
             ~value=selectedValues->Array.map(JSON.Encode.string)->JSON.Encode.array,
@@ -204,8 +203,11 @@ module ValueEditor = {
                 ->JSON.stringify,
               ),
           )}
-          disabled
-          fullWidth=true
+          options={options->SelectBox.makeOptions}
+          buttonText="Select values"
+          allowMultiSelect=true
+          disableSelect=disabled
+          fullLength=true
         />
       }
     | StringListValue(_) | JsonValue =>
@@ -258,7 +260,7 @@ module ConditionsEditor = {
         let kind =
           dimensions
           ->Array.find(dimension => dimension.name == name)
-          ->Option.mapOr(StringValue, getDimensionValueKind)
+          ->mapOptionOrDefault(StringValue, getDimensionValueKind)
         <div key=name className="flex items-center gap-3">
           <span className={`${body.md.medium} text-nd_gray-600 w-40 shrink-0`}>
             {name->getDimensionDisplayName->React.string}
@@ -286,18 +288,16 @@ module ConditionsEditor = {
       ->React.array}
       <RenderIf condition={availableNames->isNonEmptyArray && !disabled}>
         <div className="w-60">
-          <SingleSelectWrapper
-            items={availableNames
-            ->toDropdownOptions
-            ->SingleSelectWrapper.makeItems(~selectedValue="")}
-            placeholder="Add condition"
+          <SelectBoxAdapter
             input={makeInput(~name="add-condition", ~value=""->JSON.Encode.string, ~onChange=ev => {
               let name = ev->Identity.formReactEventToString
               if name->isNonEmptyString {
                 setConditions(prev => prev->Array.concat([(name, "")]))
               }
             })}
-            enableSearch=true
+            options={availableNames->SelectBox.makeOptions}
+            buttonText="Add condition"
+            searchable=true
           />
         </div>
       </RenderIf>
@@ -313,7 +313,7 @@ let parseConditions = (~dimensions: array<dimension>, conditions: array<(string,
         let kind =
           dimensions
           ->Array.find(dimension => dimension.name == name)
-          ->Option.mapOr(StringValue, getDimensionValueKind)
+          ->mapOptionOrDefault(StringValue, getDimensionValueKind)
         switch (draft->isEmptyString, kind->draftToValue(draft)) {
         | (true, _) => Error(`Enter a value for ${name->getDimensionDisplayName}`)
         | (false, Ok(value)) => Ok(parsed->Array.concat([(name, value)]))
@@ -329,8 +329,6 @@ let getExnMessage = (error, fallback) =>
   | _ => fallback
   }
 
-// A collapsible block with a header row. Unlike LoadedTable's collapsible rows, which keep
-// a snapshot of the expanded content, its children re-render with the page.
 module ExpandableSection = {
   @react.component
   let make = (

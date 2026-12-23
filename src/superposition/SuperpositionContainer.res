@@ -4,10 +4,10 @@ let make = () => {
 
   let url = RescriptReactRouter.useUrl()
 
-  if SuperpositionHooks.isConfigured() {
+  if SuperpositionUtils.isConfigured() {
     switch url.path->urlPath {
     | list{"specializations", ..._} => <SuperpositionSpecializations />
-    | list{"audit-log", ..._} => <SuperpositionAuditTrail showHeading=true />
+    | list{"audit-log", ..._} => <SuperpositionAuditLog />
     | _ => <SuperpositionFeatures />
     }
   } else {
