@@ -6,6 +6,7 @@ let make = (
   ~placeholder,
   ~duplicateCheck=true,
   ~singleLine=false,
+  ~roundedPills=false,
 ) => {
   let form = ReactFinalForm.useForm()
   let (items, setItems) = React.useState(_ => initialItems)
@@ -147,7 +148,9 @@ let make = (
   `
 
   let containerLayoutClass = singleLine
-    ? "pill-input-scrollbar h-14 flex-nowrap items-center overflow-x-auto overflow-y-hidden"
+    ? `pill-input-scrollbar flex-nowrap items-center overflow-x-auto overflow-y-hidden ${roundedPills
+          ? "h-10"
+          : "h-14"}`
     : "flex-wrap"
   let containerPaddingClass = singleLine ? "px-2 py-1" : "p-2"
   let pillLayoutClass = singleLine ? "flex-nowrap shrink-0" : "flex-wrap"
@@ -176,7 +179,10 @@ let make = (
       {items
       ->Array.mapWithIndex((item, i) =>
         <div
-          key={Int.toString(i)} className={`flex gap-1 p-1 border rounded-md ${pillLayoutClass}`}>
+          key={Int.toString(i)}
+          className={`flex gap-1 p-1 border ${roundedPills
+              ? "rounded-md bg-nd_gray-50 px-2 !py-0 items-center"
+              : "rounded-md"} ${pillLayoutClass}`}>
           <RenderIf condition={editingItem == Some(item)}>
             <input
               onClick={event => event->ReactEvent.Mouse.stopPropagation}
@@ -190,12 +196,17 @@ let make = (
           </RenderIf>
           <RenderIf condition={editingItem != Some(item)}>
             <div
-              className="cursor-pointer px-2 py-1 flex-grow"
+              className={roundedPills
+                ? "cursor-pointer text-sm"
+                : "cursor-pointer px-2 py-1 flex-grow"}
               onClick={event => toggleEditingItem(item, event)}>
               {React.string(item)}
             </div>
           </RenderIf>
-          <button onClick={_ => removeItem(item)} className="hover:bg-gray-300 rounded-md p-1">
+          <button
+            type_="button"
+            onClick={_ => removeItem(item)}
+            className="hover:bg-gray-300 rounded-md p-1">
             <Icon name="cross-outline" size=14 />
           </button>
         </div>

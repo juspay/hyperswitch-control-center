@@ -23,7 +23,7 @@ module OrganisationSelection = {
     }
 
     let field = FormRenderer.makeFieldInfo(
-      ~label="Select an organization",
+      ~label="Organization",
       ~name="org_value",
       ~customInput=(~input, ~placeholder as _) =>
         InputFields.selectInput(
@@ -67,35 +67,37 @@ module MerchantSelection = {
     }
 
     let merchantList = merchList->Array.filter(merchant => merchant.version == Some(V1))
+    let disableSelect = disableSelect || merchantList->Array.length <= 1
 
     let handleOnChange = async (event, input: ReactFinalForm.fieldRenderPropsInput) => {
       try {
         let selectedMerchantValue = event->Identity.formReactEventToString
-        if selectedMerchantValue->stringToVariantForAllSelection->Option.isNone {
-          setShowSwitchingMerchant(_ => true)
-          let _ = await internalSwitch(~expectedMerchantId=Some(selectedMerchantValue))
-          setShowSwitchingMerchant(_ => false)
-        }
         form.change("role_id", JSON.Encode.null)
+        setShowSwitchingMerchant(_ => true)
+        let _ = await internalSwitch(~expectedMerchantId=Some(selectedMerchantValue))
+        form.change("profile_value", JSON.Encode.null)
+        setShowSwitchingMerchant(_ => false)
         input.onChange(event)
       } catch {
-      | _ => showToast(~message="Something went wrong. Please try again", ~toastType=ToastError)
+      | _ =>
+        setShowSwitchingMerchant(_ => false)
+        showToast(~message="Something went wrong. Please try again", ~toastType=ToastError)
       }
     }
 
     let field = FormRenderer.makeFieldInfo(
-      ~label="Merchants for access",
+      ~label="Merchant account",
       ~name="merchant_value",
+      ~isRequired=true,
       ~customInput=(~input, ~placeholder as _) =>
         InputFields.selectInput(
           ~options=getMerchantSelectBoxOption(
             ~label="All merchants",
             ~value="all_merchants",
             ~dropdownList=merchantList,
-            ~showAllSelection=true,
           ),
           ~deselectDisable=true,
-          ~buttonText="Select a Merchant",
+          ~buttonText="Select merchant account",
           ~fullLength=true,
           ~customButtonStyle="!rounded-lg",
           ~dropdownCustomWidth="!w-full",
@@ -125,86 +127,45 @@ module MerchantSelection = {
 
 module ProfileSelection = {
   @react.component
-  let make = () => {
+  let make = (~hasMerchant) => {
     let showToast = ToastAdapter.useShowToast()
     let internalSwitch = OMPSwitchHooks.useInternalSwitch()
     let profileList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.profileListAtom)
     let {userEntity} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
     let form = ReactFinalForm.useForm()
-    let formState: ReactFinalForm.formState = ReactFinalForm.useFormState(
-      ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
-    )
     let (showSwitchingProfile, setShowSwitchingProfile) = React.useState(_ => false)
 
-    React.useEffect(() => {
-      switch userEntity {
-      | #Tenant
-      | #Organization
-      | #Merchant =>
-        form.change(
-          "profile_value",
-          (#All_Profiles: UserManagementTypes.allSelectionType :> string)
-          ->String.toLowerCase
-          ->JSON.Encode.string,
-        )
-      | #Profile => ()
-      }
-      None
-    }, [])
-
-    let disableSelect = switch userEntity {
-    | #Profile => true
-    | #Tenant
-    | #Organization => {
-        let selectedMerchant =
-          formState.values
-          ->LogicUtils.getDictFromJsonObject
-          ->LogicUtils.getString("merchant_value", "")
-        switch selectedMerchant->stringToVariantForAllSelection {
-        | Some(#All_Merchants) => {
-            form.change(
-              "profile_value",
-              (#All_Profiles: UserManagementTypes.allSelectionType :> string)
-              ->String.toLowerCase
-              ->JSON.Encode.string,
-            )
-            true
-          }
-        | _ => false
-        }
-      }
-    | #Merchant => false
-    }
+    let disableSelect = !hasMerchant || userEntity == #Profile || profileList->Array.length <= 1
 
     let handleOnChange = async (event, input: ReactFinalForm.fieldRenderPropsInput) => {
       try {
         let selectedProfileValue = event->Identity.formReactEventToString
 
-        if selectedProfileValue->stringToVariantForAllSelection->Option.isNone {
-          setShowSwitchingProfile(_ => true)
-          let _ = await internalSwitch(~expectedProfileId=Some(selectedProfileValue))
-          setShowSwitchingProfile(_ => false)
-        }
         form.change("role_id", JSON.Encode.null)
+        setShowSwitchingProfile(_ => true)
+        let _ = await internalSwitch(~expectedProfileId=Some(selectedProfileValue))
+        setShowSwitchingProfile(_ => false)
         input.onChange(event)
       } catch {
-      | _ => showToast(~message="Something went wrong. Please try again", ~toastType=ToastError)
+      | _ =>
+        setShowSwitchingProfile(_ => false)
+        showToast(~message="Something went wrong. Please try again", ~toastType=ToastError)
       }
     }
 
     let field = FormRenderer.makeFieldInfo(
-      ~label="Profiles for access",
+      ~label="Profile account",
       ~name="profile_value",
+      ~isRequired=true,
       ~customInput=(~input, ~placeholder as _) =>
         InputFields.selectInput(
           ~options=getMerchantSelectBoxOption(
             ~label="All profiles",
             ~value="all_profiles",
             ~dropdownList=profileList,
-            ~showAllSelection=true,
           ),
           ~deselectDisable=true,
-          ~buttonText="Select a Profile",
+          ~buttonText="Select profile account",
           ~fullLength=true,
           ~customButtonStyle="!rounded-lg",
           ~dropdownCustomWidth="!w-full",
@@ -233,12 +194,15 @@ module ProfileSelection = {
 }
 
 let inviteEmail = FormRenderer.makeFieldInfo(
-  ~label="Enter email(s)",
+  ~label="Email Addresses",
   ~name="email_list",
   ~customInput=(~input, ~placeholder as _) => {
     let showPlaceHolder = input.value->LogicUtils.getArrayFromJson([])->Array.length === 0
     <PillInput
-      name="email_list" placeholder={showPlaceHolder ? "Eg: abc.sa@wise.com" : ""} singleLine=true
+      roundedPills=true
+      name="email_list"
+      placeholder={showPlaceHolder ? "Eg: abc.sa@wise.com" : ""}
+      singleLine=true
     />
   },
   ~isRequired=true,

@@ -40,6 +40,7 @@ let make = (
   ~children,
   ~onSubmit=defaultSubmit,
   ~initialValues=?,
+  ~keepDirtyOnReinitialize=?,
   ~validate=?,
   ~formClass="",
   ~submitOnEnter=false,
@@ -47,6 +48,7 @@ let make = (
   <ReactFinalForm.Form
     subscription=ReactFinalForm.subscribeToValues
     ?initialValues
+    ?keepDirtyOnReinitialize
     onSubmit
     ?validate
     render={({handleSubmit}) =>
