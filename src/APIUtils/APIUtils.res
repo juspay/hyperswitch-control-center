@@ -1867,6 +1867,30 @@ let useGetURL = () => {
             Default(`${observabilityAlertsBaseURL}/occurrences/${occurrenceId}`)
           | _ => Default("")
           }
+        | #ALERT_ACTIONS_LIST =>
+          switch methodType {
+          | Get =>
+            switch queryParameters {
+            | Some(queryParams) =>
+              Default(`${observabilityAlertsBaseURL}/actions/list?${queryParams}`)
+            | None => Default("")
+            }
+          | _ => Default("")
+          }
+        | #ALERT_ACTION_CREATE =>
+          switch methodType {
+          | Post => Default(`${observabilityAlertsBaseURL}/actions`)
+          | _ => Default("")
+          }
+        | #ALERT_ACTION_UPDATE =>
+          switch methodType {
+          | Post =>
+            switch id {
+            | Some(actionId) => Default(`${observabilityAlertsBaseURL}/actions/${actionId}`)
+            | None => Default("")
+            }
+          | _ => Default("")
+          }
         | #NONE => Default("")
         }
       | MONITORING_SESSION =>
