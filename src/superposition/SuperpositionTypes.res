@@ -136,6 +136,20 @@ type auditColType =
   | UserCol
   | ChangedKeysCol
 
+type auditLogPage = {
+  auditLogs: array<auditLog>,
+  skippedCount: int,
+  totalItems: int,
+  totalPages: int,
+}
+
+type auditLogPagination = {
+  loadedPages: int,
+  totalPages: int,
+  totalItems: int,
+  skippedCount: int,
+}
+
 type modalState =
   | Closed
   | EditRow(configRow)
@@ -155,7 +169,7 @@ type superpositionApi = {
     ~changeReason: string,
   ) => promise<unit>,
   removeKeys: (~context: context, ~keys: array<string>, ~changeReason: string) => promise<unit>,
-  listAuditLogs: unit => promise<array<auditLog>>,
+  listAuditLogs: (~page: int) => promise<auditLogPage>,
 }
 
 type configsPage = {

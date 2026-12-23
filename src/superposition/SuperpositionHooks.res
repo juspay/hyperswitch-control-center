@@ -131,16 +131,21 @@ let useSuperpositionApi = (): superpositionApi => {
     }
   }
 
-  let listAuditLogs = async () => {
+  let listAuditLogs = async (~page) => {
     let response = await request(
       ~path="audit",
       ~method=Get,
-      ~query=`count=${auditLogFetchLimit->Int.toString}&page=1&sort_by=desc&${scope->getDimensionQuery}`,
+      ~query=`count=${auditLogPageSize->Int.toString}&page=${page->Int.toString}&sort_by=desc&${scope->getDimensionQuery}`,
     )
-    response
-    ->getListFromResponse
-    ->Array.map(parseAuditLog)
-    ->Array.filter(log => !(log->isNoOpAuditUpdate))
+    let responseDict = response->getDictFromJsonObject
+    let fetchedLogs = response->getListFromResponse->Array.map(parseAuditLog)
+    let auditLogs = fetchedLogs->Array.filter(log => !(log->isNoOpAuditUpdate))
+    {
+      auditLogs,
+      skippedCount: fetchedLogs->Array.length - auditLogs->Array.length,
+      totalItems: responseDict->getInt("total_items", fetchedLogs->Array.length),
+      totalPages: responseDict->getInt("total_pages", page),
+    }
   }
 
   {loadConfigs, loadSpecializations, explain, putContext, removeKeys, listAuditLogs}

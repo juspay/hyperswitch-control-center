@@ -46,7 +46,7 @@ let isConfigured = () =>
     configs.organization_id->isNonEmptyString && configs.workspace->isNonEmptyString
   )
 
-let auditLogFetchLimit = 100
+let auditLogPageSize = 50
 
 let getDimensionDisplayName = name =>
   switch scopeDimensionEntities->Array.find(entity => (entity :> string) == name) {
