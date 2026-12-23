@@ -32,7 +32,7 @@ let appendDashboardPath = (~url) => {
   switch dashboardBasePath {
   | Some(dashboardBaseUrl) => {
       let path = `${dashboardBaseUrl}${url->appendTrailingSlash}`
-      url->String.length > 0 && isPathWithinDashboard(~path, ~dashboardBaseUrl)
+      url->LogicUtils.isNonEmptyString && isPathWithinDashboard(~path, ~dashboardBaseUrl)
         ? path
         : dashboardBaseUrl
     }
