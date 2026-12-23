@@ -113,6 +113,10 @@ let keyExtractorForMerchantid = item => {
   dict->getString("merchant_id", "")
 }
 
+let safeRedirectPathRegex = %re("/^\/(?![\/\\])[A-Za-z0-9._~!$&'()*+,;=:@%\-\/]*(\?\S*)?$/")
+
+let getSafeRedirectPath = path => RegExp.test(safeRedirectPathRegex, path) ? path : ""
+
 let userSwitch = (~ompData: array<string>, ~path) => {
   let data = {
     orgId: ompData->Array.get(0),
