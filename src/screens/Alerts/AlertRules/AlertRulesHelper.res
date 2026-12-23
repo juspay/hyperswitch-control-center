@@ -555,7 +555,7 @@ module RuleMetricCard = {
           onClick={_ => onRefresh()}
         />
       </div>}>
-      <div className="h-458-px">
+      <div className="h-30-rem">
         <PageLoaderWrapper
           screenState
           customLoader={<Shimmer styleClass="w-full h-full rounded-xl" />}
