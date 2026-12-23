@@ -86,7 +86,7 @@ let make = (~ruleId) => {
   }
 
   let saveOrder = () => {
-    let (temporaryUpdates, finalUpdates) = orderedActions->getReorderUpdates
+    let (temporaryUpdates, finalUpdates) = orderedActions->getReorderPriorities
     runUpdates(async () => {
       await applyUpdates(temporaryUpdates->getPriorityUpdates)
       await applyUpdates(finalUpdates->getPriorityUpdates)
@@ -114,6 +114,8 @@ let make = (~ruleId) => {
     setShowActionModal(_ => true)
   }
 
+  let rowButtonState: Button.buttonState = isSaving || isOrderChanged ? Disabled : Normal
+
   let keyExtractor = (index, action: alertAction, isDragging, _) =>
     <ActionCard
       action
@@ -126,7 +128,7 @@ let make = (~ruleId) => {
           text="Edit"
           buttonType=Secondary
           buttonSize=Small
-          buttonState={isSaving || isOrderChanged ? Disabled : Normal}
+          buttonState=rowButtonState
           onClick={_ => openActionModal(Some(action))}
         />
         <ACLButton
@@ -134,7 +136,7 @@ let make = (~ruleId) => {
           text={action.status === Active ? "Pause" : "Resume"}
           buttonType=Secondary
           buttonSize=Small
-          buttonState={isSaving || isOrderChanged ? Disabled : Normal}
+          buttonState=rowButtonState
           onClick={_ => action->setStatus(action.status === Active ? Inactive : Active)}
         />
         <ACLButton
@@ -142,7 +144,7 @@ let make = (~ruleId) => {
           text="Delete"
           buttonType=Secondary
           buttonSize=Small
-          buttonState={isSaving || isOrderChanged ? Disabled : Normal}
+          buttonState=rowButtonState
           onClick={_ => action->confirmDelete}
         />
       </div>}
@@ -208,9 +210,7 @@ let make = (~ruleId) => {
           />
           <RenderIf condition=showDeleted>
             {deletedActions
-            ->Array.map(action =>
-              <ActionCard key={`${action.id}-${action.version->Int.toString}`} action />
-            )
+            ->Array.map(action => <ActionCard key=action.id action />)
             ->React.array}
           </RenderIf>
         </div>

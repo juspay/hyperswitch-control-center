@@ -24,7 +24,7 @@ let matchOperatorFromString = op =>
   | _ => Equals
   }
 
-let actionStatusLabel = status =>
+let getActionStatusLabel = status =>
   switch status {
   | Archived => "Deleted"
   | Active | Inactive => (status :> string)->snakeToTitle
@@ -44,7 +44,7 @@ let getStatusUpdateMessage = status =>
   | Archived => "Action deleted"
   }
 
-let actionStatusLabelColor = (status): TableUtils.labelColor =>
+let getActionStatusLabelColor = (status): TableUtils.labelColor =>
   switch status {
   | Active => LabelGreen
   | Inactive => LabelGray
@@ -56,8 +56,6 @@ let itemToObjMapper = (dict): alertAction => {
   let destination = config->getDictfromDict("destination")
   {
     id: dict->getString("id", ""),
-    version: dict->getInt("version", 0),
-    ruleId: dict->getString("rule_id", ""),
     actionType: config->getString("alert_action_type", "")->actionTypeFromString,
     status: dict->getString("status", "")->actionStatusFromString,
     priority: dict->getInt("priority", 0),
@@ -107,7 +105,7 @@ let getDeletedActions = (actions: array<alertAction>) =>
 let hasOrderChanged = (~orderedActions: array<alertAction>, ~liveActions: array<alertAction>) =>
   orderedActions->Array.map(action => action.id) != liveActions->Array.map(action => action.id)
 
-let getReorderUpdates = (orderedActions: array<alertAction>) => {
+let getReorderPriorities = (orderedActions: array<alertAction>) => {
   let targets =
     orderedActions->Array.mapWithIndex((action, index) => (
       action,
@@ -160,14 +158,14 @@ let matchOperatorOptions: array<SelectBox.dropdownOption> = [Equals, NotEquals, 
   value: (op :> string),
 })
 
-let actionInitialValues =
+let createActionInitialValues =
   [
     ("alert_action_type", (Notification :> string)->JSON.Encode.string),
     ("provider", (Slack :> string)->JSON.Encode.string),
     ("match_rules", []->JSON.Encode.array),
   ]->getJsonFromArrayOfJson
 
-let getActionFormInitialValues = (action: alertAction) =>
+let getEditActionInitialValues = (action: alertAction) =>
   [
     ("alert_action_type", (action.actionType :> string)->JSON.Encode.string),
     ("provider", action.provider->JSON.Encode.string),
@@ -196,20 +194,6 @@ let getNextActionPriority = (actions: array<alertAction>) =>
   ->Array.reduce(0, (highest, action) => Math.Int.max(highest, action.priority)) +
     actionPriorityStep
 
-let getMatchRulesJson = dict =>
-  dict
-  ->getArrayFromDict("match_rules", [])
-  ->Array.map(json => json->getDictFromJsonObject)
-  ->Array.filter(ruleDict => ruleDict->getString("key", "")->String.trim->isNonEmptyString)
-  ->Array.map(ruleDict =>
-    [
-      ("key", ruleDict->getString("key", "")->String.trim->JSON.Encode.string),
-      ("op", ruleDict->getString("op", (Equals :> string))->JSON.Encode.string),
-      ("value", ruleDict->getString("value", "")->String.trim->JSON.Encode.string),
-    ]->getJsonFromArrayOfJson
-  )
-  ->JSON.Encode.array
-
 let getActionConfig = dict => {
   let actionType = dict->getString("alert_action_type", "")->actionTypeFromString
   let typeFields = switch actionType {
@@ -236,7 +220,21 @@ let getActionConfig = dict => {
   }
   [
     ("alert_action_type", (actionType :> string)->JSON.Encode.string),
-    ("match_rules", dict->getMatchRulesJson),
+    (
+      "match_rules",
+      dict
+      ->getArrayFromDict("match_rules", [])
+      ->Array.map(json => json->getDictFromJsonObject)
+      ->Array.filter(ruleDict => ruleDict->getString("key", "")->String.trim->isNonEmptyString)
+      ->Array.map(ruleDict =>
+        [
+          ("key", ruleDict->getString("key", "")->String.trim->JSON.Encode.string),
+          ("op", ruleDict->getString("op", (Equals :> string))->JSON.Encode.string),
+          ("value", ruleDict->getString("value", "")->String.trim->JSON.Encode.string),
+        ]->getJsonFromArrayOfJson
+      )
+      ->JSON.Encode.array,
+    ),
   ]
   ->Array.concat(typeFields)
   ->getJsonFromArrayOfJson

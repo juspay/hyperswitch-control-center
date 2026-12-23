@@ -25,8 +25,6 @@ type matchRule = {
 
 type alertAction = {
   id: string,
-  version: int,
-  ruleId: string,
   actionType: alertActionType,
   status: alertActionStatus,
   priority: int,

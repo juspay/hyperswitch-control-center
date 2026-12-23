@@ -39,7 +39,8 @@ module ActionCard = {
         </span>
       </div>
       <TableUtils.LabelCell
-        labelColor={action.status->actionStatusLabelColor} text={action.status->actionStatusLabel}
+        labelColor={action.status->getActionStatusLabelColor}
+        text={action.status->getActionStatusLabel}
       />
       actionButtons
     </div>
@@ -224,7 +225,7 @@ module MatchRuleRows = {
               field={prefix->matchRuleValueField} fieldWrapperClass="flex-1"
             />
             <Icon
-              name="close"
+              name="nd-cross"
               size=16
               className="text-nd_gray-400 cursor-pointer shrink-0"
               onClick={_ => setMatchRules(matchRules->Array.filterWithIndex((_, i) => i !== index))}
@@ -313,7 +314,10 @@ module ActionFormModal = {
         key={action->mapOptionOrDefault("new", action => action.id)}
         onSubmit
         validate=validateActionForm
-        initialValues={action->mapOptionOrDefault(actionInitialValues, getActionFormInitialValues)}>
+        initialValues={action->mapOptionOrDefault(
+          createActionInitialValues,
+          getEditActionInitialValues,
+        )}>
         <div className="flex flex-col gap-5 p-4 w-200 max-w-full">
           <ActionTypeCards isDisabled=isEdit />
           <ActionTypeFields />

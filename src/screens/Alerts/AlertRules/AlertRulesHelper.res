@@ -590,7 +590,7 @@ module RuleDetailsTabs = {
   @react.component
   let make = (~rule: alertRule) => {
     let tabs: array<Tabs.tab> = [
-      {title: "Actions", renderContent: () => <AlertRuleActions ruleId=rule.id />},
+      {title: "Actions", renderContent: () => <AlertActions ruleId=rule.id />},
       {title: "Occurrences", renderContent: () => <AlertOccurrences ruleId=rule.id />},
     ]
 
