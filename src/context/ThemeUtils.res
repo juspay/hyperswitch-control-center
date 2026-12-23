@@ -44,9 +44,6 @@ open LogicUtils
 let hexColorRegex = %re("/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/")
 let cssSizeRegex = %re("/^\d+(\.\d+)?(px|rem|em|%)$/")
 let fontFamilyRegex = %re("/^[a-zA-Z0-9 ,'\"_-]+$/")
-let themeAssetUrlRegex = %re("/^(https?:\/\/[^\s\\]+|\/(?![\/\\])[^\s\\]*)$/")
-
-let isValidThemeAssetUrl = url => RegExp.test(themeAssetUrlRegex, url)
 
 let parseThemeJson = (
   ~uiConfig: JSON.t,

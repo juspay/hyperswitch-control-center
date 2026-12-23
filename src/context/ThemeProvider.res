@@ -171,10 +171,7 @@ let make = (~children) => {
         if isNullJson(value) {
           Some(defaultVal)
         } else {
-          urlsDict
-          ->getString(key, existingVal->Option.getOr(defaultVal))
-          ->getNonEmptyString
-          ->Option.filter(ThemeUtils.isValidThemeAssetUrl)
+          urlsDict->getString(key, existingVal->Option.getOr(defaultVal))->getNonEmptyString
         }
       }
       let val = {
