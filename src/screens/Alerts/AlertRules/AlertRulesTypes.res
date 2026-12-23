@@ -76,7 +76,10 @@ type metricPoint = {
   value: float,
 }
 
-type metricSeries = {points: array<metricPoint>}
+type metricSeries = {
+  labels: array<dimension>,
+  points: array<metricPoint>,
+}
 
 type ruleDatapoints = {
   periodSeconds: int,

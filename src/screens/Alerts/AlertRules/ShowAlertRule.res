@@ -13,9 +13,7 @@ let make = (~id) => {
     try {
       let fetchedRule = await fetchRuleDetails(~id)
       setRule(_ => fetchedRule)
-      setScreenState(_ =>
-        fetchedRule.id->isNonEmptyString ? PageLoaderWrapper.Success : PageLoaderWrapper.Custom
-      )
+      setScreenState(_ => PageLoaderWrapper.Success)
     } catch {
     | Exn.Error(e) =>
       setScreenState(_ =>

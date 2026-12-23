@@ -254,6 +254,7 @@ let useGetURL = () => {
     let reconBaseURL = `hyperswitch-recon-engine`
     let offersBaseURL = `offers/dashboard`
     let alertsBaseURL = `observability-plane/alerts-manager/ui`
+    let observabilityAlertsBaseURL = `observability-plane/alerts`
 
     let endpoint: endpoint = switch entityName {
     | V1(entityNameType) =>
@@ -1832,38 +1833,38 @@ let useGetURL = () => {
           }
         | #ALERT_RULES_LIST =>
           switch methodType {
-          | Get => Default(`observability-plane/alerts/rules/list`)
+          | Get => Default(`${observabilityAlertsBaseURL}/rules/list`)
           | _ => Default("")
           }
         | #ALERT_RULE_DETAILS =>
           switch methodType {
           | Get | Put =>
             switch id {
-            | Some(ruleId) => Default(`observability-plane/alerts/rules/${ruleId}`)
+            | Some(ruleId) => Default(`${observabilityAlertsBaseURL}/rules/${ruleId}`)
             | None => Default("")
             }
           | _ => Default("")
           }
         | #ALERT_RULE_CREATE =>
           switch methodType {
-          | Post => Default(`observability-plane/alerts/rules`)
+          | Post => Default(`${observabilityAlertsBaseURL}/rules`)
           | _ => Default("")
           }
         | #ALERT_RULE_DATAPOINTS =>
           switch (methodType, id, queryParameters) {
           | (Get, Some(ruleId), Some(queryParams)) =>
-            Default(`observability-plane/alerts/rules/${ruleId}/datapoints?${queryParams}`)
+            Default(`${observabilityAlertsBaseURL}/rules/${ruleId}/datapoints?${queryParams}`)
           | _ => Default("")
           }
         | #ALERT_OCCURRENCES_LIST =>
           switch methodType {
-          | Post => Default(`observability-plane/alerts/occurrences/list`)
+          | Post => Default(`${observabilityAlertsBaseURL}/occurrences/list`)
           | _ => Default("")
           }
         | #ALERT_OCCURRENCE_DETAILS =>
           switch (methodType, id) {
           | (Get, Some(occurrenceId)) =>
-            Default(`observability-plane/alerts/occurrences/${occurrenceId}`)
+            Default(`${observabilityAlertsBaseURL}/occurrences/${occurrenceId}`)
           | _ => Default("")
           }
         | #NONE => Default("")

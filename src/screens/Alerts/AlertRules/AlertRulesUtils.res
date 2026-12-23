@@ -487,7 +487,7 @@ let getPeriodLabel = period =>
     `${period->Int.toString} sec`
   }
 
-let getRuleReadsText = (rule: alertRule) => {
+let getRuleReadsText = (rule: alertRule, ~period) => {
   let source = switch rule.datasource {
   | GrafanaLoki => ["LogQL"]
   | GrafanaCloudwatch | UnknownDatasource => [
@@ -497,7 +497,7 @@ let getRuleReadsText = (rule: alertRule) => {
     ]
   }
   source
-  ->Array.concat([`${rule.periodSeconds->getPeriodLabel} period`])
+  ->Array.concat([`${period->getPeriodLabel} period`])
   ->Array.filter(isNonEmptyString)
   ->Array.joinWith(" · ")
 }
@@ -522,14 +522,11 @@ let ruleDatapointsMapper = (json): ruleDatapoints => {
     series: dict
     ->getJsonObjectFromDict("series")
     ->getArrayDataFromJson((seriesDict): metricSeries => {
+      labels: seriesDict->getDictfromDict("labels")->keyValuePairsMapper,
       points: seriesDict->getJsonObjectFromDict("points")->getArrayDataFromJson(metricPointMapper),
     }),
   }
 }
-
-external nullableValues: array<Nullable.t<float>> => array<float> = "%identity"
-
-let valueChartColor = "#1C6DEA"
 
 let cloudwatchTimePresets: array<metricTimePreset> = [
   {id: "last_5_minutes", label: "Last 5 minutes", minutes: 5.0},
@@ -665,17 +662,6 @@ let metricTooltipFormatter = (~categories) => {
   )->LineGraphTypes.asTooltipPointFormatter
 }
 
-let getMetricCaption = (~rule: alertRule, ~period) => {
-  let metricText = switch rule.datasource {
-  | GrafanaCloudwatch => [rule.metricName, (rule.statistic :> string)]
-  | GrafanaLoki | UnknownDatasource => []
-  }
-  metricText
-  ->Array.concat([`${period->getPeriodLabel} period`])
-  ->Array.filter(isNonEmptyString)
-  ->Array.joinWith(" · ")
-}
-
 let getPeriodMilliseconds = period => period->Int.toFloat *. 1000.0
 
 let getMetricGrid = ({startTime, endTime, datapoints}: metricChartData) => {
@@ -691,54 +677,63 @@ let getMetricGrid = ({startTime, endTime, datapoints}: metricChartData) => {
   }
 }
 
-let getGridIndex = (~grid, ~period, time) =>
-  Math.round(
-    (time -. grid->getValueFromArray(0, 0.0)) /. period->getPeriodMilliseconds,
-  )->Float.toInt
+let getSeriesValues = (~grid, ~period, ~series: array<metricSeries>) =>
+  series->Array.map(metricSeries => {
+    let valuesByIndex =
+      metricSeries.points
+      ->Array.map(point => (
+        Math.round(
+          (point.timestamp->Date.fromString->Date.getTime -. grid->getValueFromArray(0, 0.0)) /.
+            period->getPeriodMilliseconds,
+        )
+        ->Float.toInt
+        ->Int.toString,
+        point.value,
+      ))
+      ->Dict.fromArray
+    (
+      metricSeries.labels->isEmptyArray
+        ? "Value"
+        : metricSeries.labels
+          ->Array.map(label => `${label.key}=${label.value}`)
+          ->Array.joinWith(", "),
+      grid->Array.mapWithIndex((_, index) => valuesByIndex->Dict.get(index->Int.toString)),
+    )
+  })
 
-let getGridValues = (~grid, ~indexedValues: array<(int, float)>) => {
-  let valuesByIndex =
-    indexedValues
-    ->Array.map(((index, value)) => (index->Int.toString, value))
-    ->Dict.fromArray
-  grid->Array.mapWithIndex((_, index) => valuesByIndex->Dict.get(index->Int.toString))
-}
-
-let getFirstSeriesPoints = (datapoints: ruleDatapoints) =>
-  (datapoints.series->getValueFromArray(0, {points: []})).points
-
-let getMetricValues = (~grid, ~period, ~points: array<metricPoint>) =>
-  getGridValues(
-    ~grid,
-    ~indexedValues=points->Array.map(point => (
-      getGridIndex(~grid, ~period, point.timestamp->Date.fromString->Date.getTime),
-      point.value,
-    )),
-  )
-
-let countNoDataGaps = (values: array<option<float>>) =>
-  values
-  ->Array.filterWithIndex((value, index) =>
-    value->Option.isNone &&
-      (index == 0 || values->getValueFromArray(index - 1, None)->Option.isSome)
-  )
-  ->Array.length
-
-let getMetricSummaryText = gapCount =>
+let getMetricSummaryText = (~grid, ~seriesValues: array<(string, array<option<float>>)>) => {
+  let values =
+    grid->Array.mapWithIndex((_, index) =>
+      seriesValues->Array.findMap(((_, values)) => values->getValueFromArray(index, None))
+    )
+  let lastIndex =
+    values->Array.length - 1 - values->Array.toReversed->Array.findIndex(Option.isSome)
+  let gapCount =
+    values
+    ->Array.filterWithIndex((value, index) =>
+      index < lastIndex &&
+      value->Option.isNone &&
+      values->getValueFromArray(index - 1, None)->Option.isSome
+    )
+    ->Array.length
   `${gapCount->Int.toString} ${pluralize(~count=gapCount, ~singular="no-data gap")} in this range`
+}
 
 let toChartData = (values: array<option<float>>) =>
   values
   ->Array.map(value => value->mapOptionOrDefault(Nullable.null, Nullable.make))
-  ->nullableValues
+  ->Identity.arrayOfNullableFloatToArrayOfFloat
 
-let getMetricGraphOptions = (~rule: alertRule, ~grid, ~values, ~formatDate) => {
-  let valueSeries: LineGraphTypes.dataObj = {
+let getMetricGraphOptions = (~rule: alertRule, ~grid, ~seriesValues, ~formatDate) => {
+  let valueSeries = seriesValues->Array.mapWithIndex((
+    (name, values),
+    index,
+  ): LineGraphTypes.dataObj => {
     showInLegend: true,
-    name: "Value",
+    name,
     data: values->toChartData,
-    color: valueChartColor,
-  }
+    color: index->NewAnalyticsUtils.getColor,
+  })
   let thresholdSeries =
     rule.severities
     ->getEnabledThresholds
@@ -753,7 +748,7 @@ let getMetricGraphOptions = (~rule: alertRule, ~grid, ~values, ~formatDate) => {
     chartHeight: LineGraphTypes.DefaultHeight,
     chartLeftSpacing: LineGraphTypes.DefaultLeftSpacing,
     categories,
-    data: [valueSeries]->Array.concat(thresholdSeries),
+    data: valueSeries->Array.concat(thresholdSeries),
     title: {text: ""},
     yAxisMaxValue: None,
     yAxisMinValue: None,

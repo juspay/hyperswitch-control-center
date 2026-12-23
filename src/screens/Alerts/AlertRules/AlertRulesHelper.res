@@ -430,7 +430,9 @@ module RuleSummary = {
             "",
           )}
         />
-        <AlertDetailRow label="Reads" stacked=true cell={Text(rule->getRuleReadsText)} />
+        <AlertDetailRow
+          label="Reads" stacked=true cell={Text(rule->getRuleReadsText(~period=rule.periodSeconds))}
+        />
         {[Datasource, Region, Interval, NextRunAt]
         ->Array.map(colType =>
           <AlertDetailRow
@@ -451,8 +453,8 @@ module RuleSummary = {
 
 module MetricTimeRangePicker = {
   @react.component
-  let make = (~rule: alertRule, ~window, ~setWindow, ~setRelativeMinutes) => {
-    let (startTime, endTime) = window
+  let make = (~rule: alertRule, ~timeWindow, ~setTimeWindow, ~setRelativeMinutes, ~isDisabled) => {
+    let (startTime, endTime) = timeWindow
     let presets = rule->getRuleTimePresets
     let customPresets =
       presets->Array.map(preset =>
@@ -461,18 +463,21 @@ module MetricTimeRangePicker = {
         ) => ((now->Date.getTime -. preset.minutes *. 60000.0)->Date.fromTime, now))
       )
     let onChange = (range: DateRangePickerBinding.dateRange) => {
-      let selectedWindow = (
+      let selectedTimeWindow = (
         range.startDate->Date.getTime,
         range.endDate->Option.getOr(range.startDate)->Date.getTime,
       )
-      setRelativeMinutes(_ => selectedWindow->getRelativeMinutes(~presets, ~selectedAt=Date.now()))
-      setWindow(_ => selectedWindow)
+      setRelativeMinutes(_ =>
+        selectedTimeWindow->getRelativeMinutes(~presets, ~selectedAt=Date.now())
+      )
+      setTimeWindow(_ => selectedTimeWindow)
     }
 
     <DateRangePickerBinding
       value={startDate: startTime->Date.fromTime, endDate: Some(endTime->Date.fromTime)}
       onChange
       showDateTimePicker=true
+      isDisabled
       disableFutureDates=true
       customPresets
       maxRangeDays=?{rule->getMetricMaxRangeDays}
@@ -490,15 +495,18 @@ module RuleMetricCard = {
     let isoStringToCustomTimeZone = TimeZoneHook.useIsoStringToCustomTimeZoneInFloat()
     let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
     let (chartData, setChartData) = React.useState(_ => defaultMetricChartData)
-    let (window, setWindow) = React.useState(_ => rule->getDefaultMetricMinutes->getMetricWindow)
+    let (timeWindow, setTimeWindow) = React.useState(_ =>
+      rule->getDefaultMetricMinutes->getMetricWindow
+    )
     let (relativeMinutes, setRelativeMinutes) = React.useState(_ => Some(
       rule->getDefaultMetricMinutes,
     ))
-    let onRefresh = () => setWindow(window => window->getRefreshedWindow(~relativeMinutes))
+    let onRefresh = () =>
+      setTimeWindow(timeWindow => timeWindow->getRefreshedWindow(~relativeMinutes))
 
-    let getMetric = async (~isActive) => {
+    let getMetric = async () => {
       setScreenState(_ => PageLoaderWrapper.Loading)
-      let (startTime, endTime) = window
+      let (startTime, endTime) = timeWindow
       try {
         let url = getURL(
           ~entityName=V1(ALERTS),
@@ -508,50 +516,44 @@ module RuleMetricCard = {
           ~queryParameters=Some(getDatapointsQueryParams(~startTime, ~endTime)),
         )
         let response = await fetchDetails(url)
-        if isActive.contents {
-          setChartData(_ => {startTime, endTime, datapoints: response->ruleDatapointsMapper})
-          setScreenState(_ => PageLoaderWrapper.Success)
-        }
+        setChartData(_ => {startTime, endTime, datapoints: response->ruleDatapointsMapper})
+        setScreenState(_ => PageLoaderWrapper.Success)
       } catch {
       | Exn.Error(e) =>
-        if isActive.contents {
-          setScreenState(_ => PageLoaderWrapper.Error(
-            e->getAlertRuleErrorMessage(~fallback="Failed to fetch the metric"),
-          ))
-        }
+        setScreenState(_ => PageLoaderWrapper.Error(
+          e->getAlertRuleErrorMessage(~fallback="Failed to fetch the metric"),
+        ))
       }
     }
 
     React.useEffect(() => {
-      let isActive = ref(true)
-      getMetric(~isActive)->ignore
-      Some(() => isActive := false)
-    }, (rule.id, window))
+      getMetric()->ignore
+      None
+    }, (rule.id, timeWindow))
 
     let period = chartData.datapoints.periodSeconds
-    let grid = React.useMemo1(() => chartData->getMetricGrid, [chartData])
-    let points = chartData.datapoints->getFirstSeriesPoints
-    let values = React.useMemo3(
-      () => getMetricValues(~grid, ~period, ~points),
-      (grid, period, points),
+    let grid = chartData->getMetricGrid
+    let series = chartData.datapoints.series
+    let seriesValues = getSeriesValues(~grid, ~period, ~series)
+    let isLoading = screenState === PageLoaderWrapper.Loading
+    let hasMetricPoints = series->Array.some(metricSeries => metricSeries.points->isNonEmptyArray)
+    let chartOptions = getMetricGraphOptions(~rule, ~grid, ~seriesValues, ~formatDate=timestamp =>
+      timestamp
+      ->isoStringToCustomTimeZone
+      ->TimeZoneHook.formattedDateTimeFloat("DD MMM, hh:mm A")
     )
-
-    let chartOptions = React.useMemo4(() =>
-      getMetricGraphOptions(~rule, ~grid, ~values, ~formatDate=timestamp =>
-        timestamp
-        ->isoStringToCustomTimeZone
-        ->TimeZoneHook.formattedDateTimeFloat("DD MMM, hh:mm A")
-      )
-    , (rule, grid, values, isoStringToCustomTimeZone))
 
     <Card
       title="Metric"
       titleRight={<div className="flex items-center gap-3 shrink-0">
-        <MetricTimeRangePicker rule window setWindow setRelativeMinutes />
+        <MetricTimeRangePicker
+          rule timeWindow setTimeWindow setRelativeMinutes isDisabled=isLoading
+        />
         <Button
           text="Refresh"
           buttonType=Secondary
           leftIcon={CustomIcon(<Icon name="sync" size=14 />)}
+          buttonState={isLoading ? Disabled : Normal}
           onClick={_ => onRefresh()}
         />
       </div>}>
@@ -563,17 +565,17 @@ module RuleMetricCard = {
           <div className="h-full flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <span className={`${body.sm.regular} text-nd_gray-500`}>
-                {getMetricCaption(~rule, ~period)->React.string}
+                {rule->getRuleReadsText(~period)->React.string}
               </span>
               <span className={`${body.md.medium} text-nd_gray-700`}>
-                {values->countNoDataGaps->getMetricSummaryText->React.string}
+                {getMetricSummaryText(~grid, ~seriesValues)->React.string}
               </span>
             </div>
             <div className="flex-1 min-h-0 flex flex-col justify-center">
-              <RenderIf condition={points->isEmptyArray}>
+              <RenderIf condition={!hasMetricPoints}>
                 <NewAnalyticsHelper.NoData height="h-80" message="No datapoints in this range" />
               </RenderIf>
-              <RenderIf condition={points->isNonEmptyArray}>
+              <RenderIf condition=hasMetricPoints>
                 <LineGraph options=chartOptions />
               </RenderIf>
             </div>

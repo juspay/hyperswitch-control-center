@@ -20,9 +20,7 @@ let make = (~id) => {
     try {
       let rule = await fetchRuleDetails(~id)
       setInitialValues(_ => rule->alertRuleFormInitialValues)
-      setScreenState(_ =>
-        rule.id->isNonEmptyString ? PageLoaderWrapper.Success : PageLoaderWrapper.Custom
-      )
+      setScreenState(_ => PageLoaderWrapper.Success)
     } catch {
     | Exn.Error(e) =>
       setScreenState(_ =>
