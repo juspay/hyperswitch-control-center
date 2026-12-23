@@ -15,6 +15,7 @@ type alertActionStatus =
 type matchOperator =
   | @as("eq") Equals
   | @as("ne") NotEquals
+  | @as("regex") Regex
 
 type matchRule = {
   key: string,

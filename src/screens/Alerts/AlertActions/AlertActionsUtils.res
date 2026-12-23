@@ -20,6 +20,7 @@ let actionStatusFromString = status =>
 let matchOperatorFromString = op =>
   switch op {
   | "ne" => NotEquals
+  | "regex" => Regex
   | _ => Equals
   }
 
@@ -33,6 +34,7 @@ let matchOperatorSymbol = op =>
   switch op {
   | Equals => "="
   | NotEquals => "≠"
+  | Regex => "=~"
   }
 
 let getStatusUpdateMessage = status =>
@@ -149,7 +151,7 @@ let chatProviderOptions: array<SelectBox.dropdownOption> = [Slack, Xyne]->Array.
   value: (provider :> string),
 })
 
-let matchOperatorOptions: array<SelectBox.dropdownOption> = [Equals, NotEquals]->Array.map((
+let matchOperatorOptions: array<SelectBox.dropdownOption> = [Equals, NotEquals, Regex]->Array.map((
   op
 ): SelectBox.dropdownOption => {
   label: op->matchOperatorSymbol,
