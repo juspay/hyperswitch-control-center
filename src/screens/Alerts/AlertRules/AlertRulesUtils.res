@@ -338,8 +338,8 @@ let validateAlertRuleForm = values => {
   errors->JSON.Encode.object
 }
 
-let keyValuePairsToJson = (pairs: array<dimension>) =>
-  pairs->Array.map(label => (label.key, label.value->JSON.Encode.string))->getJsonFromArrayOfJson
+let getJsonObjectFromKeyValuePairs = (pairs: array<dimension>) =>
+  pairs->Array.map(pair => (pair.key, pair.value->JSON.Encode.string))->getJsonFromArrayOfJson
 
 let getAlertsConfiguration = (formValues: alertRuleFormValues) => {
   let commonQueryFields = [
@@ -350,7 +350,7 @@ let getAlertsConfiguration = (formValues: alertRuleFormValues) => {
   | GrafanaLoki =>
     commonQueryFields->Array.concat([
       ("expr", formValues.expr->JSON.Encode.string),
-      ("context", formValues.context->keyValuePairsToJson),
+      ("context", formValues.context->getJsonObjectFromKeyValuePairs),
     ])
   | _ =>
     commonQueryFields->Array.concat([
@@ -361,7 +361,7 @@ let getAlertsConfiguration = (formValues: alertRuleFormValues) => {
         "dimensions",
         formValues.dimensions
         ->Array.filter(dimension => dimension.key->isNonEmptyString)
-        ->keyValuePairsToJson,
+        ->getJsonObjectFromKeyValuePairs,
       ),
     ])
   }->Dict.fromArray
@@ -424,14 +424,6 @@ let getAlertRuleErrorMessage = (error, ~fallback) => {
   getErrorMessage(~message=errorMessage, ~error=err)
 }
 
-let keyValuesToJson = (labels: array<dimension>) =>
-  labels->Array.map(label =>
-    [
-      ("key", label.key->JSON.Encode.string),
-      ("value", label.value->JSON.Encode.string),
-    ]->getJsonFromArrayOfJson
-  )
-
 let alertRuleFormInitialValues = (rule: alertRule) =>
   [
     ("id", rule.id->JSON.Encode.string),
@@ -442,10 +434,20 @@ let alertRuleFormInitialValues = (rule: alertRule) =>
     ("region", rule.region->JSON.Encode.string),
     ("namespace", rule.namespace->JSON.Encode.string),
     ("metric_name", rule.metricName->JSON.Encode.string),
-    ("dimensions", rule.dimensions->keyValuesToJson->JSON.Encode.array),
+    (
+      "dimensions",
+      rule.dimensions
+      ->Array.map(dimension =>
+        [
+          ("key", dimension.key->JSON.Encode.string),
+          ("value", dimension.value->JSON.Encode.string),
+        ]->getJsonFromArrayOfJson
+      )
+      ->JSON.Encode.array,
+    ),
     ("statistic", (rule.statistic :> string)->JSON.Encode.string),
     ("expr", rule.expr->JSON.Encode.string),
-    ("context", rule.context->keyValuePairsToJson),
+    ("context", rule.context->getJsonObjectFromKeyValuePairs),
     ("period", rule.periodSeconds->JSON.Encode.int),
     ("end_offset_seconds", rule.endOffsetSeconds->JSON.Encode.int),
     ("no_data_state", (rule.noDataState :> string)->JSON.Encode.string),
