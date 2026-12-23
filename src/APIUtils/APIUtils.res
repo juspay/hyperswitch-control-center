@@ -1845,6 +1845,17 @@ let useGetURL = () => {
           | Post => Default(`observability-plane/alerts/rules`)
           | _ => Default("")
           }
+        | #ALERT_RULE_UPDATE =>
+          switch (methodType, id) {
+          | (Put, Some(ruleId)) => Default(`observability-plane/alerts/rules/${ruleId}`)
+          | _ => Default("")
+          }
+        | #ALERT_RULE_DATAPOINTS =>
+          switch (methodType, id, queryParameters) {
+          | (Get, Some(ruleId), Some(queryParams)) =>
+            Default(`observability-plane/alerts/rules/${ruleId}/datapoints?${queryParams}`)
+          | _ => Default("")
+          }
         | #ALERT_OCCURRENCES_LIST =>
           switch methodType {
           | Post => Default(`observability-plane/alerts/occurrences/list`)

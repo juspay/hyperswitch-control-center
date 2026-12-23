@@ -1,7 +1,6 @@
 open AlertRulesHelper
 open AlertRulesUtils
 open LogicUtils
-open Typography
 
 @react.component
 let make = () => {
@@ -20,9 +19,10 @@ let make = () => {
       goToRulesList()
     } catch {
     | Exn.Error(e) =>
-      let err = Exn.message(e)->Option.getOr("Failed to create the alert rule")
-      let errorMessage = err->safeParse->getDictFromJsonObject->getString("message", "")
-      showToast(~message=getErrorMessage(~message=errorMessage, ~error=err), ~toastType=ToastError)
+      showToast(
+        ~message=e->getAlertRuleErrorMessage(~fallback="Failed to create the alert rule"),
+        ~toastType=ToastError,
+      )
     }
     Nullable.null
   }
@@ -40,26 +40,7 @@ let make = () => {
       </div>
       <Form onSubmit validate=validateAlertRuleForm initialValues=alertRuleInitialValues>
         <div className="flex flex-col gap-6">
-          <AlertsHelper.Card title="Basics">
-            <FieldRow
-              fields=[ruleIdField, ruleNameField, intervalField, statusField]
-              columnsClass="md:grid-cols-4"
-            />
-          </AlertsHelper.Card>
-          <AlertsHelper.Card title="What to read">
-            <QueryFields />
-          </AlertsHelper.Card>
-          <AlertsHelper.Card title="Thresholds">
-            <div className={`${body.sm.regular} text-nd_gray-500`}>
-              {"Checked from SEV1 down. The first one crossed sets the severity."->React.string}
-            </div>
-            {allSeverities
-            ->Array.map(severity => <SeverityThresholdFields key={(severity :> string)} severity />)
-            ->React.array}
-          </AlertsHelper.Card>
-          <AlertsHelper.Card title="When there's no data">
-            <NoDataFields />
-          </AlertsHelper.Card>
+          <AlertRuleFormSections isRuleIdDisabled=false />
           <div className="flex justify-end gap-4">
             <Button text="Cancel" buttonType=Secondary onClick={_ => goToRulesList()} />
             <FormRenderer.SubmitButton

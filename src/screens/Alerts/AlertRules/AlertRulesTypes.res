@@ -8,17 +8,6 @@ type datasource =
   | @as("grafana_loki") GrafanaLoki
   | @as("unknown") UnknownDatasource
 
-type alertRule = {
-  id: string,
-  name: string,
-  status: ruleStatus,
-  datasource: datasource,
-  region: string,
-  intervalSeconds: int,
-  nextRunAt: string,
-  lastModifiedAt: string,
-}
-
 type colType =
   | RuleId
   | RuleName
@@ -60,6 +49,40 @@ type severityThreshold = {
   description: string,
 }
 
+type alertRule = {
+  id: string,
+  name: string,
+  status: ruleStatus,
+  datasource: datasource,
+  region: string,
+  intervalSeconds: int,
+  nextRunAt: string,
+  lastModifiedAt: string,
+  severities: array<(severity, severityThreshold)>,
+  namespace: string,
+  metricName: string,
+  statistic: statistic,
+  dimensions: array<dimension>,
+  expr: string,
+  context: array<dimension>,
+  periodSeconds: int,
+  endOffsetSeconds: int,
+  noDataState: noDataState,
+  noDataSeverity: severity,
+}
+
+type metricPoint = {
+  timestamp: string,
+  value: float,
+}
+
+type metricSeries = {points: array<metricPoint>}
+
+type ruleDatapoints = {
+  periodSeconds: int,
+  series: array<metricSeries>,
+}
+
 type alertRuleFormValues = {
   id: string,
   name: string,
@@ -72,9 +95,24 @@ type alertRuleFormValues = {
   dimensions: array<dimension>,
   statistic: statistic,
   expr: string,
+  context: array<dimension>,
   period: option<int>,
   endOffsetSeconds: option<int>,
   severities: array<(severity, severityThreshold)>,
   noDataState: noDataState,
   noDataSeverity: severity,
+}
+
+type metricTimePreset = {
+  id: string,
+  label: string,
+  minutes: float,
+}
+
+type metricGranularity = [#one_minute | #five_minutes | #one_hour]
+
+type metricChartData = {
+  startTime: float,
+  endTime: float,
+  datapoints: ruleDatapoints,
 }
