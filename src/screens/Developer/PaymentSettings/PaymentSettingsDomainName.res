@@ -9,11 +9,11 @@ module PaymentLinkDomainFields = {
     let (showModal, setShowModal) = React.useState(_ => false)
     let (isDisabled, setDisabled) = React.useState(_ => true)
     let formState: ReactFinalForm.formState = ReactFinalForm.useFormState(
-      ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
+      ReactFinalForm.useFormSubscription(["initialValues"])->Nullable.make,
     )
 
     let paymentLinkConfigDict =
-      formState.values
+      formState.initialValues
       ->getDictFromJsonObject
       ->getDictfromDict("payment_link_config")
 
@@ -31,7 +31,7 @@ module PaymentLinkDomainFields = {
       setDisabled(_ => hasDomainConfig)
       setAllowEdit(_ => !hasDomainConfig)
       None
-    }, [])
+    }, [hasDomainConfig])
 
     <>
       <div className="flex flex-row justify-between items-center gap-6">
