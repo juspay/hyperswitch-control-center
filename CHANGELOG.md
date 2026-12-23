@@ -3,6 +3,21 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.23.0
+
+### Bug Fixes
+
+- **date-picker:** Validate typed dates and times in the blend date range picker ([#5874](https://github.com/juspay/hyperswitch-control-center/pull/5874)) ([`fbf29e8`](https://github.com/juspay/hyperswitch-control-center/commit/fbf29e8e315b1bf77b5386eb098d21cf5b580f27))
+- **payments:** Hide expand date range button on advanced search with no results ([#5882](https://github.com/juspay/hyperswitch-control-center/pull/5882)) ([`fe443aa`](https://github.com/juspay/hyperswitch-control-center/commit/fe443aa91db78081f0f3c6e84381502bea140315))
+
+### Refactors
+
+- **connectors:** Retire verification, automatic PayPal onboarding and sample data controls ([#5876](https://github.com/juspay/hyperswitch-control-center/pull/5876)) ([`914fcd1`](https://github.com/juspay/hyperswitch-control-center/commit/914fcd14a58304d6ada27d09dfa582bc3e5f5031))
+
+**Full Changelog:** [`2026.12.21.0...2026.12.23.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.21.0...2026.12.23.0)
+
+- - -
+
 ## 2026.12.21.0
 
 ### Features
