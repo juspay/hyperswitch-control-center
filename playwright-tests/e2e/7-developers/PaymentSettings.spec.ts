@@ -1718,17 +1718,21 @@ test.describe("Payment Settings", () => {
       );
     });
 
-    test("should edit saved values, then clear them and show Update on reload", async ({
+    test("should edit saved values, then clear them and keep Update visible", async ({
       page,
     }) => {
       const paymentSettings = new PaymentSettings(page);
 
-      const saveAndReload = async () => {
+      const save = async () => {
         await expect(paymentSettings.updateButton).toBeEnabled();
         await paymentSettings.clickUpdate();
         await expect(paymentSettings.detailsUpdatedToast).toBeVisible({
           timeout: 10000,
         });
+      };
+
+      const saveAndReload = async () => {
+        await save();
         await page.reload();
         await paymentSettings.paymentLinkTab.click();
       };
@@ -1771,15 +1775,23 @@ test.describe("Payment Settings", () => {
       await paymentSettings.fillPaymentLinkDomain("", "");
       await expect(paymentSettings.validUrlError).toHaveCount(0);
       await expect(paymentSettings.allowedDomainsError).toHaveCount(0);
-      await saveAndReload();
-      await expect(paymentSettings.domainNameInput).toHaveValue("", {
-        timeout: 10000,
-      });
-      await expect(paymentSettings.allowedDomainInput).toHaveValue("");
-      await expect(paymentSettings.editButton).toHaveCount(0);
-      await expect(paymentSettings.domainNameInput).toBeEditable();
-      await expect(paymentSettings.updateButton).toBeVisible();
-      await expect(paymentSettings.updateButton).toBeEnabled();
+
+      const expectClearedAndEditable = async () => {
+        await expect(paymentSettings.domainNameInput).toHaveValue("", {
+          timeout: 10000,
+        });
+        await expect(paymentSettings.allowedDomainInput).toHaveValue("");
+        await expect(paymentSettings.editButton).toHaveCount(0);
+        await expect(paymentSettings.domainNameInput).toBeEditable();
+        await expect(paymentSettings.updateButton).toBeVisible();
+        await expect(paymentSettings.updateButton).toBeEnabled();
+      };
+
+      await save();
+      await expectClearedAndEditable();
+      await page.reload();
+      await paymentSettings.paymentLinkTab.click();
+      await expectClearedAndEditable();
     });
 
     test("should show validation errors for each field", async ({ page }) => {

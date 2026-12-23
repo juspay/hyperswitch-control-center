@@ -19,8 +19,7 @@ module PaymentLinkDomainFields = {
 
     let hasDomainConfig =
       paymentLinkConfigDict->getString("domain_name", "")->String.trim->isNonEmptyString ||
-      paymentLinkConfigDict->getString("allowed_domains", "")->String.trim->isNonEmptyString ||
-      paymentLinkConfigDict->getArrayFromDict("allowed_domains", [])->isNonEmptyArray
+        paymentLinkConfigDict->getString("allowed_domains", "")->String.trim->isNonEmptyString
 
     let allowEditConfiguration = () => {
       setDisabled(_ => false)
@@ -119,7 +118,7 @@ let make = () => {
       let url = getURL(~entityName=V1(BUSINESS_PROFILE), ~methodType=Post, ~id=Some(profileId))
       let body = values->getPaymentLinkDomainPayload->JSON.Encode.object
       let _ = await updateDetails(url, body, Post)
-      fetchBusinessProfileFromId(~profileId=Some(profileId))->ignore
+      let _ = await fetchBusinessProfileFromId(~profileId=Some(profileId))
       mixpanelEvent(~eventName="payment_settings_payment_link_domain")
       showToast(~message=`Details updated`, ~toastType=ToastState.ToastSuccess)
       setScreenState(_ => PageLoaderWrapper.Success)
