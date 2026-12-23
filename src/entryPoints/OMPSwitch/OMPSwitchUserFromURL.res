@@ -58,7 +58,7 @@ let make = (~children) => {
           ~version=data.version,
         )
         mixpanelEvent(~eventName="switched_using_deep_link")
-        let url = decodeURIComponent(data.path->Option.getOr(""))->getSafeRedirectPath
+        let url = decodeURIComponent(data.path->Option.getOr(""))
         RescriptReactRouter.push(GlobalVars.appendDashboardPath(~url))
       | None => ()
       }
