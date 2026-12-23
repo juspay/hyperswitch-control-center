@@ -44,7 +44,7 @@ let make = (~id) => {
       let url = getURL(
         ~entityName=V1(ALERTS),
         ~methodType=Put,
-        ~alertsType=#ALERT_RULE_UPDATE,
+        ~alertsType=#ALERT_RULE_DETAILS,
         ~id=Some(id),
       )
       let body = values->getDictFromJsonObject->alertRuleFormValuesMapper->getAlertRuleUpdateBody

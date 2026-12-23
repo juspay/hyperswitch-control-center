@@ -571,7 +571,7 @@ module RuleMetricCard = {
             </div>
             <div className="flex-1 min-h-0 flex flex-col justify-center">
               <RenderIf condition={points->isEmptyArray}>
-                <NoDataFound message="No datapoints in this range" renderType={Painting} />
+                <NewAnalyticsHelper.NoData height="h-80" message="No datapoints in this range" />
               </RenderIf>
               <RenderIf condition={points->isNonEmptyArray}>
                 <LineGraph options=chartOptions />

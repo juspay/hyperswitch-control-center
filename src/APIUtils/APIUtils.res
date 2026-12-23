@@ -1836,18 +1836,17 @@ let useGetURL = () => {
           | _ => Default("")
           }
         | #ALERT_RULE_DETAILS =>
-          switch (methodType, id) {
-          | (Get, Some(ruleId)) => Default(`observability-plane/alerts/rules/${ruleId}`)
+          switch methodType {
+          | Get | Put =>
+            switch id {
+            | Some(ruleId) => Default(`observability-plane/alerts/rules/${ruleId}`)
+            | None => Default("")
+            }
           | _ => Default("")
           }
         | #ALERT_RULE_CREATE =>
           switch methodType {
           | Post => Default(`observability-plane/alerts/rules`)
-          | _ => Default("")
-          }
-        | #ALERT_RULE_UPDATE =>
-          switch (methodType, id) {
-          | (Put, Some(ruleId)) => Default(`observability-plane/alerts/rules/${ruleId}`)
           | _ => Default("")
           }
         | #ALERT_RULE_DATAPOINTS =>
