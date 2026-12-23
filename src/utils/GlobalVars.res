@@ -21,13 +21,20 @@ let appendTrailingSlash = url => {
   url->String.startsWith("/") ? url : `/${url}`
 }
 
+let isPathWithinDashboard = (~path, ~dashboardBaseUrl) => {
+  let resolvedUrl = Window.URL.make(path, Window.Location.origin)
+  let resolvedPath = resolvedUrl->Window.URL.pathname
+  resolvedUrl->Window.URL.origin === Window.Location.origin &&
+    (resolvedPath === dashboardBaseUrl || resolvedPath->String.startsWith(`${dashboardBaseUrl}/`))
+}
+
 let appendDashboardPath = (~url) => {
   switch dashboardBasePath {
-  | Some(dashboardBaseUrl) =>
-    if url->String.length === 0 {
-      dashboardBaseUrl
-    } else {
-      `${dashboardBaseUrl}${url->appendTrailingSlash}`
+  | Some(dashboardBaseUrl) => {
+      let path = `${dashboardBaseUrl}${url->appendTrailingSlash}`
+      url->LogicUtils.isNonEmptyString && isPathWithinDashboard(~path, ~dashboardBaseUrl)
+        ? path
+        : dashboardBaseUrl
     }
   | None => url
   }
