@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.23.1
+
+### Miscellaneous Tasks
+
+- **deps:** Bump papaparse to 5.7.2 ([#5888](https://github.com/juspay/hyperswitch-control-center/pull/5888)) ([`acfbcad`](https://github.com/juspay/hyperswitch-control-center/commit/acfbcada0ab002ebfd50619f3e2ae435ff8bedea))
+
+**Full Changelog:** [`2026.12.23.0...2026.12.23.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.23.0...2026.12.23.1)
+
+- - -
+
 ## 2026.12.23.0
 
 ### Bug Fixes
