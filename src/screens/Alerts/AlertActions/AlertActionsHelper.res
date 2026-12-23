@@ -129,7 +129,7 @@ let matchRuleValueField = prefix =>
 
 module ActionTypeCards = {
   @react.component
-  let make = () => {
+  let make = (~isDisabled) => {
     let actionTypeInput = ReactFinalForm.useField("alert_action_type").input
     let selectedType = actionTypeInput.value->getStringFromJson("")->actionTypeFromString
 
@@ -137,14 +137,19 @@ module ActionTypeCards = {
       {allActionTypes
       ->Array.map(actionType => {
         let isSelected = actionType == selectedType
+        let isCardDisabled = isDisabled && !isSelected
         <div
           key={(actionType :> string)}
-          className={`flex items-start gap-3 p-4 border rounded-xl cursor-pointer ${isSelected
+          className={`flex items-start gap-3 p-4 border rounded-xl ${isCardDisabled
+              ? "cursor-not-allowed opacity-50"
+              : "cursor-pointer"} ${isSelected
               ? "border-nd_primary_blue-500 bg-nd_primary_blue-50"
               : "border-nd_gray-150"}`}
           onClick={_ =>
-            actionTypeInput.onChange((actionType :> string)->Identity.stringToFormReactEvent)}>
-          <RadioIconAdapter isSelected />
+            if !isDisabled {
+              actionTypeInput.onChange((actionType :> string)->Identity.stringToFormReactEvent)
+            }}>
+          <RadioIconAdapter isSelected isDisabled=isCardDisabled />
           <div className="flex flex-col gap-1">
             <span className={`${body.md.semibold} text-nd_gray-800`}>
               {(actionType :> string)->snakeToTitle->React.string}
@@ -245,28 +250,52 @@ module MatchRuleRows = {
   }
 }
 
-module CreateActionModal = {
+module ActionFormModal = {
   @react.component
-  let make = (~ruleId, ~priority, ~showModal, ~setShowModal, ~onCreated) => {
+  let make = (
+    ~ruleId,
+    ~priority,
+    ~action: option<alertAction>,
+    ~showModal,
+    ~setShowModal,
+    ~onSaved,
+  ) => {
     open APIUtils
     let getURL = useGetURL()
     let updateDetails = useUpdateMethod(~showErrorToast=false)
     let showToast = ToastAdapter.useShowToast()
     let {email} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
+    let isEdit = action->Option.isSome
 
     let onSubmit = async (values, _) => {
       try {
-        let url = getURL(~entityName=V1(ALERTS), ~methodType=Post, ~alertsType=#ALERT_ACTION_CREATE)
-        let body = values->getActionCreateBody(~ruleId, ~userId=email, ~priority)
+        let (url, body) = switch action {
+        | Some(action) => (
+            getURL(
+              ~entityName=V1(ALERTS),
+              ~methodType=Post,
+              ~alertsType=#ALERT_ACTION_UPDATE,
+              ~id=Some(action.id),
+            ),
+            getActionUpdateBody(
+              ~userId=email,
+              ~fields=[("config", values->getDictFromJsonObject->getActionConfig)],
+            ),
+          )
+        | None => (
+            getURL(~entityName=V1(ALERTS), ~methodType=Post, ~alertsType=#ALERT_ACTION_CREATE),
+            values->getActionCreateBody(~ruleId, ~userId=email, ~priority),
+          )
+        }
         let _ = await updateDetails(url, body, Post)
-        showToast(~message="Action created", ~toastType=ToastSuccess)
+        showToast(~message=isEdit ? "Action updated" : "Action created", ~toastType=ToastSuccess)
         setShowModal(_ => false)
-        onCreated()
+        onSaved()
       } catch {
       | Exn.Error(e) =>
         showToast(
           ~message=e->AlertRulesUtils.getAlertRuleErrorMessage(
-            ~fallback="Failed to create the action",
+            ~fallback=isEdit ? "Failed to update the action" : "Failed to create the action",
           ),
           ~toastType=ToastError,
         )
@@ -277,20 +306,28 @@ module CreateActionModal = {
     <Modal
       showModal
       setShowModal
-      modalHeading="Create action"
+      modalHeading={isEdit ? "Edit action" : "Create action"}
       alignModal="justify-center"
       modalClass="mt-20 overflow-auto max-h-85-vh">
-      <Form onSubmit validate=validateActionForm initialValues=actionInitialValues>
+      <Form
+        key={action->mapOptionOrDefault("new", action => action.id)}
+        onSubmit
+        validate=validateActionForm
+        initialValues={action->mapOptionOrDefault(actionInitialValues, getActionFormInitialValues)}>
         <div className="flex flex-col gap-5 p-4 w-200 max-w-full">
-          <ActionTypeCards />
+          <ActionTypeCards isDisabled=isEdit />
           <ActionTypeFields />
           <MatchRuleRows />
-          <div className={`${body.sm.regular} text-nd_gray-500`}>
-            {"It is added at the end of the order. Drag it in the Actions list to change where it runs."->React.string}
-          </div>
+          <RenderIf condition={!isEdit}>
+            <div className={`${body.sm.regular} text-nd_gray-500`}>
+              {"It is added at the end of the order. Drag it in the Actions list to change where it runs."->React.string}
+            </div>
+          </RenderIf>
           <div className="flex justify-end gap-2 pt-3 border-t border-nd_gray-150">
             <Button text="Cancel" buttonType=Secondary onClick={_ => setShowModal(_ => false)} />
-            <FormRenderer.SubmitButton text="Create action" showToolTip=false />
+            <FormRenderer.SubmitButton
+              text={isEdit ? "Save changes" : "Create action"} showToolTip=false
+            />
           </div>
         </div>
       </Form>

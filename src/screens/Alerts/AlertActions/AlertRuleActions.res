@@ -20,7 +20,8 @@ let make = (~ruleId) => {
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
   let (isSaving, setIsSaving) = React.useState(_ => false)
   let (showDeleted, setShowDeleted) = React.useState(_ => false)
-  let (showCreateModal, setShowCreateModal) = React.useState(_ => false)
+  let (showActionModal, setShowActionModal) = React.useState(_ => false)
+  let (editingAction, setEditingAction) = React.useState(_ => None)
 
   let liveActions = actions->getLiveActions
   let deletedActions = actions->getDeletedActions
@@ -108,6 +109,11 @@ let make = (~ruleId) => {
       handleCancel: {text: "Cancel"},
     })
 
+  let openActionModal = action => {
+    setEditingAction(_ => action)
+    setShowActionModal(_ => true)
+  }
+
   let keyExtractor = (index, action: alertAction, isDragging, _) =>
     <ActionCard
       action
@@ -115,6 +121,14 @@ let make = (~ruleId) => {
       isDraggable={authorization !== CommonAuthTypes.NoAccess}
       isDragging
       actionButtons={<div className="flex gap-2">
+        <ACLButton
+          authorization
+          text="Edit"
+          buttonType=Secondary
+          buttonSize=Small
+          buttonState={isSaving || isOrderChanged ? Disabled : Normal}
+          onClick={_ => openActionModal(Some(action))}
+        />
         <ACLButton
           authorization
           text={action.status === Active ? "Pause" : "Resume"}
@@ -148,7 +162,7 @@ let make = (~ruleId) => {
             buttonSize=Small
             buttonState={isSaving ? Disabled : Normal}
             customButtonStyle="!w-fit shrink-0"
-            onClick={_ => setShowCreateModal(_ => true)}
+            onClick={_ => openActionModal(None)}
           />
         </RenderIf>
         <RenderIf condition=isOrderChanged>
@@ -201,12 +215,13 @@ let make = (~ruleId) => {
           </RenderIf>
         </div>
       </RenderIf>
-      <CreateActionModal
+      <ActionFormModal
         ruleId
         priority={actions->getNextActionPriority}
-        showModal=showCreateModal
-        setShowModal=setShowCreateModal
-        onCreated={() => getActions()->ignore}
+        action=editingAction
+        showModal=showActionModal
+        setShowModal=setShowActionModal
+        onSaved={() => getActions()->ignore}
       />
     </div>
   </PageLoaderWrapper>

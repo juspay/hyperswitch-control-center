@@ -34,5 +34,7 @@ type alertAction = {
   provider: string,
   channel: string,
   description: string,
+  startsAt: string,
+  endsAt: string,
   groupBy: array<string>,
 }

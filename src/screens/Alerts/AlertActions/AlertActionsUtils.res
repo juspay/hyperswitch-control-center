@@ -71,6 +71,8 @@ let itemToObjMapper = (dict): alertAction => {
     provider: destination->getString("provider", ""),
     channel: destination->getString("channel", ""),
     description: config->getString("description", ""),
+    startsAt: config->getString("starts_at", ""),
+    endsAt: config->getString("ends_at", ""),
     groupBy: config->getStrArrayFromDict("group_by", []),
   }
 }
@@ -163,6 +165,29 @@ let actionInitialValues =
     ("alert_action_type", (Notification :> string)->JSON.Encode.string),
     ("provider", (Slack :> string)->JSON.Encode.string),
     ("match_rules", []->JSON.Encode.array),
+  ]->getJsonFromArrayOfJson
+
+let getActionFormInitialValues = (action: alertAction) =>
+  [
+    ("alert_action_type", (action.actionType :> string)->JSON.Encode.string),
+    ("provider", action.provider->JSON.Encode.string),
+    ("channel", action.channel->JSON.Encode.string),
+    ("starts_at", action.startsAt->JSON.Encode.string),
+    ("ends_at", action.endsAt->JSON.Encode.string),
+    ("description", action.description->JSON.Encode.string),
+    ("group_by", action.groupBy->getJsonFromArrayOfString),
+    (
+      "match_rules",
+      action.matchRules
+      ->Array.map(rule =>
+        [
+          ("key", rule.key->JSON.Encode.string),
+          ("op", (rule.op :> string)->JSON.Encode.string),
+          ("value", rule.value->JSON.Encode.string),
+        ]->getJsonFromArrayOfJson
+      )
+      ->JSON.Encode.array,
+    ),
   ]->getJsonFromArrayOfJson
 
 let getNextActionPriority = (actions: array<alertAction>) =>
