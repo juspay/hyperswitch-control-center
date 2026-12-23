@@ -4,12 +4,6 @@ let getInfoFromLocalStorage = (~lStorageKey) => {
   stringifiedJson->LogicUtils.safeParse->LogicUtils.getDictFromJsonObject
 }
 
-let getBooleanFromLocalStorage = (~key) => {
-  let stringifiedJson = LocalStorage.getItem(key)->LogicUtils.getValFromNullableValue("")
-
-  stringifiedJson->LogicUtils.safeParse->LogicUtils.getBoolFromJson(false)
-}
-
 let getFromUserDetails = key => {
   getInfoFromLocalStorage(~lStorageKey="user")->LogicUtils.getString(key, "")
 }
