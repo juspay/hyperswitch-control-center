@@ -71,9 +71,6 @@ let getHostUrlWithBasePath = `${Window.Location.origin}${appendDashboardPath(~ur
 
 let getHostUrl = Window.Location.origin
 
-let playgroundUserEmail = "dummyuser@dummymerchant.com"
-let playgroundUserPassword = "Dummy@1234"
-
 let maximumRecoveryCodes = 8
 
 let supportEmail = "support.global@juspay.io"
