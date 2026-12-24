@@ -55,9 +55,7 @@ let make = (~id) => {
       </div>
       <RuleSummary rule />
       <RuleMetricCard rule />
-      <AlertsHelper.Card title="Occurrences">
-        <AlertOccurrences ruleId=rule.id />
-      </AlertsHelper.Card>
+      <RuleDetailsTabs rule />
     </div>
   </PageLoaderWrapper>
 }

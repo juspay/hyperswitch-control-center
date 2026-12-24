@@ -121,13 +121,15 @@ module SnoozeWindowTooltip = {
 
 module Card = {
   @react.component
-  let make = (~title, ~titleRight=React.null, ~children) => {
+  let make = (~title=?, ~titleRight=React.null, ~children) => {
     <div
       className="flex flex-col gap-4 bg-white rounded-xl shadow-sm border border-nd_gray-150 p-5">
-      <div className="flex justify-between items-center">
-        <div className={`${heading.xs.semibold} text-nd_gray-800`}> {title->React.string} </div>
-        titleRight
-      </div>
+      {title->mapOptionOrDefault(React.null, title =>
+        <div className="flex justify-between items-center">
+          <div className={`${heading.xs.semibold} text-nd_gray-800`}> {title->React.string} </div>
+          titleRight
+        </div>
+      )}
       children
     </div>
   }
