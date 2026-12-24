@@ -174,18 +174,7 @@ let getEditActionInitialValues = (action: alertAction) =>
     ("ends_at", action.endsAt->JSON.Encode.string),
     ("description", action.description->JSON.Encode.string),
     ("group_by", action.groupBy->getJsonFromArrayOfString),
-    (
-      "match_rules",
-      action.matchRules
-      ->Array.map(rule =>
-        [
-          ("key", rule.key->JSON.Encode.string),
-          ("op", (rule.op :> string)->JSON.Encode.string),
-          ("value", rule.value->JSON.Encode.string),
-        ]->getJsonFromArrayOfJson
-      )
-      ->JSON.Encode.array,
-    ),
+    ("match_rules", action.matchRules->Identity.genericTypeToJson),
   ]->getJsonFromArrayOfJson
 
 let getNextActionPriority = (actions: array<alertAction>) =>
@@ -223,17 +212,14 @@ let getActionConfig = dict => {
     (
       "match_rules",
       dict
-      ->getArrayFromDict("match_rules", [])
-      ->Array.map(json => json->getDictFromJsonObject)
-      ->Array.filter(ruleDict => ruleDict->getString("key", "")->String.trim->isNonEmptyString)
-      ->Array.map(ruleDict =>
-        [
-          ("key", ruleDict->getString("key", "")->String.trim->JSON.Encode.string),
-          ("op", ruleDict->getString("op", (Equals :> string))->JSON.Encode.string),
-          ("value", ruleDict->getString("value", "")->String.trim->JSON.Encode.string),
-        ]->getJsonFromArrayOfJson
-      )
-      ->JSON.Encode.array,
+      ->getJsonObjectFromDict("match_rules")
+      ->getArrayDataFromJson((ruleDict): matchRule => {
+        key: ruleDict->getString("key", "")->String.trim,
+        op: ruleDict->getString("op", "")->matchOperatorFromString,
+        value: ruleDict->getString("value", "")->String.trim,
+      })
+      ->Array.filter(rule => rule.key->isNonEmptyString)
+      ->Identity.genericTypeToJson,
     ),
   ]
   ->Array.concat(typeFields)

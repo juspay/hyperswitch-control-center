@@ -243,7 +243,7 @@ module MatchRuleRows = {
         onClick={_ =>
           setMatchRules(
             matchRules->Array.concat([
-              [("op", (Equals :> string)->JSON.Encode.string)]->getJsonFromArrayOfJson,
+              ({key: "", op: Equals, value: ""}: matchRule)->Identity.genericTypeToJson,
             ]),
           )}
       />
