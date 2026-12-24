@@ -1834,6 +1834,11 @@ let useGetURL = () => {
           | (Get, Some(ruleId)) => Default(`observability-plane/alerts/rules/${ruleId}`)
           | _ => Default("")
           }
+        | #ALERT_RULE_CREATE =>
+          switch methodType {
+          | Post => Default(`observability-plane/alerts/rules`)
+          | _ => Default("")
+          }
         | #NONE => Default("")
         }
       | MONITORING_SESSION =>
