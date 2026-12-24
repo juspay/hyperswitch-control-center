@@ -253,7 +253,6 @@ let make = (~showStepIndicator=true, ~showBreadCrumb=true) => {
       <div
         className="bg-white rounded-lg border h-3/4 overflow-scroll shadow-boxShadowMultiple show-scrollbar">
         {switch currentStep {
-        | AutomaticFlow => React.null
         | IntegFields =>
           <PayoutProcessorAccountDetails
             setCurrentStep setInitialValues initialValues isUpdateFlow

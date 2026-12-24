@@ -16,8 +16,9 @@ module UseDifferentWorkspace = {
     }
 
     <div
-      className={`${Typography.body.md.regular} text-center text-grey-650 cursor-pointer hover:underline underline-offset-2`}
+      className={`${Typography.body.md.regular} text-nd_gray-500 hover:text-nd_gray-700 flex items-center justify-center gap-1.5 cursor-pointer`}
       onClick={_ => leaveWorkspace()->ignore}>
+      <Icon name="nd-arrow-left" size=14 />
       {"Use a different workspace"->React.string}
     </div>
   }
@@ -54,35 +55,41 @@ let make = () => {
 
   <>
     {PreLoginUtils.divider}
-    <RenderIf condition={showWorkspaceInput}>
-      <ReactFinalForm.Form
-        initialValues={Dict.make()->JSON.Encode.object}
-        subscription=ReactFinalForm.subscribeToValues
-        validate=SSOUtils.validateWorkspaceForm
-        onSubmit
-        render={({handleSubmit}) =>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <FormRenderer.FieldRenderer
-              field=CommonInputFields.workspaceField labelClass fieldWrapperClass
-            />
+    <ReactFinalForm.Form
+      initialValues={Dict.make()->JSON.Encode.object}
+      subscription=ReactFinalForm.subscribeToValues
+      validate=SSOUtils.validateWorkspaceForm
+      onSubmit
+      render={({handleSubmit}) =>
+        <form onSubmit={handleSubmit} className="flex flex-col">
+          <RenderIf condition={showWorkspaceInput}>
+            <FramerMotion.TransitionComponent id="workspace-input">
+              <div className="pb-5">
+                <FormRenderer.FieldRenderer
+                  field=CommonInputFields.workspaceField labelClass fieldWrapperClass
+                />
+              </div>
+            </FramerMotion.TransitionComponent>
+          </RenderIf>
+          <RenderIf condition={showWorkspaceInput}>
             <FormRenderer.SubmitButton
               text=continueWithWorkspaceText
-              buttonType={PrimaryOutline}
+              buttonType={Secondary}
               customSubmitButtonStyle="!w-full"
               userInteractionRequired=true
               showToolTip=false
               loadingText="Loading..."
             />
-          </form>}
-      />
-    </RenderIf>
-    <RenderIf condition={!showWorkspaceInput}>
-      <Button
-        text=continueWithWorkspaceText
-        buttonType={PrimaryOutline}
-        customButtonStyle="!w-full"
-        onClick={_ => setShowWorkspaceInput(_ => true)}
-      />
-    </RenderIf>
+          </RenderIf>
+          <RenderIf condition={!showWorkspaceInput}>
+            <Button
+              text=continueWithWorkspaceText
+              buttonType={Secondary}
+              customButtonStyle="!w-full"
+              onClick={_ => setShowWorkspaceInput(_ => true)}
+            />
+          </RenderIf>
+        </form>}
+    />
   </>
 }

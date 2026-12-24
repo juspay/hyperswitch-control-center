@@ -17,7 +17,8 @@ let useThemeFromEvent = () => {
     }
 
     let handleEventMessage = (ev: Dom.event) => {
-      let optionalDict = HandlingEvents.getEventDict(ev)
+      let optionalDict =
+        ev->EmbeddedIframeUtils.isTrustedParentMessage ? HandlingEvents.getEventDict(ev) : None
       switch optionalDict {
       | Some(dict) => {
           let optionalEventName =
