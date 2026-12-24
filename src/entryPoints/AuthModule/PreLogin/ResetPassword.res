@@ -128,7 +128,7 @@ let make = (~flowType) => {
           {headerText->React.string}
         </h1>
         <div
-          className="flex flex-col justify-evenly gap-5 h-full w-full !overflow-visible text-grey-600">
+          className="flex flex-col justify-evenly gap-5 h-full w-full !overflow-visible text-nd_gray-600">
           <ResetPasswordForm />
           <div id="auth-submit-btn" className="flex flex-col gap-2">
             <FormRenderer.SubmitButton
@@ -153,7 +153,7 @@ let make = (~flowType) => {
       <HSwitchUtils.BackgroundImageWrapper
         customPageCss="flex flex-col items-center justify-center overflow-scroll ">
         <div
-          className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
+          className="h-full flex flex-col items-center justify-between text-nd_gray-0 w-full mobile:w-30-rem">
           <div className="flex flex-col items-center justify-center gap-6 flex-1 mt-4 w-30-rem">
             <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
               <div className="px-7 py-6">

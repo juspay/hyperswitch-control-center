@@ -35,6 +35,7 @@ let useGetHsSidebarValues = () => {
     paymentLinkOperations,
     embedDecisionEngine,
     devAlerts,
+    devAlertRules,
     devAnalyticsExplorer,
   } = featureFlagDetails
   let {
@@ -92,7 +93,7 @@ let useGetHsSidebarValues = () => {
       ~userHasResourceAccess,
       ~isEmbedDecisionEngineEnabled=showDecisionEngine,
     ),
-    alertsSection(~isAlertsEnabled=devAlerts, ~userHasAccess),
+    alertsSection(~isAlertsEnabled=devAlerts, ~isAlertRulesEnabled=devAlertRules, ~userHasAccess),
     monitoringSection(~isMonitoringEnabled=devAlerts, ~userHasAccess),
     ...standardModules,
     default->developers(

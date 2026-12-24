@@ -782,6 +782,7 @@ test.describe("Profile - Two Factor Authentication - Recovery codes", () => {
     if (authenticator.timeRemaining() < 5) {
       await page.waitForTimeout((authenticator.timeRemaining() + 1) * 1000);
     }
+    await signinPage.next2FAButton.click();
     await signinPage.fillOTP(authenticator.generate(totpSecret));
     await signinPage.enable2FA.click();
 

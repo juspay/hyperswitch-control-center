@@ -16,7 +16,6 @@ type featureFlag = {
   newAuthDesign: bool,
   isLiveMode: bool,
   auditTrail: bool,
-  sampleData: bool,
   frm: bool,
   testProcessors: bool,
   feedback: bool,
@@ -24,7 +23,6 @@ type featureFlag = {
   mixpanel: bool,
   surcharge: bool,
   disputeEvidenceUpload: bool,
-  paypalAutomaticFlow: bool,
   globalSearch: bool,
   disputeAnalytics: bool,
   transactionView: bool,
@@ -60,6 +58,7 @@ type featureFlag = {
   devReconEngineV1: bool,
   devReconEngineApiKeys: bool,
   devAlerts: bool,
+  devAlertRules: bool,
   devAnalyticsExplorer: bool,
   devLaunchSage: bool,
   routingAnalytics: bool,
@@ -81,6 +80,7 @@ type featureFlag = {
   cugUser: bool,
   devSuperposition: bool,
   paymentLinkOperations: bool,
+  devSecureWebhookUrl: bool,
 }
 
 let featureFlagType = (featureFlags: JSON.t) => {
@@ -99,7 +99,6 @@ let featureFlagType = (featureFlags: JSON.t) => {
     newAuthDesign: dict->getBool("new_auth_design", false),
     isLiveMode: dict->getBool("is_live_mode", false),
     auditTrail: dict->getBool("audit_trail", false),
-    sampleData: dict->getBool("sample_data", false),
     frm: dict->getBool("frm", false),
     testProcessors: dict->getBool("test_processors", false),
     debitRouting: dict->getBool("dev_debit_routing", false),
@@ -108,7 +107,6 @@ let featureFlagType = (featureFlags: JSON.t) => {
     mixpanel: dict->getBool("mixpanel", false),
     surcharge: dict->getBool("surcharge", false),
     disputeEvidenceUpload: dict->getBool("dispute_evidence_upload", false),
-    paypalAutomaticFlow: dict->getBool("paypal_automatic_flow", false),
     globalSearch: dict->getBool("global_search", false),
     disputeAnalytics: dict->getBool("dispute_analytics", false),
     transactionView: dict->getBool("transaction_view", false),
@@ -143,6 +141,7 @@ let featureFlagType = (featureFlags: JSON.t) => {
     devReconEngineV1: dict->getBool("dev_recon_engine_v1", false),
     devReconEngineApiKeys: dict->getBool("dev_recon_engine_api_keys", false),
     devAlerts: dict->getBool("dev_alerts", false),
+    devAlertRules: dict->getBool("dev_alert_rules", false),
     devAnalyticsExplorer: dict->getBool("dev_analytics_explorer", false),
     devLaunchSage: dict->getBool("dev_launch_sage", false),
     routingAnalytics: dict->getBool("routing_analytics", false),
@@ -164,6 +163,7 @@ let featureFlagType = (featureFlags: JSON.t) => {
     cugUser: dict->getBool("cug_user", false),
     devSuperposition: dict->getBool("dev_superposition", false),
     paymentLinkOperations: dict->getBool("payment_link_operations", false),
+    devSecureWebhookUrl: dict->getBool("dev_secure_webhook_url", false),
   }
 }
 

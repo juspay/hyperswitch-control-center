@@ -509,7 +509,7 @@ test.describe("Forgot password", () => {
     await expect(signinPage.forgetPasswordHeader).toContainText(
       "Please check your inbox",
     );
-    await expect(signinPage.resetLinkSentContainer).toContainText(
+    await expect(signinPage.sentEmailText).toContainText(
       "A reset password link has been sent to abcde@gmail.com",
     );
     await expect(signinPage.forgotPasswordFailedToast).toHaveCount(0);
@@ -536,12 +536,10 @@ test.describe("Forgot password", () => {
     await expect(signinPage.forgetPasswordHeader).toContainText(
       "Please check your inbox",
     );
-    await expect(signinPage.resetLinkSentContainer).toContainText(
+    await expect(signinPage.sentEmailText).toContainText(
       "A reset password link has been sent to",
     );
-    await expect(signinPage.forgotPasswordCancelContainer).toContainText(
-      "Cancel",
-    );
+    await expect(signinPage.goBackLink).toBeVisible();
   });
 
   test(
@@ -1159,10 +1157,10 @@ test.describe("Sign in magic link fallback flag", () => {
     await expect(signinPage.headerText).toContainText(
       "Please check your inbox",
     );
-    await expect(signinPage.resetLinkSentContainer).toContainText(
+    await expect(signinPage.sentEmailText).toContainText(
       `A magic link has been sent to ${email}`,
     );
-    await expect(signinPage.emailSigninLink).toHaveText("Cancel");
+    await expect(signinPage.goBackLink).toBeVisible();
   });
 
   test("should not reveal an unknown email on Verify your email when signin_magic_link_fallback is ON", async ({

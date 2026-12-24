@@ -1,5 +1,7 @@
 open Typography
 open LogicUtils
+open TwoFaElements
+open TwoFaTypes
 
 module EnterAccessCode = {
   @react.component
@@ -68,12 +70,12 @@ module EnterAccessCode = {
     }, [recoveryCode])
 
     <>
-      <TwoFaElements.AuthCardHeader
+      <AuthCardHeader
         title="Enter recovery code"
         description="Enter one of the recovery codes you saved when you set up two-factor authentication."
-        onBack=?{showOnlyRc ? None : Some(() => setTwoFaPageState(_ => TwoFaTypes.TOTP_SHOW_QR))}
+        onBack=?{showOnlyRc ? None : Some(() => setTwoFaPageState(_ => TOTP_SHOW_QR))}
       />
-      <TwoFaElements.RecoveryCodesInput recoveryCode setRecoveryCode showLabel=false />
+      <RecoveryCodesInput recoveryCode setRecoveryCode showLabel=false />
       <Button
         text="Verify recovery code"
         buttonType=Primary
@@ -83,7 +85,7 @@ module EnterAccessCode = {
         onClick={_ => verifyAccessCode()->ignore}
       />
       <RenderIf condition={isSkippable}>
-        <TwoFaElements.SkipLink onClick={() => onClickVerifyAccessCode(~skip_2fa=true)->ignore} />
+        <SkipLink onClick={() => onClickVerifyAccessCode(~skip_2fa=true)->ignore} />
       </RenderIf>
     </>
   }
@@ -102,8 +104,6 @@ module ConfigureTotpScreen = {
     ~onGenerateNewQr,
     ~showOnlyTotp=false,
   ) => {
-    open TwoFaTypes
-
     let verifyTotpLogic = TotpHooks.useVerifyTotp()
     let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -126,7 +126,7 @@ module ConfigureTotpScreen = {
           if twoFaStatus === TWO_FA_SET || passwordDisabled {
             terminateTwoFactorAuth(~skip_2fa=false)->ignore
           } else {
-            setTwoFaPageState(_ => TwoFaTypes.TOTP_SHOW_RC)
+            setTwoFaPageState(_ => TOTP_SHOW_RC)
           }
         } else {
           showToast(~message="OTP field cannot be empty!", ~toastType=ToastError)
@@ -197,7 +197,7 @@ module ConfigureTotpScreen = {
 
     let skipLink =
       <RenderIf condition={isSkippable}>
-        <TwoFaElements.SkipLink onClick={() => skipTotpSetup()->ignore} />
+        <SkipLink onClick={() => skipTotpSetup()->ignore} />
       </RenderIf>
 
     let verifyButton = (~text) =>
@@ -213,7 +213,7 @@ module ConfigureTotpScreen = {
     switch (twoFaStatus, setupStep) {
     | (TWO_FA_SET, _) =>
       <>
-        <TwoFaElements.AuthCardHeader
+        <AuthCardHeader
           title="Enter verification code"
           description="Enter the 6-digit code from your authenticator app."
         />
@@ -235,11 +235,11 @@ module ConfigureTotpScreen = {
       </>
     | (TWO_FA_NOT_SET, SCAN_QR) =>
       <>
-        <TwoFaElements.AuthCardHeader
+        <AuthCardHeader
           title="Set up two-factor authentication"
           description="Scan this QR code with your authenticator app."
         />
-        <TwoFaElements.SetupQrCode totpUrl isQrReady />
+        <SetupQrCode totpUrl isQrReady />
         <Button
           text="Next"
           buttonType=Primary
@@ -252,7 +252,7 @@ module ConfigureTotpScreen = {
       </>
     | (TWO_FA_NOT_SET, ENTER_CODE) =>
       <>
-        <TwoFaElements.AuthCardHeader
+        <AuthCardHeader
           title="Enable two-factor authentication"
           description="Enter the 6-digit code shown in your authenticator app."
           onBack={() => {
@@ -275,10 +275,8 @@ let make = (
   ~twoFaPageState,
   ~errorHandling,
   ~isSkippable,
-  ~checkTwoFaResponse: TwoFaTypes.checkTwofaResponseType,
+  ~checkTwoFaResponse: checkTwofaResponseType,
 ) => {
-  open TwoFaTypes
-
   let getURL = APIUtils.useGetURL()
   let showToast = ToastAdapter.useShowToast()
   let fetchDetails = APIUtils.useGetMethod()

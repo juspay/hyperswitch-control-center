@@ -62,7 +62,7 @@ let make = () => {
       <AccessControl authorization={isCurrentMerchantPlatform ? NoAccess : Access}>
         <TransactionContainer />
       </AccessControl>
-    | list{"alerts-business-insights", ..._} =>
+    | list{"alerts-business-insights", ..._} | list{"alerts-rules", ..._} =>
       <AccessControl
         isEnabled={featureFlagDetails.devAlerts}
         authorization={userHasAccess(~groupAccess=AlertsView)}>
@@ -171,16 +171,6 @@ let make = () => {
         isEnabled={featureFlagDetails.threedsExemptionRules}
         authorization={userHasAccess(~groupAccess=WorkflowsView)}>
         <HSwitchThreeDsExemption />
-      </AccessControl>
-    | list{"account-settings"} =>
-      <AccessControl
-        isEnabled=featureFlagDetails.sampleData
-        // TODO: Remove `MerchantDetailsManage` permission in future
-        authorization={hasAnyGroupAccess(
-          userHasAccess(~groupAccess=MerchantDetailsManage),
-          userHasAccess(~groupAccess=AccountManage),
-        )}>
-        <HSwitchSettings />
       </AccessControl>
     | list{"organization-settings"} =>
       <AccessControl

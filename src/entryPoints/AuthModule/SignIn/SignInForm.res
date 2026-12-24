@@ -5,7 +5,6 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   open APIUtils
   open HyperSwitchEntryUtils
   open CommonAuthForm
-  open GlobalVars
   open LogicUtils
   open TwoFaUtils
   open AuthProviderTypes
@@ -94,13 +93,6 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
       }
     }
     Nullable.null
-  }
-
-  let openPlayground = _ => {
-    open CommonAuthUtils
-    let body = getEmailPasswordBody(playgroundUserEmail, playgroundUserPassword, country)
-    getUserWithEmailPassword(body, #SIGNINV2)->ignore
-    HSLocalStorage.setIsPlaygroundInLocalStorage(true)
   }
 
   let setResetPassword = async body => {
@@ -277,13 +269,6 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
     Some(({key1: "create_password", key2: "confirm_password"}: TwoFaTypes.equalValidationKeys))
   | _ => None
   }
-
-  React.useEffect(() => {
-    if url.hash === "playground" {
-      openPlayground()
-    }
-    None
-  }, [])
 
   let note = SignInHooks.useNote(authType, setAuthType)
   <ReactFinalForm.Form

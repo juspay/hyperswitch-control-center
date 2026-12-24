@@ -9,9 +9,13 @@ module AuthCardLayout = {
     <HSwitchUtils.BackgroundImageWrapper customPageCss="overflow-y-auto">
       <div className="min-h-full w-full flex flex-col items-center px-4">
         <div className="flex-1 w-full flex flex-col items-center justify-center py-12">
-          <div className="w-full mobile:w-30-rem flex flex-col items-center gap-10">
+          <div className="w-full mobile:w-30-rem flex flex-col items-center gap-8">
             <Div layoutId="logo">
-              <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+              <HyperSwitchLogo
+                logoHeight={logoVariant == CommonAuthTypes.IconWithURL ? "h-10" : "h-6"}
+                logoVariant
+                iconUrl
+              />
             </Div>
             <div className="w-full flex flex-col gap-6">
               <Div
@@ -40,9 +44,9 @@ module LogoutPrompt = {
   let make = () => {
     let handleLogout = APIUtils.useHandleLogout()
     let {newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-    let textColor = newAuthDesign ? "text-nd_gray-500" : "text-grey-200"
+    let textClass = newAuthDesign ? `${body.md.regular} text-nd_gray-500` : "text-grey-200"
 
-    <div className={`${textColor} flex justify-center gap-2`}>
+    <div className={`${textClass} flex justify-center gap-2`}>
       {"Log in with a different account?"->React.string}
       <p
         className="underline cursor-pointer underline-offset-2 hover:text-blue-700"
@@ -63,9 +67,7 @@ module AuthScreenCard = {
       <RenderIf condition={newAuthDesign}>
         <AuthCardLayout logoVariant iconUrl childrenStyle="flex flex-col gap-6">
           children
-          <div className={body.md.regular}>
-            <LogoutPrompt />
-          </div>
+          <LogoutPrompt />
         </AuthCardLayout>
       </RenderIf>
       <RenderIf condition={!newAuthDesign}>

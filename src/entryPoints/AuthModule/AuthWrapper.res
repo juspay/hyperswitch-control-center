@@ -16,7 +16,7 @@ module AuthHeaderWrapper = {
         <HSwitchUtils.BackgroundImageWrapper
           customPageCss="flex flex-col items-center justify-center overflow-scroll">
           <div
-            className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
+            className="h-full flex flex-col items-center justify-between text-nd_gray-0 w-full mobile:w-30-rem">
             <div className="flex flex-col items-center gap-6 flex-1 mt-4 mobile:my-20">
               <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
                 <div className="px-7 py-6">
@@ -163,10 +163,6 @@ let make = (~children) => {
     None
   }, [authStatus])
 
-  let ssoButtonType: Button.buttonType = checkAuthMethodExists([PASSWORD, MAGIC_LINK])
-    ? Secondary
-    : Primary
-
   let renderComponentForAuthTypes = (method: SSOTypes.authMethodResponseType) => {
     let authMethodType = method.auth_method.\"type"
     let authMethodName = method.auth_method.name
@@ -174,7 +170,8 @@ let make = (~children) => {
     | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
         text={`Continue with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
-        buttonType=ssoButtonType
+        leftIcon={authMethodName->SSOUtils.getSsoButtonIcon}
+        buttonType=Secondary
         customButtonStyle="!w-full"
         onClick={_ => handleLoginWithSso(method.id)}
       />

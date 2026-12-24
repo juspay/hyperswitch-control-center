@@ -3,7 +3,7 @@ open CommonAuthTypes
 
 module TermsAndCondition = {
   @react.component
-  let make = (~textClass=`${body.md.regular} text-gray-300`) => {
+  let make = (~textClass=`${body.md.regular} text-nd_gray-300`) => {
     <AddDataAttributes attributes=[("data-testid", "tc-text")]>
       <div id="tc-text" className={`text-center ${textClass}`}>
         {"By continuing, you agree to our "->React.string}
@@ -69,7 +69,7 @@ module EmailSentHeader = {
           <span className={`${body.md.semibold} text-nd_gray-700`}> {email->React.string} </span>
         </p>
       </div>
-      <div className="flex justify-center py-12">
+      <div className="flex justify-center py-4">
         <img alt="mail" className="w-16" src={`/assets/mail.svg`} />
       </div>
     </div>

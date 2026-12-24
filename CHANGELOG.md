@@ -3,6 +3,78 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.24.0
+
+### Bug Fixes
+
+- Validate deep link redirect path and theme asset URLs ([#5890](https://github.com/juspay/hyperswitch-control-center/pull/5890)) ([`8436ff0`](https://github.com/juspay/hyperswitch-control-center/commit/8436ff086d75a9dbd949c3c471a27bab62d204c4))
+
+### Miscellaneous Tasks
+
+- **auth:** Remove unused playground login flow ([#5885](https://github.com/juspay/hyperswitch-control-center/pull/5885)) ([`69a2b34`](https://github.com/juspay/hyperswitch-control-center/commit/69a2b34d50d801aef10bf3409c1f915430a70ea8))
+
+**Full Changelog:** [`2026.12.23.1...2026.12.24.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.23.1...2026.12.24.0)
+
+- - -
+
+## 2026.12.23.1
+
+### Miscellaneous Tasks
+
+- **deps:** Bump papaparse to 5.7.2 ([#5888](https://github.com/juspay/hyperswitch-control-center/pull/5888)) ([`acfbcad`](https://github.com/juspay/hyperswitch-control-center/commit/acfbcada0ab002ebfd50619f3e2ae435ff8bedea))
+
+**Full Changelog:** [`2026.12.23.0...2026.12.23.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.23.0...2026.12.23.1)
+
+- - -
+
+## 2026.12.23.0
+
+### Bug Fixes
+
+- **date-picker:** Validate typed dates and times in the blend date range picker ([#5874](https://github.com/juspay/hyperswitch-control-center/pull/5874)) ([`fbf29e8`](https://github.com/juspay/hyperswitch-control-center/commit/fbf29e8e315b1bf77b5386eb098d21cf5b580f27))
+- **payments:** Hide expand date range button on advanced search with no results ([#5882](https://github.com/juspay/hyperswitch-control-center/pull/5882)) ([`fe443aa`](https://github.com/juspay/hyperswitch-control-center/commit/fe443aa91db78081f0f3c6e84381502bea140315))
+
+### Refactors
+
+- **connectors:** Retire verification, automatic PayPal onboarding and sample data controls ([#5876](https://github.com/juspay/hyperswitch-control-center/pull/5876)) ([`914fcd1`](https://github.com/juspay/hyperswitch-control-center/commit/914fcd14a58304d6ada27d09dfa582bc3e5f5031))
+
+**Full Changelog:** [`2026.12.21.0...2026.12.23.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.21.0...2026.12.23.0)
+
+- - -
+
+## 2026.12.21.0
+
+### Features
+
+- **auth:** Add light auth design behind new_auth_design flag and redesign 2fa setup ([#5871](https://github.com/juspay/hyperswitch-control-center/pull/5871)) ([`d253704`](https://github.com/juspay/hyperswitch-control-center/commit/d2537048269e431db78da4d499280279b2dab90e))
+
+### Bug Fixes
+
+- **analytics:** Fix explorer issues from the legacy parity check ([#5864](https://github.com/juspay/hyperswitch-control-center/pull/5864)) ([`194a773`](https://github.com/juspay/hyperswitch-control-center/commit/194a7738bec0e258f323eee961296c3ad4c59341))
+
+### Miscellaneous Tasks
+
+- **connector:** Rename D24 to Eron ([#5881](https://github.com/juspay/hyperswitch-control-center/pull/5881)) ([`b281997`](https://github.com/juspay/hyperswitch-control-center/commit/b2819974c533f40e69106a7d329f43775c63eea6))
+
+**Full Changelog:** [`2026.12.18.0...2026.12.21.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.18.0...2026.12.21.0)
+
+- - -
+
+## 2026.12.18.0
+
+### Features
+
+- **alerts:** Add alert rules list page ([#5869](https://github.com/juspay/hyperswitch-control-center/pull/5869)) ([`5a55e30`](https://github.com/juspay/hyperswitch-control-center/commit/5a55e3050a7a3901d5c1ed38e50be1489e13eb7f))
+- Integrate secure tokenised webhook url flow in connector flow ([#5868](https://github.com/juspay/hyperswitch-control-center/pull/5868)) ([`3946be8`](https://github.com/juspay/hyperswitch-control-center/commit/3946be8c6f6cdf104f5e94812007ce2292ef519f))
+
+### Bug Fixes
+
+- **alerts:** Reset to first page on filter change to stop repeated list calls ([#5875](https://github.com/juspay/hyperswitch-control-center/pull/5875)) ([`1e88294`](https://github.com/juspay/hyperswitch-control-center/commit/1e882943f7f4596b7c6f5cc10f8c072555c6a02a))
+
+**Full Changelog:** [`2026.12.15.0...2026.12.18.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.15.0...2026.12.18.0)
+
+- - -
+
 ## 2026.12.15.0
 
 ### Bug Fixes

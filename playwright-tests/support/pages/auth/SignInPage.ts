@@ -75,12 +75,12 @@ export class SignInPage {
     return this.page.locator('[data-id="Password Changed Successfully"]');
   }
 
-  get resetLinkSentContainer(): Locator {
-    return this.page.locator('[class="flex-col items-center justify-center"]');
+  get sentEmailText(): Locator {
+    return this.headerText.locator("+ p");
   }
 
-  get forgotPasswordCancelContainer(): Locator {
-    return this.page.locator('[class="w-full flex justify-center"]');
+  get goBackLink(): Locator {
+    return this.page.getByText("Go Back", { exact: true });
   }
 
   get continueWithOktaButton(): Locator {

@@ -65,48 +65,6 @@ module ConnectorOverview = {
   }
 }
 
-module OverviewInfo = {
-  open APIUtils
-  @react.component
-  let make = () => {
-    let getURL = useGetURL()
-    let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
-    let {sampleData} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-    let updateDetails = useUpdateMethod()
-    let showToast = ToastAdapter.useShowToast()
-
-    let generateSampleData = async () => {
-      try {
-        let generateSampleDataUrl = getURL(~entityName=V1(GENERATE_SAMPLE_DATA), ~methodType=Post)
-        let _ = await updateDetails(
-          generateSampleDataUrl,
-          [("record", 50.0->JSON.Encode.float)]->Dict.fromArray->JSON.Encode.object,
-          Post,
-        )
-        showToast(~message="Sample data generated successfully.", ~toastType=ToastSuccess)
-        Window.Location.reload()
-      } catch {
-      | _ => ()
-      }
-    }
-
-    <RenderIf condition={sampleData}>
-      <div className="flex bg-white border rounded-md gap-2 px-9 py-3">
-        <Icon name="info-vacant" className={`${textColor.primaryNormal}`} size=20 />
-        <span>
-          {"To view more points on the above graph, you need to make payments or"->React.string}
-        </span>
-        <span
-          className="underline  cursor-pointer -mx-1 font-medium underline-offset-2"
-          onClick={_ => generateSampleData()->ignore}>
-          {"generate"->React.string}
-        </span>
-        <span> {"sample data"->React.string} </span>
-      </div>
-    </RenderIf>
-  }
-}
-
 @react.component
 let make = () => {
   let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
@@ -119,6 +77,5 @@ let make = () => {
         <PaymentOverview />
       </RenderIf>
     </div>
-    <OverviewInfo />
   </div>
 }
