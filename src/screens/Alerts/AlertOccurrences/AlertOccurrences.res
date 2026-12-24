@@ -4,7 +4,7 @@ open AlertOccurrencesUtils
 open LogicUtils
 
 @react.component
-let make = () => {
+let make = (~ruleId=?) => {
   let fetchOccurrences = AlertOccurrencesHooks.useAlertOccurrencesList()
   let getURL = useGetURL()
   let fetchDetails = useGetMethod(~showErrorToast=false)
@@ -29,10 +29,15 @@ let make = () => {
 
   let fetchPage = async (~sortBy: cursor, ~direction) => {
     let searchValue = searchText->String.trim
-    switch searchTypeRef.current {
-    | SearchOccurrenceId if searchValue->isNonEmptyString => await fetchOccurrenceById(searchValue)
-    | SearchOccurrenceId | SearchRuleId | UnknownOccurrenceSearchType =>
-      await fetchOccurrences(~ruleId=searchValue, ~sortBy, ~direction)
+    switch ruleId {
+    | Some(ruleId) => await fetchOccurrences(~ruleId, ~sortBy, ~direction)
+    | None =>
+      switch searchTypeRef.current {
+      | SearchOccurrenceId if searchValue->isNonEmptyString =>
+        await fetchOccurrenceById(searchValue)
+      | SearchOccurrenceId | SearchRuleId | UnknownOccurrenceSearchType =>
+        await fetchOccurrences(~ruleId=searchValue, ~sortBy, ~direction)
+      }
     }
   }
 
@@ -57,19 +62,21 @@ let make = () => {
   }
 
   <div className="flex flex-col gap-6">
-    <PageUtils.PageHeading
-      title="Occurrences" subTitle="What fired across every rule, newest first"
-    />
-    <SearchInput
-      inputText=searchText
-      onChange={value => setSearchText(_ => value)}
-      placeholder="Search by ID"
-      showTypeSelector=true
-      typeSelectorOptions=searchTypeOptions
-      onSubmitSearchDropdown=handleSearchSubmit
-      showSearchIcon=true
-      widthClass="w-max"
-    />
+    <RenderIf condition={ruleId->Option.isNone}>
+      <PageUtils.PageHeading
+        title="Occurrences" subTitle="What fired across every rule, newest first"
+      />
+      <SearchInput
+        inputText=searchText
+        onChange={value => setSearchText(_ => value)}
+        placeholder="Search by ID"
+        showTypeSelector=true
+        typeSelectorOptions=searchTypeOptions
+        onSubmitSearchDropdown=handleSearchSubmit
+        showSearchIcon=true
+        widthClass="w-max"
+      />
+    </RenderIf>
     <PageLoaderWrapper screenState>
       <LoadedTable
         title="Occurrences"
@@ -81,6 +88,9 @@ let make = () => {
         setOffset
         currentFetchCount={occurrences->Array.length}
         entity=AlertOccurrencesEntity.alertOccurrencesEntity
+        visibleColumns=?{ruleId->Option.map(_ =>
+          AlertOccurrencesEntity.defaultColumns->Array.filter(colType => colType !== RuleId)
+        )}
         showPagination=false
         bottomActions={<PrevNextPaginationButtons
           isLoading={screenState === PageLoaderWrapper.Loading}

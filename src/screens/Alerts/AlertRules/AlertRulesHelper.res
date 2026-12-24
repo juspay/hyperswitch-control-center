@@ -3,15 +3,16 @@ open AlertRulesUtils
 open LogicUtils
 open Typography
 
-let ruleIdField = FormRenderer.makeFieldInfo(
-  ~label="Rule ID",
-  ~name="id",
-  ~placeholder="Eg. rds-cpu-high",
-  ~description="Lowercase letters, digits, - and _. It can't be changed once saved.",
-  ~toolTipPosition=Right,
-  ~customInput=InputFields.textInput(),
-  ~isRequired=true,
-)
+let ruleIdField = (~isDisabled) =>
+  FormRenderer.makeFieldInfo(
+    ~label="Rule ID",
+    ~name="id",
+    ~placeholder="Eg. rds-cpu-high",
+    ~description="Lowercase letters, digits, - and _. It can't be changed once saved.",
+    ~toolTipPosition=Right,
+    ~customInput=InputFields.textInput(~isDisabled),
+    ~isRequired=true,
+  )
 
 let ruleNameField = FormRenderer.makeFieldInfo(
   ~label="Name",
@@ -368,5 +369,224 @@ module NoDataFields = {
         <FieldRow fields=[noDataSeverityField] />
       </RenderIf>
     </>
+  }
+}
+
+module AlertRuleFormSections = {
+  @react.component
+  let make = (~isRuleIdDisabled) => {
+    open AlertsHelper
+    <>
+      <Card title="Basics">
+        <FieldRow
+          fields=[
+            ruleIdField(~isDisabled=isRuleIdDisabled),
+            ruleNameField,
+            intervalField,
+            statusField,
+          ]
+          columnsClass="md:grid-cols-4"
+        />
+      </Card>
+      <Card title="What to read">
+        <QueryFields />
+      </Card>
+      <Card title="Thresholds">
+        <div className={`${body.sm.regular} text-nd_gray-500`}>
+          {"Checked from SEV1 down. The first one crossed sets the severity."->React.string}
+        </div>
+        {allSeverities
+        ->Array.map(severity => <SeverityThresholdFields key={(severity :> string)} severity />)
+        ->React.array}
+      </Card>
+      <Card title="When there's no data">
+        <NoDataFields />
+      </Card>
+    </>
+  }
+}
+
+module RuleSummary = {
+  @react.component
+  let make = (~rule: alertRule) => {
+    open AlertsHelper
+    open AlertRulesEntity
+    <Card title="Summary">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
+        <AlertDetailRow
+          label="Condition"
+          stacked=true
+          cell={CustomCell(
+            <div className="flex flex-col gap-1">
+              {rule.severities
+              ->getEnabledThresholds
+              ->Array.map(((severity, threshold)) =>
+                <span key={(severity :> string)}>
+                  {getThresholdLabel(severity, threshold)->React.string}
+                </span>
+              )
+              ->React.array}
+            </div>,
+            "",
+          )}
+        />
+        <AlertDetailRow
+          label="Reads" stacked=true cell={Text(rule->getRuleReadsText(~period=rule.periodSeconds))}
+        />
+        {[Datasource, Region, Interval, NextRunAt]
+        ->Array.map(colType =>
+          <AlertDetailRow
+            key={getHeading(colType).title}
+            label={getHeading(colType).title}
+            stacked=true
+            cell={rule->getCell(colType)}
+          />
+        )
+        ->React.array}
+        <AlertDetailRow
+          label="When there's no data" stacked=true cell={Text(rule->getNoDataStateLabel)}
+        />
+      </div>
+    </Card>
+  }
+}
+
+module MetricTimeRangePicker = {
+  @react.component
+  let make = (~rule: alertRule, ~timeWindow, ~setTimeWindow, ~setRelativeMinutes, ~isDisabled) => {
+    let (startTime, endTime) = timeWindow
+    let presets = rule->getRuleTimePresets
+    let customPresets =
+      presets->Array.map(preset =>
+        DateRangePickerAdapter.makeCustomPreset(
+          ~id=(preset.id :> string),
+          ~label=preset.label,
+          ~getRange=(~now) => (
+            (now->Date.getTime -. preset.minutes *. 60000.0)->Date.fromTime,
+            now,
+          ),
+        )
+      )
+    let onChange = (range: DateRangePickerBinding.dateRange) => {
+      let selectedTimeWindow = (
+        range.startDate->Date.getTime,
+        range.endDate->Option.getOr(range.startDate)->Date.getTime,
+      )
+      setRelativeMinutes(_ =>
+        selectedTimeWindow->getRelativeMinutes(~presets, ~selectedAt=Date.now())
+      )
+      setTimeWindow(_ => selectedTimeWindow)
+    }
+
+    <DateRangePickerBinding
+      value={startDate: startTime->Date.fromTime, endDate: Some(endTime->Date.fromTime)}
+      onChange
+      showDateTimePicker=true
+      isDisabled
+      disableFutureDates=true
+      customPresets
+      maxRangeDays=?{rule->getMetricMaxRangeDays}
+    />
+  }
+}
+
+module RuleMetricCard = {
+  @react.component
+  let make = (~rule: alertRule) => {
+    open AlertsHelper
+    open APIUtils
+    let getURL = useGetURL()
+    let fetchDetails = useGetMethod(~showErrorToast=false)
+    let isoStringToCustomTimeZone = TimeZoneHook.useIsoStringToCustomTimeZoneInFloat()
+    let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Loading)
+    let (chartData, setChartData) = React.useState(_ => defaultMetricChartData)
+    let (timeWindow, setTimeWindow) = React.useState(_ =>
+      rule->getDefaultMetricMinutes->getMetricWindow
+    )
+    let (relativeMinutes, setRelativeMinutes) = React.useState(_ => Some(
+      rule->getDefaultMetricMinutes,
+    ))
+    let onRefresh = () =>
+      setTimeWindow(timeWindow => timeWindow->getRefreshedWindow(~relativeMinutes))
+
+    let getMetric = async () => {
+      setScreenState(_ => PageLoaderWrapper.Loading)
+      let (startTime, endTime) = timeWindow
+      try {
+        let url = getURL(
+          ~entityName=V1(ALERTS),
+          ~methodType=Get,
+          ~alertsType=#ALERT_RULE_DATAPOINTS,
+          ~id=Some(rule.id),
+          ~queryParameters=Some(getDatapointsQueryParams(~startTime, ~endTime)),
+        )
+        let response = await fetchDetails(url)
+        setChartData(_ => {startTime, endTime, datapoints: response->ruleDatapointsMapper})
+        setScreenState(_ => PageLoaderWrapper.Success)
+      } catch {
+      | Exn.Error(e) =>
+        setScreenState(_ => PageLoaderWrapper.Error(
+          e->getAlertRuleErrorMessage(~fallback="Failed to fetch the metric"),
+        ))
+      }
+    }
+
+    React.useEffect(() => {
+      getMetric()->ignore
+      None
+    }, (rule.id, timeWindow))
+
+    let period = chartData.datapoints.periodSeconds
+    let grid = chartData->getMetricGrid
+    let series = chartData.datapoints.series
+    let seriesValues = getSeriesValues(~grid, ~period, ~series)
+    let isLoading = screenState === PageLoaderWrapper.Loading
+    let hasMetricPoints = series->Array.some(metricSeries => metricSeries.points->isNonEmptyArray)
+    let chartOptions = getMetricGraphOptions(~rule, ~grid, ~seriesValues, ~formatDate=timestamp =>
+      timestamp
+      ->isoStringToCustomTimeZone
+      ->TimeZoneHook.formattedDateTimeFloat("DD MMM, hh:mm A")
+    )
+
+    <Card
+      title="Metric"
+      titleRight={<div className="flex items-center gap-3 shrink-0">
+        <MetricTimeRangePicker
+          rule timeWindow setTimeWindow setRelativeMinutes isDisabled=isLoading
+        />
+        <Button
+          text="Refresh"
+          buttonType=Secondary
+          leftIcon={CustomIcon(<Icon name="sync" size=14 />)}
+          buttonState={isLoading ? Disabled : Normal}
+          onClick={_ => onRefresh()}
+        />
+      </div>}>
+      <div className="h-30-rem">
+        <PageLoaderWrapper
+          screenState
+          customLoader={<Shimmer styleClass="w-full h-full rounded-xl" />}
+          sectionHeight="h-full">
+          <div className="h-full flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <span className={`${body.sm.regular} text-nd_gray-500`}>
+                {rule->getRuleReadsText(~period)->React.string}
+              </span>
+              <span className={`${body.md.medium} text-nd_gray-700`}>
+                {getMetricSummaryText(~grid, ~seriesValues)->React.string}
+              </span>
+            </div>
+            <div className="flex-1 min-h-0 flex flex-col justify-center">
+              <RenderIf condition={!hasMetricPoints}>
+                <NewAnalyticsHelper.NoData height="h-80" message="No datapoints in this range" />
+              </RenderIf>
+              <RenderIf condition=hasMetricPoints>
+                <LineGraph options=chartOptions />
+              </RenderIf>
+            </div>
+          </div>
+        </PageLoaderWrapper>
+      </div>
+    </Card>
   }
 }
