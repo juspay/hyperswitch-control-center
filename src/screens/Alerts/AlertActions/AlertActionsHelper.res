@@ -193,6 +193,7 @@ module ActionTypeFields = {
       <FormRenderer.FieldRenderer
         field=groupByField fieldWrapperClass="w-full" showErrorOnChange=true
       />
+    | UnknownActionType => React.null
     }
   }
 }
@@ -216,13 +217,13 @@ module MatchRuleRows = {
           let prefix = `match_rules[${index->Int.toString}]`
           <div key={index->Int.toString} className="flex items-center gap-4">
             <FormRenderer.FieldRenderer
-              field={prefix->matchRuleKeyField} fieldWrapperClass="flex-1"
+              field={prefix->matchRuleKeyField} fieldWrapperClass="flex-1" showErrorOnChange=true
             />
             <FormRenderer.FieldRenderer
               field={prefix->matchRuleOperatorField} fieldWrapperClass="w-24"
             />
             <FormRenderer.FieldRenderer
-              field={prefix->matchRuleValueField} fieldWrapperClass="flex-1"
+              field={prefix->matchRuleValueField} fieldWrapperClass="flex-1" showErrorOnChange=true
             />
             <Icon
               name="nd-cross"
