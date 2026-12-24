@@ -29,7 +29,29 @@ let itemToObjMapper = (dict): alertOccurrence => {
     threshold: occurrenceData->getOptionFloat("threshold"),
     description: occurrenceData->getString("description", ""),
     createdAt: dict->getString("created_at", ""),
+    lastModifiedAt: dict->getString("last_modified_at", ""),
   }
+}
+
+let getOccurrencePath = id => `/alerts-occurrences/${id->encodeURIComponent}`
+
+let occurrenceLabelsMapper = (json): array<AlertRulesTypes.dimension> =>
+  json
+  ->getDictFromJsonObject
+  ->getJsonObjectFromDict("labels")
+  ->getArrayDataFromJson((labelDict): AlertRulesTypes.dimension => {
+    key: labelDict->getString("key", ""),
+    value: labelDict->getString("value", ""),
+  })
+
+let isErrorLabel = (label: AlertRulesTypes.dimension) =>
+  label.key->String.toLowerCase->String.includes("error")
+
+let getBreachedPeriodStart = (~createdAt, ~endOffsetSeconds, ~periodSeconds) => {
+  let periodMilliseconds = periodSeconds->AlertRulesUtils.getPeriodMilliseconds
+  let settledAt =
+    createdAt->Date.fromString->Date.getTime -. endOffsetSeconds->Int.toFloat *. 1000.0
+  Math.floor(settledAt /. periodMilliseconds) *. periodMilliseconds -. periodMilliseconds
 }
 
 let cursorFromDict = (dict): cursor => {

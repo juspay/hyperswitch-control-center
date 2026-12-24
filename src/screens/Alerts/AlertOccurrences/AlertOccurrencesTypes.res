@@ -12,6 +12,7 @@ type alertOccurrence = {
   threshold: option<float>,
   description: string,
   createdAt: string,
+  lastModifiedAt: string,
 }
 
 type occurrenceSearchType =

@@ -1871,6 +1871,16 @@ let useGetURL = () => {
             Default(`${observabilityAlertsBaseURL}/occurrences/${occurrenceId}`)
           | _ => Default("")
           }
+        | #ALERT_OCCURRENCE_LABELS =>
+          switch methodType {
+          | Get =>
+            switch queryParameters {
+            | Some(queryParams) =>
+              Default(`${observabilityAlertsBaseURL}/labels/list?${queryParams}`)
+            | None => Default("")
+            }
+          | _ => Default("")
+          }
         | #ALERT_ACTIONS_LIST =>
           switch methodType {
           | Get =>
