@@ -80,8 +80,10 @@ module Header = {
   @react.component
   let make = (~authType, ~setAuthType, ~email) => {
     let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
+    let {isSignUpAllowed} = AuthModuleHooks.useAuthMethods()
     let form = ReactFinalForm.useForm()
-    let {email: isMagicLinkEnabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+    let {email: isMagicLinkEnabled, signupDisabled, isLiveMode} =
+      HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
     let workspaceSignInText = AuthModuleHooks.useWorkspaceSignInText()
 
@@ -125,6 +127,7 @@ module Header = {
     | ResendVerifyEmail => true
     | _ => false
     }
+    let (signUpAllowed, _) = isSignUpAllowed()
     switch authType {
     | MagicLinkEmailSent
     | MagicLinkFallbackEmailSent
@@ -147,7 +150,30 @@ module Header = {
           <h1 id="card-header" className={heading.lg.semibold}> {cardHeaderText->React.string} </h1>
         </AddDataAttributes>
         {switch authType {
-        | LoginWithPassword | LoginWithEmail => React.null
+        | LoginWithPassword | LoginWithEmail if signupDisabled && !isLiveMode => React.null
+        | LoginWithPassword | LoginWithEmail =>
+          signupDisabled
+            ? <div className={`${body.md.regular} flex items-center gap-2`}>
+                <div className="text-nd_gray-500"> {"New to Hyperswitch?"->React.string} </div>
+                <ToolTipBinding
+                  side=Right
+                  size=Sm
+                  maxWidth="240px"
+                  content={"Sign ups are currently disabled. Please reach out to support.global@juspay.io for access."->React.string}>
+                  <div
+                    className={`${body.md.semibold} ${textColor.primaryNormal} opacity-50 cursor-not-allowed`}>
+                    {"Sign up"->React.string}
+                  </div>
+                </ToolTipBinding>
+              </div>
+            : <RenderIf condition={signUpAllowed}>
+                {getHeaderLink(
+                  ~prefix="New to Hyperswitch?",
+                  ~authType=SignUP,
+                  ~path="/register",
+                  ~suffix="Sign up",
+                )}
+              </RenderIf>
 
         | SignUP =>
           getHeaderLink(

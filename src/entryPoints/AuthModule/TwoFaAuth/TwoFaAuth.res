@@ -246,8 +246,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   }
 
   let submitBtnText = switch authType {
-  | LoginWithPassword | LoginWithEmail => "Sign In"
-  | MagicLinkFallback => "Continue"
+  | LoginWithPassword | LoginWithEmail | MagicLinkFallback => "Continue"
   | ResetPassword => "Confirm"
   | ForgetPassword => "Reset password"
   | ResendVerifyEmail => "Send mail"

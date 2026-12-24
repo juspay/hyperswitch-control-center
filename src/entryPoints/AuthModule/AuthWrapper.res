@@ -53,16 +53,16 @@ module AuthHeaderWrapper = {
                 <div className={`p-7 ${childrenStyle}`}> {children} </div>
               </Div>
               {selfHostingMessage(~textClass="text-sm text-gray-300")}
-            </div>
-            <RenderIf condition={!branding}>
-              <div className="flex flex-col items-center">
+              <RenderIf condition={!branding}>
                 <Div
                   layoutId="footer-links"
                   className="justify-center text-sm mobile:text-base flex flex-col mobile:flex-row mobile:gap-3 items-center w-full max-w-xl text-center">
                   <CommonAuth.TermsAndCondition />
                 </Div>
-                <CommonAuth.PageFooterSection />
-              </div>
+              </RenderIf>
+            </div>
+            <RenderIf condition={!branding}>
+              <CommonAuth.PageFooterSection />
             </RenderIf>
           </div>
         </HSwitchUtils.BackgroundImageWrapper>
