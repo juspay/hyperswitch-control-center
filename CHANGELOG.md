@@ -3,6 +3,20 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.24.0
+
+### Bug Fixes
+
+- Validate deep link redirect path and theme asset URLs ([#5890](https://github.com/juspay/hyperswitch-control-center/pull/5890)) ([`8436ff0`](https://github.com/juspay/hyperswitch-control-center/commit/8436ff086d75a9dbd949c3c471a27bab62d204c4))
+
+### Miscellaneous Tasks
+
+- **auth:** Remove unused playground login flow ([#5885](https://github.com/juspay/hyperswitch-control-center/pull/5885)) ([`69a2b34`](https://github.com/juspay/hyperswitch-control-center/commit/69a2b34d50d801aef10bf3409c1f915430a70ea8))
+
+**Full Changelog:** [`2026.12.23.1...2026.12.24.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.23.1...2026.12.24.0)
+
+- - -
+
 ## 2026.12.23.1
 
 ### Miscellaneous Tasks
