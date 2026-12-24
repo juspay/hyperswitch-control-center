@@ -1,4 +1,6 @@
 open HyperSwitchEntryUtils
+open Typography
+open CommonAuthTypes
 
 type fetchAuthMethods = unit => promise<unit>
 type checkAuthMethodExists = array<SSOTypes.authMethodTypes> => bool
@@ -276,7 +278,6 @@ let useAuthSelectRequest = () => {
 }
 
 let useNote = (authType, setAuthType) => {
-  open CommonAuthTypes
   let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
   let authId = getSessionData(~key="auth_id")
 
@@ -289,16 +290,12 @@ let useNote = (authType, setAuthType) => {
         setAuthType(_ => authType)
         GlobalVars.appendDashboardPath(~url=path)->RescriptReactRouter.push
       }}
-      className={`text-sm text-center ${textColor.primaryNormal} cursor-pointer hover:underline underline-offset-2`}>
+      className={`${body.md.regular} text-center ${textColor.primaryNormal} cursor-pointer hover:underline underline-offset-2`}>
       {btnText->React.string}
     </div>
   }
 
-  let onCancelClick = (~path) => {
-    GlobalVars.appendDashboardPath(~url=path)->RescriptReactRouter.push
-  }
-
-  <div className="w-96">
+  <div className="w-96 empty:hidden">
     {switch authType {
     | LoginWithEmail =>
       <RenderIf condition={isPasswordEnabled() && isMagicLinkEnabled()}>
@@ -318,44 +315,32 @@ let useNote = (authType, setAuthType) => {
       </RenderIf>
     | SignUP =>
       <RenderIf condition={isMagicLinkEnabled()}>
-        <p className="text-center text-sm">
+        <p className={`${body.sm.regular} text-nd_gray-500`}>
           {(
             passwordDisabled
-              ? "We'll be emailing you a magic link for a password-free experience."
-              : "We'll be emailing you a magic link for a password-free experience, you can always choose to setup a password later."
+              ? "We'll email you a magic link. No password needed."
+              : "We'll email you a magic link. No password needed. You can set one up later."
           )->React.string}
         </p>
       </RenderIf>
     | ForgetPassword
-    | MagicLinkFallback
-    | MagicLinkEmailSent
-    | MagicLinkFallbackEmailSent
-    | ForgetPasswordEmailSent
-    | ResendVerifyEmailSent =>
+    | MagicLinkFallback =>
       <div className="w-full flex justify-center">
         <div
-          onClick={_ =>
-            switch authType {
-            | MagicLinkFallback | MagicLinkFallbackEmailSent => setAuthType(_ => LoginWithPassword)
-            | _ =>
-              let backState = switch authType {
-              | ForgetPasswordEmailSent => ForgetPassword
-              | ResendVerifyEmailSent => ResendVerifyEmail
-              | ForgetPassword | MagicLinkEmailSent | _ => LoginWithEmail
-              }
-              let backUrl = switch authType {
-              | ForgetPasswordEmailSent => "/forget-password"
-              | ResendVerifyEmailSent => "/resend-mail"
-              | ForgetPassword | MagicLinkEmailSent | _ => `/login?auth_id=${authId}`
-              }
-              setAuthType(_ => backState)
-              onCancelClick(~path=backUrl)
-            }}
-          className={`text-sm text-center ${textColor.primaryNormal} hover:underline underline-offset-2 cursor-pointer w-fit`}>
+          onClick={_ => AuthUtils.goBackFromAuthStep(~authType, ~setAuthType)}
+          className={`${body.md.regular} text-center text-primary hover:underline underline-offset-2 cursor-pointer w-fit`}>
           {"Cancel"->React.string}
         </div>
       </div>
     | _ => React.null
     }}
   </div>
+}
+
+let useAuthLogo = () => {
+  let {logoURL} = React.useContext(ThemeProvider.themeContext)
+  switch logoURL {
+  | Some(url) => (IconWithURL, Some(url))
+  | None => (IconWithText, None)
+  }
 }
