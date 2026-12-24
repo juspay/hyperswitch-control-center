@@ -122,26 +122,6 @@ type fieldsInfoType = {
 }
 type detailsType = Primary | Secondary | Business
 
-type cardNames = [
-  | #BUSINESS_SETTINGS
-  | #BUSINESS_UNITS
-  | #NOTIFICATIONS
-  | #PROFILE_SETTINGS
-  | #DELETE_SAMPLE_DATA
-  | #MANDATE_SETTINGS
-]
-
-type personalSettings = {
-  heading: string,
-  subHeading: string,
-  redirect?: string,
-  cardName: cardNames,
-  isComingSoon?: bool,
-  buttonText?: string,
-  redirectUrl?: string,
-  isApiCall?: bool,
-}
-
 type twoFaType = RecoveryCode | Totp
 
 type twoSettingsTypes = ResetTotp | RegenerateRecoveryCode

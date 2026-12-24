@@ -231,12 +231,12 @@ let useGetURL = () => {
     ~methodType: Fetch.requestMethod,
     ~id=None,
     ~idType=None,
-    ~connector=None,
     ~userType: userType=#NONE,
     ~userRoleTypes: userRoleTypes=NONE,
     ~hyperswitchReconType: hyperswitchReconType=#NONE,
     ~offersType: offersType=#NONE,
     ~alertsType: alertsType=#NONE,
+    ~webhookTokenType: webhookTokenType=#NONE,
     ~hypersenseType: hypersenseType=#NONE,
     ~queryParameters: option<string>=None,
   ) => {
@@ -388,13 +388,9 @@ let useGetURL = () => {
             }
           }
         | Post | Delete =>
-          switch connector {
-          | Some(_con) => Default(`account/connectors/verify`)
-          | None =>
-            switch id {
-            | Some(connectorID) => Default(`${connectorBaseURL}/${connectorID}`)
-            | None => Default(connectorBaseURL)
-            }
+          switch id {
+          | Some(connectorID) => Default(`${connectorBaseURL}/${connectorID}`)
+          | None => Default(connectorBaseURL)
           }
         | _ => Default("")
         }
@@ -402,6 +398,13 @@ let useGetURL = () => {
         switch id {
         | Some(mcaId) => Default(`${connectorBaseURL}/webhooks/${mcaId}`)
         | None => Default(connectorBaseURL)
+        }
+      | CONNECTOR_WEBHOOK_TOKEN =>
+        switch (id, webhookTokenType) {
+        | (Some(mcaId), #GENERATE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/generate`)
+        | (Some(mcaId), #ROTATE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/rotate`)
+        | (Some(mcaId), #REVOKE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/revoke`)
+        | _ => Default("")
         }
 
       /* OPERATIONS */
@@ -1030,21 +1033,12 @@ let useGetURL = () => {
           }
         | _ => Default("")
         }
-      /* SAMPLE DATA */
-      | GENERATE_SAMPLE_DATA => Default(`user/sample_data`)
-
       /* VERIFY APPLE PAY */
       | VERIFY_APPLE_PAY =>
         switch id {
         | Some(merchant_id) => Default(`verify/apple_pay/${merchant_id}`)
         | None => Default(`verify/apple_pay`)
         }
-
-      /* PAYPAL ONBOARDING */
-      | PAYPAL_ONBOARDING => Default(`connector_onboarding`)
-      | PAYPAL_ONBOARDING_SYNC => Default(`connector_onboarding/sync`)
-      | ACTION_URL => Default(`connector_onboarding/action_url`)
-      | RESET_TRACKING_ID => Default(`connector_onboarding/reset_tracking_id`)
 
       /* BUSINESS PROFILE */
       | BUSINESS_PROFILE =>
@@ -1957,8 +1951,6 @@ let responseHandler = async (
   ~showToast: ToastState.showToastFn,
   ~showErrorToast: bool,
   ~showPopUp: PopUpState.popUpProps => unit,
-  ~isPlayground,
-  ~popUpCallBack,
   ~handleLogout,
   ~sendEvent: (
     ~eventName: string,
@@ -2015,9 +2007,7 @@ let responseHandler = async (
         )
       }
 
-      if isPlayground && responseStatus === 403 {
-        popUpCallBack()
-      } else if showErrorToast {
+      if showErrorToast {
         switch responseStatus {
         | 400 => {
             let errorCode = errorDict->getString("code", "")
@@ -2079,20 +2069,12 @@ let responseHandler = async (
   }
 }
 
-let catchHandler = (
-  ~err,
-  ~showErrorToast,
-  ~showToast: ToastState.showToastFn,
-  ~isPlayground,
-  ~popUpCallBack,
-) => {
+let catchHandler = (~err, ~showErrorToast, ~showToast: ToastState.showToastFn) => {
   switch Exn.message(err) {
   | Some(msg) => Exn.raiseError(msg)
 
   | None => {
-      if isPlayground {
-        popUpCallBack()
-      } else if showErrorToast {
+      if showErrorToast {
         showToast(~toastType=ToastError, ~message="Something Went Wrong", ~autoClose=false)
       }
       Exn.raiseError("Failed to Fetch")
@@ -2110,21 +2092,6 @@ let useGetMethod = (~showErrorToast=true) => {
   let showPopUp = PopUpState.useShowPopUp()
   let handleLogout = useHandleLogout()
   let sendEvent = MixpanelHook.useSendEvent()
-  let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
-  let popUpCallBack = () =>
-    showPopUp({
-      popUpType: (Warning, WithIcon),
-      heading: "Sign Up to Access All Features!",
-      description: {
-        "To unlock the potential and experience the full range of capabilities, simply sign up today. Join our community of explorers and gain access to an enhanced world of possibilities"->React.string
-      },
-      handleConfirm: {
-        text: "Sign up Now",
-        onClick: {
-          _ => handleLogout()->ignore
-        },
-      },
-    })
   let {xFeatureRoute, forceCookies, sendV1DummyApiKeyHeader} =
     HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -2148,8 +2115,6 @@ let useGetMethod = (~showErrorToast=true) => {
         ~showErrorToast,
         ~showToast,
         ~showPopUp,
-        ~isPlayground,
-        ~popUpCallBack,
         ~handleLogout,
         ~sendEvent,
         ~methodType=Get,
@@ -2158,8 +2123,7 @@ let useGetMethod = (~showErrorToast=true) => {
     } catch {
     | _ if signal->Option.mapOr(false, AbortControllerHook.isAborted) =>
       raise(AbortControllerHook.AbortError)
-    | Exn.Error(e) =>
-      catchHandler(~err={e}, ~showErrorToast, ~showToast, ~isPlayground, ~popUpCallBack)
+    | Exn.Error(e) => catchHandler(~err={e}, ~showErrorToast, ~showToast)
     | _ => Exn.raiseError("Something went wrong")
     }
   }
@@ -2175,22 +2139,6 @@ let useUpdateMethod = (~showErrorToast=true) => {
   let showPopUp = PopUpState.useShowPopUp()
   let handleLogout = useHandleLogout()
   let sendEvent = MixpanelHook.useSendEvent()
-  let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
-
-  let popUpCallBack = () =>
-    showPopUp({
-      popUpType: (Warning, WithIcon),
-      heading: "Sign Up to Access All Features!",
-      description: {
-        "To unlock the potential and experience the full range of capabilities, simply sign up today. Join our community of explorers and gain access to an enhanced world of possibilities"->React.string
-      },
-      handleConfirm: {
-        text: "Sign up Now",
-        onClick: {
-          _ => handleLogout()->ignore
-        },
-      },
-    })
   let {xFeatureRoute, forceCookies, sendV1DummyApiKeyHeader} =
     HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -2228,9 +2176,7 @@ let useUpdateMethod = (~showErrorToast=true) => {
         ~res,
         ~showErrorToast,
         ~showToast,
-        ~isPlayground,
         ~showPopUp,
-        ~popUpCallBack,
         ~handleLogout,
         ~sendEvent,
         ~methodType=method,
@@ -2239,8 +2185,7 @@ let useUpdateMethod = (~showErrorToast=true) => {
     } catch {
     | _ if signal->Option.mapOr(false, AbortControllerHook.isAborted) =>
       raise(AbortControllerHook.AbortError)
-    | Exn.Error(e) =>
-      catchHandler(~err={e}, ~showErrorToast, ~showToast, ~isPlayground, ~popUpCallBack)
+    | Exn.Error(e) => catchHandler(~err={e}, ~showErrorToast, ~showToast)
     | _ => Exn.raiseError("Something went wrong")
     }
   }

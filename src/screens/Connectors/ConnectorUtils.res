@@ -14,7 +14,6 @@ let getStepName = step => {
   | SummaryAndTest => "Summary"
   | Preview => "Preview"
   | CustomMetadata => "Metadata"
-  | AutomaticFlow => "AutomaticFlow"
   | WebhookRegistration => "Register Webhook"
   }
 }
@@ -222,7 +221,7 @@ let connectorList: array<connectorTypes> = [
   Processors(MERCHANTE),
   Processors(SAFERPAY),
   Processors(JPMORGAN_ORBITAL),
-  Processors(D24),
+  Processors(ERON),
   Processors(PAYNEARME),
   Processors(PAYDOTCOM),
   Processors(ELAVON_PG),
@@ -277,8 +276,6 @@ let connectorListForLive: array<connectorTypes> = [
   Processors(PAYJUSTNOW),
   Processors(PAYJUSTNOWINSTORE),
 ]
-
-let connectorListWithAutomaticFlow = [PAYPAL]
 
 let getPaymentMethodFromString = paymentMethod => {
   switch paymentMethod->String.toLowerCase {
@@ -840,8 +837,8 @@ let jpmorganOrbitalInfo = {
   description: "J.P. Morgan Orbital is a payment gateway for securely processing online card payments.",
 }
 
-let d24Info = {
-  description: "D24 is a payment platform for accepting deposits and issuing cashouts through local payment methods.",
+let eronInfo = {
+  description: "Eron (formerly D24): a Latin America payments provider offering local pay-ins and payouts, including bank transfers, WebPay and other local payment methods across the region.",
 }
 
 let paynearmeInfo = {
@@ -1182,7 +1179,7 @@ let getConnectorNameString = (connector: processorTypes) =>
   | MERCHANTE => "merchante"
   | SAFERPAY => "saferpay"
   | JPMORGAN_ORBITAL => "jpmorgan_orbital"
-  | D24 => "d24"
+  | ERON => "eron"
   | PAYNEARME => "paynearme"
   | PAYDOTCOM => "paydotcom"
   | ELAVON_PG => "elavon_pg"
@@ -1416,7 +1413,7 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
     | "merchante" => Processors(MERCHANTE)
     | "saferpay" => Processors(SAFERPAY)
     | "jpmorgan_orbital" => Processors(JPMORGAN_ORBITAL)
-    | "d24" => Processors(D24)
+    | "eron" => Processors(ERON)
     | "paynearme" => Processors(PAYNEARME)
     | "paydotcom" => Processors(PAYDOTCOM)
     | "elavon_pg" => Processors(ELAVON_PG)
@@ -1626,7 +1623,7 @@ let getProcessorInfo = (connector: ConnectorTypes.processorTypes) => {
   | MERCHANTE => merchanteInfo
   | SAFERPAY => saferpayInfo
   | JPMORGAN_ORBITAL => jpmorganOrbitalInfo
-  | D24 => d24Info
+  | ERON => eronInfo
   | PAYNEARME => paynearmeInfo
   | PAYDOTCOM => paydotcomInfo
   | ELAVON_PG => elavonPgInfo
@@ -1795,6 +1792,8 @@ let connectorIgnoredField = [
   "profile_id",
   "applepay_verified_domains",
   "connector_account_details",
+  "secure_webhook_url",
+  "retiring_webhook_url",
 ]
 
 let configKeysToIgnore = [
@@ -1826,14 +1825,6 @@ let isPayViaSingleUseTokenInDecryptFlow = (
   ->getPayViaSingleUseTokenConfig
   ->getPayViaSingleUseTokenEntry(~paymentMethodType=(paymentMethodType :> string))
   ->mapOptionOrDefault(false, entry => entry->isPayViaSingleUseTokenFlow(Decrypt))
-
-let verifyConnectorIgnoreField = [
-  "business_country",
-  "business_label",
-  "business_sub_label",
-  "merchant_connector_id",
-  "applepay_verified_domains",
-]
 
 let ignoreFields = (json, id, fields) => {
   if id->String.length <= 0 || id === "new" {
@@ -1985,6 +1976,29 @@ let removeMethod = (
   }
 
   pmts
+}
+
+let getConnectorFormInitialValues = (
+  ~initialValues,
+  ~connector,
+  ~profileId,
+  ~profileName,
+  ~isUpdateFlow,
+  ~isDummyConnector,
+) => {
+  if isUpdateFlow || connector->isEmptyString {
+    initialValues
+  } else {
+    let fields = initialValues->getDictFromJsonObject->Dict.copy
+    let label = fields->getString("connector_label", `${connector}_${profileName}`)
+    fields->Dict.set("connector_label", label->JSON.Encode.string)
+    fields->Dict.set("profile_id", fields->getString("profile_id", profileId)->JSON.Encode.string)
+    if isDummyConnector && fields->Dict.get("connector_account_details")->Option.isNone {
+      let details = [("api_key", "test_key"->JSON.Encode.string)]->Dict.fromArray
+      fields->Dict.set("connector_account_details", details->JSON.Encode.object)
+    }
+    fields->JSON.Encode.object
+  }
 }
 
 let generateInitialValuesDict = (
@@ -2271,7 +2285,6 @@ let getConnectorFields = connectorDetails => {
   | _ => connectorAccountDict->getDictFromJsonObject->getDictfromDict(bodyType)
   }
   let connectorMetaDataFields = connectorDetails->getDictFromJsonObject->getDictfromDict("metadata")
-  let isVerifyConnector = connectorDetails->getDictFromJsonObject->getBool("is_verifiable", false)
   let connectorWebHookDetails =
     connectorDetails->getDictFromJsonObject->getDictfromDict("connector_webhook_details")
   let connectorAdditionalMerchantData =
@@ -2283,7 +2296,6 @@ let getConnectorFields = connectorDetails => {
     bodyType,
     connectorAccountFields,
     connectorMetaDataFields,
-    isVerifyConnector,
     connectorWebHookDetails,
     connectorLabelDetailField,
     connectorAdditionalMerchantData,
@@ -2342,56 +2354,6 @@ let validate = (~selectedConnector, ~dict, ~fieldName, ~isLiveMode) => values =>
     Dict.set(errors, "Profile Id", `Please select your business profile`->JSON.Encode.string)
   }
   validateRequiredFiled(valuesFlattenJson, dict, fieldName, errors->JSON.Encode.object)
-}
-
-let getSuggestedAction = (~verifyErrorMessage, ~connector) => {
-  let (suggestedAction, suggestedActionExists) = {
-    open SuggestedActionHelper
-    let msg = verifyErrorMessage->Option.getOr("")
-    switch connector->getConnectorNameTypeFromString {
-    | Processors(STRIPE) => (
-        {
-          if msg->String.includes("Sending credit card numbers directly") {
-            <StripSendingCreditCard />
-          } else if msg->String.includes("Invalid API Key") {
-            <StripeInvalidAPIKey />
-          } else {
-            React.null
-          }
-        },
-        true,
-      )
-    | Processors(PAYPAL) => (
-        {
-          if msg->String.includes("Client Authentication failed") {
-            <PaypalClientAuthenticationFailed />
-          } else {
-            React.null
-          }
-        },
-        true,
-      )
-    | _ => (React.null, false)
-    }
-  }
-  (suggestedAction, suggestedActionExists)
-}
-
-let onSubmit = async (
-  ~values,
-  ~onSubmitVerify,
-  ~onSubmitMain,
-  ~setVerifyDone,
-  ~verifyDone,
-  ~isVerifyConnector,
-) => {
-  setVerifyDone(_ => Loading)
-  if verifyDone === NoAttempt && isVerifyConnector {
-    onSubmitVerify(values)->ignore
-  } else {
-    onSubmitMain(values)->ignore
-  }
-  Nullable.null
 }
 
 let getWebhookUrlTypeFromString = webhookUrlType =>
@@ -2695,7 +2657,7 @@ let getDisplayNameForProcessor = (connector: ConnectorTypes.processorTypes) =>
   | MERCHANTE => "MerchantE"
   | SAFERPAY => "Saferpay"
   | JPMORGAN_ORBITAL => "JP Morgan Orbital"
-  | D24 => "D24"
+  | ERON => "Eron"
   | PAYNEARME => "PayNearMe"
   | PAYDOTCOM => "Pay.com"
   | ELAVON_PG => "Elavon Payment Gateway (EPG)"

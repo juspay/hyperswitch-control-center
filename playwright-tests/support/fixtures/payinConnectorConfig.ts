@@ -3997,12 +3997,12 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
     },
   },
 
-  d24: {
-    label: "d24",
+  eron: {
+    label: "eron",
     fields: {
       default: "test_value",
       overrides: {
-        "Enter Connector label": "d24_default",
+        "Enter Connector label": "eron_default",
       },
       fieldLabels: [
         "API Key *",
@@ -4015,6 +4015,10 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
       CardRedirect: {
         label: "Card Redirect",
         methods: ["card_redirect"],
+      },
+      BankTransfer: {
+        label: "Bank Transfer",
+        methods: ["Local Bank Transfer"],
       },
     },
   },
