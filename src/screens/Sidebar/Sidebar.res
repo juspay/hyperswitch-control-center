@@ -620,6 +620,8 @@ let make = (
   open SidebarHooks
   let {
     globalUIConfig: {sidebarColor: {backgroundColor, secondaryTextColor, hoverColor, borderColor}},
+    theme,
+    themeSetter,
   } = React.useContext(ThemeProvider.themeContext)
   let {roleId} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
   let {getCommonSessionDetails} = React.useContext(UserInfoProvider.defaultContext)
@@ -996,6 +998,13 @@ let make = (
                               )
                             }}
                             text="Profile"
+                          />
+                          <MenuOption
+                            onClick={_ => {
+                              panelProps["close"]()
+                              themeSetter(theme === Dark ? Light : Dark)
+                            }}
+                            text={theme === Dark ? "Light mode" : "Dark mode (Beta)"}
                           />
                           <MenuOption
                             onClick={_ => {

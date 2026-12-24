@@ -4,6 +4,8 @@ open LogicUtils
 
 let defaultSetter = _ => ()
 
+let themeStorageKey = "dashboard-theme"
+
 type themeType = LightTheme
 
 type x = {theme: string}
@@ -101,10 +103,12 @@ let useTheme = () => {
 let make = (~children) => {
   let eventTheme = ThemeUtils.useThemeFromEvent()
   let fetchApi = AuthHooks.useApiFetcher()
-  let isCurrentlyDark = MatchMedia.useMatchMedia("(prefers-color-scheme: dark)")
   let (contextLogoUrl, setContextLogoUrl) = React.useState(() => Some(""))
 
-  let initialTheme = Light
+  let initialTheme = switch LocalStorage.getItem(themeStorageKey)->Nullable.toOption {
+  | Some("dark") => Dark
+  | _ => Light
+  }
 
   let (themeState, setThemeBase) = React.useState(() => initialTheme)
 
@@ -120,18 +124,24 @@ let make = (~children) => {
   }
 
   let setTheme = React.useCallback(value => {
+    LocalStorage.setItem(
+      themeStorageKey,
+      switch value {
+      | Dark => "dark"
+      | Light => "light"
+      },
+    )
     setThemeBase(_ => value)
   }, [setThemeBase])
 
   React.useEffect(() => {
-    setTheme(initialTheme)
+    Webapi.Dom.document
+    ->Webapi.Dom.Document.documentElement
+    ->Webapi.Dom.Element.classList
+    ->Webapi.Dom.DomTokenList.toggleForced("theme-dark", theme === Dark)
+    ->ignore
     None
-  }, [isCurrentlyDark])
-
-  let themeClassName = switch theme {
-  | Dark => "dark"
-  | Light => ""
-  }
+  }, [theme])
 
   let configCustomDomainTheme = React.useCallback((uiConfig: JSON.t) => {
     let value = ThemeUtils.parseThemeJson(~uiConfig, ~fallbackThemeConfig)
@@ -325,19 +335,10 @@ let make = (~children) => {
     Window.addEventListener("message", handleInitConfigMessage)
     Some(() => Window.removeEventListener("message", handleInitConfigMessage))
   }, [])
-  React.useEffect(() => {
-    if theme === Dark {
-      setTheme(Light)
-    }
-    None
-  }, [])
-
   <Parent value>
-    <div className=themeClassName>
-      <div
-        className={`${value.globalUIConfig.backgroundColor} text-gray-700 dark:text-gray-200 red:bg-red`}>
-        children
-      </div>
+    <div
+      className={`${value.globalUIConfig.backgroundColor} text-gray-700 dark:text-gray-200 red:bg-red`}>
+      children
     </div>
   </Parent>
 }

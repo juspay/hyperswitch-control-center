@@ -13,8 +13,158 @@ function withOpacity(variableName) {
   };
 }
 const plugin = require("tailwindcss/plugin");
+const defaultColors = require("tailwindcss/colors");
+const fs = require("fs");
+const path = require("path");
 
-module.exports = {
+const toRgb = (hex) => {
+  const value = hex.replace("#", "");
+  return [0, 2, 4].map((i) => parseInt(value.substr(i, 2), 16)).join(", ");
+};
+
+const darkPalette = {
+  nd_gray: {
+    0: "#171A21",
+    25: "#1B1F27",
+    50: "#1F232C",
+    100: "#1C2029",
+    150: "#2A2F3A",
+    200: "#313744",
+    300: "#444B5A",
+    400: "#7D8596",
+    500: "#9AA2B3",
+    600: "#B4BBC8",
+    700: "#D5DAE3",
+    800: "#E4E8EE",
+    950: "#F3F5F8",
+  },
+  nd_br_gray: {
+    150: "#2A2F3A",
+    200: "#313744",
+    400: "#343A46",
+    500: "#313744",
+  },
+  "jp-gray": {
+    50: "#1B1F27",
+    100: "#1F232C",
+    200: "#232833",
+    250: "#1B1F27",
+    300: "#2A2F3A",
+    400: "#3A404C",
+    500: "#343A46",
+    600: "#444B5A",
+    700: "#A3AAB8",
+    800: "#9AA2B3",
+    900: "#D5DAE3",
+    930: "#7D8596",
+    940: "#3A404C",
+    980: "#6B7280",
+    lightmode_steelgray: "#3A404C",
+    border_gray: "#2A2F3A",
+    light_gray_bg: "#1B1F27",
+  },
+  grey: {
+    100: "#A3AAB8",
+    200: "#5B6270",
+    300: "#444B5A",
+    400: "#3A404C",
+    700: "#E4E8EE",
+    800: "#D5DAE3",
+    900: "#D5DAE3",
+    dark: "#E4E8EE",
+    light: "#1F232C",
+    outline: "#2A2F3A",
+    text: "#B4BBC8",
+  },
+  nd_primary_blue: {
+    25: "#141C2B",
+    50: "#16223A",
+    100: "#1B2C4D",
+    200: "#24406E",
+  },
+  green: {
+    200: "#123D2B",
+  },
+  blue: {
+    100: "#1F232C",
+    150: "#16223A",
+    200: "#1B2C4D",
+    800: "#141C2B",
+    background_blue: "#16223A",
+    info_blue_background: "#1B1F27",
+  },
+  gray: {
+    50: "#1B1F27",
+    100: "#1F232C",
+    200: "#2A2F3A",
+    300: "#3A404C",
+    400: "#7D8596",
+    500: "#9AA2B3",
+    600: "#B4BBC8",
+    700: "#D5DAE3",
+    800: "#E4E8EE",
+    900: "#F3F5F8",
+  },
+};
+
+const darkFlatColors = {
+  hyperswitch_background: "#0F1117",
+  light_blue_bg: "#141C2B",
+};
+
+const darkThemeVariables = {
+  "--colors-background": toRgb("#0F1117"),
+  "--sidebar-primary": toRgb("#13161D"),
+  "--sidebar-text-color": toRgb("#B4BBC8"),
+  "--sidebar-text-color-primary": toRgb("#66A0FF"),
+  "--btn-secondary-background-color": toRgb("#252A34"),
+  "--btn-secondary-text-color": toRgb("#D5DAE3"),
+  "--btn-secondary-hover-background-color": toRgb("#2E3440"),
+};
+
+const luminance = (hex) => {
+  const [r, g, b] = toRgb(hex.slice(0, 7)).split(", ").map(Number);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+};
+
+const darkSpriteIcons = [
+  ...fs
+    .readFileSync(
+      path.join(__dirname, "public/hyperswitch/icons/solid.svg"),
+      "utf8",
+    )
+    .matchAll(/<symbol[^>]*id="([^"]+)"([\s\S]*?)<\/symbol>/g),
+]
+  .filter(([, , body]) => {
+    const iconColors = [
+      ...body.matchAll(/(?:fill|stroke)="(#[0-9A-Fa-f]{6})/g),
+    ].map(([, hex]) => hex);
+    return (
+      iconColors.length > 0 && iconColors.every((hex) => luminance(hex) < 0.35)
+    );
+  })
+  .map(([, id]) => id);
+
+const surface = (variable) => `rgb(var(--${variable}))`;
+
+const darkClassOverrides = [
+  ["bg-white:not(.rounded-full)", "backgroundColor", surface("nd_gray-0")],
+  [
+    "!bg-white:not(.rounded-full)",
+    "backgroundColor",
+    `${surface("nd_gray-0")} !important`,
+  ],
+  ["bg-[#F6F6F6]", "backgroundColor", surface("nd_gray-50")],
+  ["bg-grey-700", "backgroundColor", "rgba(0, 0, 0, var(--tw-bg-opacity, 1))"],
+  ["text-black", "color", surface("nd_gray-800")],
+  ["text-[#0E0E0E]", "color", surface("nd_gray-800")],
+  ["text-[#0E111E]", "color", surface("nd_gray-800")],
+  ["text-[#333333]", "color", surface("nd_gray-700")],
+  ["text-[#344054]", "color", surface("nd_gray-700")],
+  ["text-[#3B424F]", "color", surface("nd_gray-700")],
+];
+
+const config = {
   darkMode: "class",
   content: ["./src/**/*.js"],
   theme: {
@@ -677,6 +827,74 @@ module.exports = {
     }),
   ],
 };
+
+const colors = config.theme.extend.colors;
+colors.gray = { ...defaultColors.gray };
+const lightVariables = {};
+const darkVariables = {};
+Object.entries(darkPalette).forEach(([palette, shades]) =>
+  Object.entries(shades).forEach(([shade, darkHex]) => {
+    const name = `--${palette}-${shade}`;
+    lightVariables[name] = toRgb(colors[palette][shade]);
+    darkVariables[name] = toRgb(darkHex);
+    colors[palette][shade] = withOpacity(name);
+  }),
+);
+Object.entries(darkFlatColors).forEach(([color, darkHex]) => {
+  const name = `--${color}`;
+  lightVariables[name] = toRgb(colors[color]);
+  darkVariables[name] = toRgb(darkHex);
+  colors[color] = withOpacity(name);
+});
+
+config.plugins.push(
+  plugin(function ({ addBase }) {
+    addBase({
+      ":root": lightVariables,
+      "html.theme-dark": {
+        ...darkVariables,
+        ...darkThemeVariables,
+        colorScheme: "dark",
+      },
+      "html.theme-dark body": {
+        backgroundColor: "rgb(var(--colors-background))",
+      },
+      ":where(html.theme-dark) :where(input, textarea, select)": {
+        backgroundColor: "rgb(var(--nd_gray-0))",
+      },
+      ...Object.fromEntries(
+        darkClassOverrides.map(([className, property, value]) => [
+          `html.theme-dark .${className.replace(/[![\]#]/g, "\\$&")}`,
+          { [property]: value },
+        ]),
+      ),
+      "html.theme-dark .highcharts-axis-labels text, html.theme-dark .highcharts-axis-title, html.theme-dark .highcharts-data-label text":
+        {
+          fill: "rgb(var(--nd_gray-500)) !important",
+          color: "rgb(var(--nd_gray-500)) !important",
+        },
+      "html.theme-dark .highcharts-legend-item text, html.theme-dark .highcharts-title, html.theme-dark .highcharts-subtitle":
+        {
+          fill: "rgb(var(--nd_gray-700)) !important",
+          color: "rgb(var(--nd_gray-700)) !important",
+        },
+      "html.theme-dark .highcharts-grid-line, html.theme-dark .highcharts-axis-line, html.theme-dark .highcharts-tick":
+        {
+          stroke: "rgb(var(--nd_gray-200)) !important",
+        },
+      [darkSpriteIcons
+        .map((id) => `html.theme-dark svg:has(> use[*|href$="#${id}"])`)
+        .join(", ")]: {
+        filter: "invert(1) hue-rotate(180deg)",
+      },
+      "html.theme-dark .highcharts-background": {
+        fill: "transparent !important",
+      },
+    });
+  }),
+);
+
+module.exports = config;
 
 // clean jp-gray
 // refactor colors object
