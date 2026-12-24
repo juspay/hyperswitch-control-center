@@ -18,6 +18,7 @@ let make = (~connectorInfo: ConnectorTypes.connectorPayload) => {
   let businessProfile =
     HyperswitchAtom.businessProfileFromIdAtomInterface->Recoil.useRecoilValueFromAtom
   let (showModal, setShowModal) = React.useState(_ => false)
+  let (clonedWebhookUrl, setClonedWebhookUrl) = React.useState(_ => None)
   let profileList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.profileListAtom)
 
   let sourceProfileName =
@@ -64,8 +65,21 @@ let make = (~connectorInfo: ConnectorTypes.connectorPayload) => {
     try {
       let url = getURL(~entityName=V1(USERS), ~userType=#CLONE_CONNECTOR, ~methodType=Post)
       let body = getCloneConnectorPayload(values, connectorInfo)
-      let _ = await updateDetails(url, body, Post)
+      let response = await updateDetails(url, body, Post)
       setShowModal(_ => false)
+      if (
+        featureFlag.devSecureWebhookUrl &&
+        connectorInfo.connector_name
+        ->ConnectorUtils.getConnectorNameTypeFromString
+        ->WebhookEndpointUtils.shouldShowSecureWebhookUrlPopup
+      ) {
+        let responseDict = response->getDictFromJsonObject
+        setClonedWebhookUrl(_ =>
+          responseDict
+          ->getOptionString("secure_webhook_url")
+          ->Option.map(url => (url, responseDict->getString("connector_label", "")))
+        )
+      }
       showToast(~message="Connector cloned successfully.", ~toastType=ToastSuccess)
       Nullable.null
     } catch {
@@ -142,5 +156,10 @@ let make = (~connectorInfo: ConnectorTypes.connectorPayload) => {
         </Form>
       </Modal>
     </RenderIf>
+    {clonedWebhookUrl->mapOptionOrDefault(React.null, ((url, connectorLabel)) =>
+      <WebhookUrlModal
+        url source=Cloned connectorLabel onClose={_ => setClonedWebhookUrl(_ => None)}
+      />
+    )}
   </RenderIf>
 }

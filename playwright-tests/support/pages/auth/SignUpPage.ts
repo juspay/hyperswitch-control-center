@@ -16,7 +16,7 @@ export class SignUpPage {
   }
 
   get emailInput(): Locator {
-    return this.page.getByPlaceholder("Enter your Email");
+    return this.page.getByPlaceholder("you@company.com");
   }
 
   get passwordInput(): Locator {
@@ -33,6 +33,14 @@ export class SignUpPage {
 
   get footerText(): Locator {
     return this.page.locator('[data-testid="card-foot-text"]');
+  }
+
+  get sentEmailText(): Locator {
+    return this.headerText.locator("+ p");
+  }
+
+  get goBackLink(): Locator {
+    return this.page.getByText("Go Back", { exact: true });
   }
 
   async signup(email: string, password: string): Promise<void> {

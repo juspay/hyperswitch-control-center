@@ -251,7 +251,7 @@ test.describe("Users - Invite Users", () => {
       await signinPage.passwordInput.fill(password);
       await signinPage.signinButton.click();
       await expect(signinPage.headerText2FA).toContainText(
-        "Enable Two Factor Authentication",
+        "Set up two-factor authentication",
       );
       await signinPage.skip2FAButton.click();
 
@@ -297,7 +297,7 @@ test.describe("Users - Invite Users", () => {
 
       await expect(page).toHaveURL(/.*login/);
       await expect(page.getByTestId("card-header")).toHaveText(
-        "Hey there, Welcome back!",
+        "Hey there, welcome back!",
       );
     },
   );
@@ -549,7 +549,7 @@ test.describe("Users - Details", () => {
       await signinPage.passwordInput.fill(password);
       await signinPage.signinButton.click();
       await expect(signinPage.headerText2FA).toContainText(
-        "Enable Two Factor Authentication",
+        "Set up two-factor authentication",
       );
       await signinPage.skip2FAButton.click();
 
@@ -901,7 +901,7 @@ test.describe("Users - Details", () => {
         await signinPage.passwordInput.fill(password);
         await signinPage.signinButton.click();
         await expect(signinPage.headerText2FA).toContainText(
-          "Enable Two Factor Authentication",
+          "Set up two-factor authentication",
         );
         await signinPage.skip2FAButton.click();
 

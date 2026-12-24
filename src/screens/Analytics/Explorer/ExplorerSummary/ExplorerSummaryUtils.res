@@ -73,6 +73,8 @@ let getRateSplitLine = (context: chartContext, ~by) => {
     ->getGroupsByMeasure
     ->Array.filter(isRecordedGroup)
   switch (ranked->Array.get(0), ranked->Array.at(-1)) {
+  | (Some(top), Some(bottom)) if ranked->Array.length > 1 && valueText(top) == valueText(bottom) =>
+    `By ${by}, every group is at ${valueText(top)}.`
   | (Some(top), Some(bottom)) if ranked->Array.length > 1 =>
     `By ${by}, ${context->groupLabel(top)} is highest at ${valueText(
         top,

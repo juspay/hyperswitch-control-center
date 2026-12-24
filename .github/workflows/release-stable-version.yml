@@ -16,6 +16,7 @@ permissions: {}
 jobs:
   create-semver-tag:
     name: Create a SemVer tag
+    environment: release
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,59 +29,6 @@ jobs:
           app-id: ${{ secrets.HYPERSWITCH_BOT_APP_ID }}
           private-key: ${{ secrets.HYPERSWITCH_BOT_APP_PRIVATE_KEY }}
           permission-contents: write
-          permission-members: read
-
-      - name: Check if user is authorized to trigger workflow
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.generate_app_token.outputs.token }}
-          ORG_NAME: ${{ github.repository_owner }}
-          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
-        run: |
-          echo "::add-mask::${GH_TOKEN}"
-
-          function is_user_team_member() {
-            username="${1}"
-            team_slug="${2}"
-            org_name="${ORG_NAME}"
-
-            # The API returns:
-            # - 200 status code with `state` set to `active` if the user is a member of the specified team
-            # - 200 status code with `state` set to `pending` if the user has not accepted the team invite
-            # - 404 status code if the user is not a member of the specified team
-            state="$(
-              curl \
-                --location \
-                --silent \
-                --header 'Accept: application/vnd.github+json' \
-                --header 'X-GitHub-Api-Version: 2022-11-28' \
-                --header "Authorization: Bearer ${GH_TOKEN}" \
-                "https://api.github.com/orgs/${org_name}/teams/${team_slug}/memberships/${username}" \
-                | jq --raw-output '.state // empty'
-            )"
-
-            # Returns a boolean value, allowing it to be directly used in if conditions
-            [[ "${state}" == "active" ]]
-          }
-
-          allowed_teams=('hyperswitch-control-center-maintainers')
-          is_user_authorized=false
-          username="${TRIGGERING_ACTOR}"
-
-          for team in "${allowed_teams[@]}"; do
-            if is_user_team_member "${username}" "${team}"; then
-              is_user_authorized=true
-              break
-            fi
-          done
-
-          if ${is_user_authorized}; then
-            echo "${username} is authorized to trigger workflow"
-          else
-            printf -v allowed_teams_comma_separated '%s, ' "${allowed_teams[@]}"
-            echo "::error::${username} is not authorized to trigger workflow; must be a member of one of these teams: ${allowed_teams_comma_separated%, }"
-            exit 1
-          fi
 
       - name: Check if the input is valid CalVer tag
         shell: bash

@@ -181,7 +181,18 @@ module ConnectorSummaryGrid = {
           />
         </div>
         <div className="col-span-3">
-          <KeyAndCopyArea copyValue={copyValueOfWebhookEndpoint} />
+          <RenderIf condition=featureFlagDetails.devSecureWebhookUrl>
+            <WebhookEndpointSection
+              connectorInfo
+              legacyUrl=copyValueOfWebhookEndpoint
+              isUpdateFlow
+              getConnectorDetails
+              connectorType
+            />
+          </RenderIf>
+          <RenderIf condition={!featureFlagDetails.devSecureWebhookUrl}>
+            <KeyAndCopyArea copyValue={copyValueOfWebhookEndpoint} />
+          </RenderIf>
         </div>
       </div>
       <div className="grid grid-cols-4 border-b  md:px-10 py-8">
@@ -349,13 +360,11 @@ let make = (
   ~isUpdateFlow,
   ~showMenuOption=true,
   ~setInitialValues,
-  ~getPayPalStatus,
   ~getConnectorDetails=None,
 ) => {
   open APIUtils
   open ConnectorUtils
-  let {feedback, paypalAutomaticFlow} =
-    HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {feedback} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let getURL = useGetURL()
   let updateDetails = useUpdateMethod()
   let showToast = ToastAdapter.useShowToast()
@@ -417,35 +426,14 @@ let make = (
           </h2>
         </div>
         <div className="self-center">
-          {switch (
-            currentStep,
-            connector->getConnectorNameTypeFromString,
-            connectorInfo.status,
-            paypalAutomaticFlow,
-          ) {
-          | (Preview, Processors(PAYPAL), "inactive", true) =>
-            <Button text="Sync" buttonType={Primary} onClick={_ => getPayPalStatus()->ignore} />
-          | (Preview, _, _, _) =>
+          {switch currentStep {
+          | Preview =>
             <div className="flex gap-6 items-center">
               <CloneConnectorModal connectorInfo />
               <RenderIf condition={showMenuOption}>
-                {switch (connector->getConnectorNameTypeFromString, paypalAutomaticFlow) {
-                | (Processors(PAYPAL), true) =>
-                  <MenuOptionForPayPal
-                    setCurrentStep
-                    disableConnector
-                    isConnectorDisabled
-                    updateStepValue={ConnectorTypes.PaymentMethods}
-                    connectorInfoDict
-                    setScreenState
-                    isUpdateFlow
-                    setInitialValues
-                  />
-                | (_, _) =>
-                  <ConnectorPreviewHelper.EnableDisableConnectorToggle
-                    disableConnector isConnectorDisabled
-                  />
-                }}
+                <ConnectorPreviewHelper.EnableDisableConnectorToggle
+                  disableConnector isConnectorDisabled
+                />
               </RenderIf>
             </div>
 

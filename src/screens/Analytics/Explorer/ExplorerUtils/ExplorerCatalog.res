@@ -4,6 +4,10 @@ let domains: array<domain> = [#payments, #refunds, #disputes]
 
 let sources: array<source> = [#intent, #attempt, #refund, #dispute]
 
+let defaultSource: source = #attempt
+
+let defaultMeasure: measure = #success_rate
+
 let views: array<view> = [#trend, #breakdown, #mix, #table]
 
 let flows: array<flow> = [#all, #cit, #cit_saving, #mit]
@@ -20,7 +24,7 @@ let sourceConfig = (source: source) =>
       countMetric: #payment_intent_count,
       amountMetrics: [#payment_processed_amount],
       infoDomain: "payment_intents",
-      dimensions: [#status, #currency, #profile_id],
+      dimensions: [#status, #currency, #profile_id, #merchant_id],
       measures: [
         #success_rate,
         #failure_rate,
@@ -48,6 +52,7 @@ let sourceConfig = (source: source) =>
         #error_reason,
         #currency,
         #profile_id,
+        #merchant_id,
         #routing_approach,
         #client_source,
         #client_version,
@@ -257,6 +262,8 @@ let isLowerBetter = (measure: measure) =>
   | #lost_amount => true
   | #success_rate | #authorization_rate | #volume | #successful | #processed_amount => false
   }
+
+let errorDimensions: array<dimension> = [#error_reason, #refund_error_message]
 
 let statusDimensions = sources->Array.filterMap(source => sourceConfig(source).statusDimension)
 

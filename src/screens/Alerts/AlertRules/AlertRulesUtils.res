@@ -597,8 +597,7 @@ let getDefaultMetricMinutes = (rule: alertRule) =>
 let getMetricMaxRangeDays = (rule: alertRule) =>
   switch rule.datasource {
   | GrafanaLoki => None
-  | GrafanaCloudwatch | UnknownDatasource =>
-    Some(cloudwatchRetentionDays)->DateRangePickerAdapter.toMaxRangeDays
+  | GrafanaCloudwatch | UnknownDatasource => Some(cloudwatchRetentionDays)
   }
 
 let formatMetricValue = value =>

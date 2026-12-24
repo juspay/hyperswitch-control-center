@@ -167,19 +167,40 @@ let getClearFiltersUpdate = selection =>
   ->Array.concat([(filterKey(#from), "")])
   ->Dict.fromArray
 
-let getMeasureUpdate = (selection, id) => {
+let getDroppedFilters = (selection, id) => {
   let filterOptions = getFilterDimensions(
     selection.source->measureFromString(id),
     ~dimensions=selection.filterOptions,
   )
+  selection.filters
+  ->Array.map(((key, _)) => key)
+  ->Array.filter(key => !(filterOptions->Array.includes(key)))
+}
+
+let getMeasureUpdate = (selection, id) =>
   [
-    selection.filters
-    ->Array.filter(((key, _)) => !(filterOptions->Array.includes(key)))
-    ->Array.map(((key, _)) => (getFilterUrlKey(key), ""))
+    selection
+    ->getDroppedFilters(id)
+    ->Array.map(key => (getFilterUrlKey(key), ""))
     ->Dict.fromArray,
     [(#measure, id)]->selectionUpdate,
   ]->DictionaryUtils.mergeDicts
-}
+
+let isDefaultQuery = selection =>
+  selection.measure == defaultMeasure &&
+  selection.flow == #all &&
+  selection.split->isEmptyArray &&
+  selection.filters->isEmptyArray &&
+  selection.currency->isEmptyString
+
+let clearSplitUpdate = [(#split, []->splitValue)]->selectionUpdate
+
+let getResetUpdate = selection =>
+  [
+    selection->getClearFiltersUpdate,
+    clearSplitUpdate,
+    [(#flow, ""), (#measure, ""), (#currency, "")]->selectionUpdate,
+  ]->DictionaryUtils.mergeDicts
 
 let getFocusUpdate = (selection, group: group) =>
   group->isRecordedGroup

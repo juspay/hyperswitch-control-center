@@ -1,6 +1,7 @@
+open Typography
+
 @react.component
 let make = (~callBackFun) => {
-  let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
   let (seconds, setSeconds) = React.useState(_ => 30)
 
   let isDisabled = seconds > 0
@@ -9,7 +10,6 @@ let make = (~callBackFun) => {
     callBackFun()
     setSeconds(_ => 30)
   }
-  let disabledColor = isDisabled ? "text-jp-gray-700" : textColor.primaryNormal
 
   React.useEffect(() => {
     let intervalId = setInterval(() => setSeconds(p => p > 0 ? p - 1 : p), 1000)
@@ -19,23 +19,19 @@ let make = (~callBackFun) => {
     Some(cleanup)
   }, [])
 
-  <div className="flex w-full justify-center text-sm font-medium">
-    <div className="text-dark_black opacity-80 mr-1">
-      {"Didn't receive the mail?"->React.string}
-    </div>
-    <a
-      className={`${disabledColor} cursor-pointer text-md !hover:${disabledColor} mr-2 underline underline-offset-4`}
+  <p className={`${body.md.regular} text-nd_gray-500 w-full text-center`}>
+    {"Didn't receive the mail? "->React.string}
+    <span
+      className={isDisabled
+        ? `${body.md.semibold} text-nd_gray-400 cursor-not-allowed`
+        : `${body.md.semibold} text-primary cursor-pointer`}
       onClick={_ => {
         if !isDisabled {
           resendOTP()
         }
       }}>
-      {"Send again."->React.string}
-    </a>
-    <RenderIf condition={isDisabled}>
-      <div className={`${textColor.primaryNormal}`}>
-        {`(${mod(seconds, 60)->Int.toString}sec)`->React.string}
-      </div>
-    </RenderIf>
-  </div>
+      {"Send Again"->React.string}
+    </span>
+    <RenderIf condition={isDisabled}> {` (${seconds->Int.toString}s)`->React.string} </RenderIf>
+  </p>
 }

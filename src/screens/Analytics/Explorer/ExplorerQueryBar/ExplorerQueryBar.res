@@ -45,6 +45,16 @@ let make = (
     setSelection([
       (#split, selection->splitAt(index, splitOptions->findDimension(key))->splitValue),
     ])
+  let setMeasure = id => {
+    let dropped = selection->getDroppedFilters(id)
+    selection->getMeasureUpdate(id)->onUpdate
+    if dropped->isNonEmptyArray {
+      showToast(
+        ~message=droppedFiltersNote(source, source->measureFromString(id), dropped),
+        ~toastType=ToastInfo,
+      )
+    }
+  }
   let setFilter = (key, values) => selection->getFilterUpdate(key, values)->onUpdate
   let toggleFilterValue = value =>
     editing->Option.forEach(key =>
@@ -92,7 +102,7 @@ let make = (
       <QueryText text="Show" />
       <QuerySelect
         value={(selection.measure :> string)}
-        onChange={id => selection->getMeasureUpdate(id)->onUpdate}
+        onChange=setMeasure
         options={source->measureOptions}
         placeholder="Measure"
       />
@@ -185,6 +195,18 @@ let make = (
           }}
         />
       </RenderIf>
+      <div className="ml-auto">
+        <Button
+          text="Reset"
+          buttonType=Secondary
+          buttonSize=XSmall
+          buttonState={selection->isDefaultQuery ? Disabled : Normal}
+          onClick={_ => {
+            selection->getResetUpdate->onUpdate
+            setEditing(None)
+          }}
+        />
+      </div>
     </div>
     <div className={`flex items-center gap-1.5 ${body.sm.regular} text-nd_gray-500`}>
       <span className={body.sm.medium}>

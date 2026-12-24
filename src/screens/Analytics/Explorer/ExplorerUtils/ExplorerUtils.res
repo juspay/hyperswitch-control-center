@@ -53,6 +53,7 @@ let getOfferedDimensions = (source, ~backendDimensions: option<array<string>>) =
 let getSplitDimensions = (measure, ~dimensions: array<dimension>) =>
   dimensions->Array.filter(key =>
     !((isRate(measure) || isAmount(measure)) && statusDimensions->Array.includes(key)) &&
+    !(isRate(measure) && errorDimensions->Array.includes(key)) &&
     !(isAmount(measure) && key == #currency)
   )
 
@@ -116,20 +117,25 @@ let getValuesLabel = (values, ~split: array<dimension>, ~labelFor) =>
   ->Array.joinWith(" · ")
 
 let sourceFromString = id =>
-  sources->Array.find(source => (source :> string) == id)->Option.getOr(#intent)
+  sources->Array.find(source => (source :> string) == id)->Option.getOr(defaultSource)
 
 let flowFromString = id => flows->Array.find(flow => (flow :> string) == id)->Option.getOr(#all)
 
 let domainFromString = id => domains->Array.find(domain => (domain :> string) == id)
 
-let getDefaultSource = domain => domain->getDomainSources->getValueFromArray(0, #intent)
+let getDefaultSource = domain => {
+  let domainSources = domain->getDomainSources
+  domainSources->Array.includes(defaultSource)
+    ? defaultSource
+    : domainSources->getValueFromArray(0, defaultSource)
+}
 
 let viewFromString = id => views->Array.find(view => (view :> string) == id)->Option.getOr(#trend)
 
 let measureFromString = (source, id) =>
   sourceConfig(source).measures
   ->Array.find(measure => (measure :> string) == id)
-  ->Option.getOr(#success_rate)
+  ->Option.getOr(defaultMeasure)
 
 let formatPercentage = value => `${value->Float.toFixedWithPrecision(~digits=1)}%`
 
