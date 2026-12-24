@@ -106,8 +106,20 @@ type alertRuleFormValues = {
   noDataSeverity: severity,
 }
 
+type metricTimePresetId = [
+  | #last_1_minute
+  | #last_5_minutes
+  | #last_30_minutes
+  | #last_1_hour
+  | #last_3_hours
+  | #last_12_hours
+  | #last_24_hours
+  | #last_3_days
+  | #last_7_days
+]
+
 type metricTimePreset = {
-  id: string,
+  id: metricTimePresetId,
   label: string,
   minutes: float,
 }

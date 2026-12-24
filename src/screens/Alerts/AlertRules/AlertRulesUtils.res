@@ -62,7 +62,7 @@ let severityThresholdsMapper = severities =>
     (
       severity,
       {
-        enabled: severities->Dict.get((severity :> string))->Option.isSome,
+        enabled: severities->getOptionValFromDict((severity :> string))->Option.isSome,
         comparisonOperator: threshold
         ->getString("comparison_operator", "")
         ->comparisonOperatorFromString,
@@ -78,7 +78,7 @@ let keyValuePairsMapper = (dict): array<dimension> =>
 let itemToObjMapper = (dict): alertRule => {
   let alertsConfiguration = dict->getDictfromDict("alerts_configuration")
   let query = alertsConfiguration->getDictfromDict("query")
-  let noDataAlerting = alertsConfiguration->getDictfromDict("no_data_state")->Dict.get("alerting")
+  let noDataStateDict = alertsConfiguration->getDictfromDict("no_data_state")
   {
     id: dict->getString("id", ""),
     name: dict->getString("name", ""),
@@ -100,12 +100,11 @@ let itemToObjMapper = (dict): alertRule => {
     context: query->getDictfromDict("context")->keyValuePairsMapper,
     periodSeconds: query->getInt("period", 0),
     endOffsetSeconds: query->getInt("end_offset_seconds", 0),
-    noDataState: noDataAlerting->Option.isSome
+    noDataState: noDataStateDict->getOptionValFromDict("alerting")->Option.isSome
       ? Alerting
       : alertsConfiguration->getString("no_data_state", "")->noDataStateFromString,
-    noDataSeverity: noDataAlerting
-    ->Option.flatMap(JSON.Decode.object)
-    ->Option.getOr(Dict.make())
+    noDataSeverity: noDataStateDict
+    ->getDictfromDict("alerting")
     ->getString("severity", "")
     ->severityFromString,
   }
@@ -434,17 +433,7 @@ let alertRuleFormInitialValues = (rule: alertRule) =>
     ("region", rule.region->JSON.Encode.string),
     ("namespace", rule.namespace->JSON.Encode.string),
     ("metric_name", rule.metricName->JSON.Encode.string),
-    (
-      "dimensions",
-      rule.dimensions
-      ->Array.map(dimension =>
-        [
-          ("key", dimension.key->JSON.Encode.string),
-          ("value", dimension.value->JSON.Encode.string),
-        ]->getJsonFromArrayOfJson
-      )
-      ->JSON.Encode.array,
-    ),
+    ("dimensions", rule.dimensions->Identity.genericTypeToJson),
     ("statistic", (rule.statistic :> string)->JSON.Encode.string),
     ("expr", rule.expr->JSON.Encode.string),
     ("context", rule.context->getJsonObjectFromKeyValuePairs),
@@ -531,19 +520,19 @@ let ruleDatapointsMapper = (json): ruleDatapoints => {
 }
 
 let cloudwatchTimePresets: array<metricTimePreset> = [
-  {id: "last_5_minutes", label: "Last 5 minutes", minutes: 5.0},
-  {id: "last_30_minutes", label: "Last 30 minutes", minutes: 30.0},
-  {id: "last_1_hour", label: "Last 1 hour", minutes: 60.0},
-  {id: "last_3_hours", label: "Last 3 hours", minutes: 180.0},
-  {id: "last_12_hours", label: "Last 12 hours", minutes: 720.0},
-  {id: "last_24_hours", label: "Last 24 hours", minutes: 1440.0},
-  {id: "last_3_days", label: "Last 3 days", minutes: 4320.0},
-  {id: "last_7_days", label: "Last 7 days", minutes: 10080.0},
+  {id: #last_5_minutes, label: "Last 5 minutes", minutes: 5.0},
+  {id: #last_30_minutes, label: "Last 30 minutes", minutes: 30.0},
+  {id: #last_1_hour, label: "Last 1 hour", minutes: 60.0},
+  {id: #last_3_hours, label: "Last 3 hours", minutes: 180.0},
+  {id: #last_12_hours, label: "Last 12 hours", minutes: 720.0},
+  {id: #last_24_hours, label: "Last 24 hours", minutes: 1440.0},
+  {id: #last_3_days, label: "Last 3 days", minutes: 4320.0},
+  {id: #last_7_days, label: "Last 7 days", minutes: 10080.0},
 ]
 
 let lokiTimePresets: array<metricTimePreset> = [
-  {id: "last_1_minute", label: "Last 1 minute", minutes: 1.0},
-  {id: "last_5_minutes", label: "Last 5 minutes", minutes: 5.0},
+  {id: #last_1_minute, label: "Last 1 minute", minutes: 1.0},
+  {id: #last_5_minutes, label: "Last 5 minutes", minutes: 5.0},
 ]
 
 let cloudwatchRetentionDays = 455

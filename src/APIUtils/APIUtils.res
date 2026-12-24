@@ -1851,9 +1851,13 @@ let useGetURL = () => {
           | _ => Default("")
           }
         | #ALERT_RULE_DATAPOINTS =>
-          switch (methodType, id, queryParameters) {
-          | (Get, Some(ruleId), Some(queryParams)) =>
-            Default(`${observabilityAlertsBaseURL}/rules/${ruleId}/datapoints?${queryParams}`)
+          switch methodType {
+          | Get =>
+            switch (id, queryParameters) {
+            | (Some(ruleId), Some(queryParams)) =>
+              Default(`${observabilityAlertsBaseURL}/rules/${ruleId}/datapoints?${queryParams}`)
+            | _ => Default("")
+            }
           | _ => Default("")
           }
         | #ALERT_OCCURRENCES_LIST =>

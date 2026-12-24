@@ -458,9 +458,14 @@ module MetricTimeRangePicker = {
     let presets = rule->getRuleTimePresets
     let customPresets =
       presets->Array.map(preset =>
-        DateRangePickerAdapter.makeCustomPreset(~id=preset.id, ~label=preset.label, ~getRange=(
-          ~now,
-        ) => ((now->Date.getTime -. preset.minutes *. 60000.0)->Date.fromTime, now))
+        DateRangePickerAdapter.makeCustomPreset(
+          ~id=(preset.id :> string),
+          ~label=preset.label,
+          ~getRange=(~now) => (
+            (now->Date.getTime -. preset.minutes *. 60000.0)->Date.fromTime,
+            now,
+          ),
+        )
       )
     let onChange = (range: DateRangePickerBinding.dateRange) => {
       let selectedTimeWindow = (
