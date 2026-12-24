@@ -3,7 +3,6 @@ open LogicUtils
 open ExplorerTypes
 open ExplorerCatalog
 open ExplorerDescriptions
-open ExplorerViewsUtils
 open InsightsHelper
 
 module ViewTable = {
@@ -34,12 +33,10 @@ module ViewTable = {
   }
 }
 
-module UnmeasuredNote = {
+module BlankSplitNote = {
   @react.component
-  let make = (~selection: selection, ~dataset: dataset, ~labelFor) =>
-    <div className={`px-5 pb-4 ${body.sm.regular} text-nd_gray-500`}>
-      {getUnmeasuredNote(selection, dataset, ~labelFor)->React.string}
-    </div>
+  let make = (~note) =>
+    <div className={`px-5 pt-4 ${body.md.regular} text-nd_gray-600`}> {note->React.string} </div>
 }
 
 module ViewTabs = {
@@ -54,12 +51,14 @@ module ViewTabs = {
     />
 }
 
-module SplitSuggestions = {
+module SplitActions = {
   @react.component
-  let make = (~suggestions: array<dimension>, ~onSelect) =>
+  let make = (~suggestions: array<dimension>, ~onSelect, ~showClear, ~onClear) =>
     <div
       className={`flex flex-wrap items-center gap-2 border-t border-nd_br_gray-150 px-5 py-3 ${body.md.regular}`}>
-      <span className="text-nd_gray-500"> {"Break down by"->React.string} </span>
+      <RenderIf condition={suggestions->isNonEmptyArray}>
+        <span className="text-nd_gray-500"> {"Break down by"->React.string} </span>
+      </RenderIf>
       {suggestions
       ->Array.map(key =>
         <Button
@@ -71,5 +70,12 @@ module SplitSuggestions = {
         />
       )
       ->React.array}
+      <RenderIf condition=showClear>
+        <div className="ml-auto">
+          <Button
+            text="Clear split" buttonType=Secondary buttonSize=XSmall onClick={_ => onClear()}
+          />
+        </div>
+      </RenderIf>
     </div>
 }

@@ -24,20 +24,24 @@ module CopyTextCustomComp = {
       | None => ""
       }
     }
-    let onCopyClick = ev => {
+    let onCopyClick = async ev => {
       ev->ReactEvent.Mouse.stopPropagation
-      Clipboard.writeText(copyVal)
-      customOnCopyClick()
-      showToast(~message="Copied to Clipboard!", ~toastType=ToastSuccess)
+      let copied = await Clipboard.writeTextWithResult(copyVal)
+      if copied {
+        customOnCopyClick()
+        showToast(~message="Copied to Clipboard!", ~toastType=ToastSuccess)
+      } else {
+        showToast(
+          ~message="Could not copy. Select and copy the text manually.",
+          ~toastType=ToastError,
+        )
+      }
     }
 
     switch displayValue {
     | Some(val) =>
       <div
-        className={`${customParentClass} cursor-pointer`}
-        onClick={ev => {
-          onCopyClick(ev)
-        }}>
+        className={`${customParentClass} cursor-pointer`} onClick={ev => onCopyClick(ev)->ignore}>
         {showTooltip
           ? <ToolTip
               description=val
@@ -117,28 +121,6 @@ module EllipsisText = {
           name="nd-copy" className="cursor-pointer opacity-70" onClick={ev => onCopyClick(ev)}
         />
       </RenderIf>
-    </div>
-  }
-}
-
-module KeyAndCopyArea = {
-  @react.component
-  let make = (~copyValue, ~shadowClass="") => {
-    let showToast = ToastAdapter.useShowToast()
-
-    <div className={`flex gap-4 border rounded-md py-2 px-4 items-center bg-white ${shadowClass}`}>
-      <p className="text-base text-grey-700 opacity-70 col-span-2 truncate">
-        {copyValue->React.string}
-      </p>
-      <div
-        className="px-2 py-1 border rounded-md flex gap-2 items-center cursor-pointer"
-        onClick={_ => {
-          Clipboard.writeText(copyValue)
-          showToast(~message="Copied to Clipboard!", ~toastType=ToastSuccess)
-        }}>
-        <Icon name="nd-copy" customIconColor="rgb(156 163 175)" />
-        <p className="text-grey-700 opacity-50"> {"Copy"->React.string} </p>
-      </div>
     </div>
   }
 }

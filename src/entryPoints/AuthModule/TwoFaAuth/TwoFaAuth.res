@@ -1,8 +1,10 @@
+open CommonAuthTypes
+
 @react.component
 let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   open APIUtils
+  open HyperSwitchEntryUtils
   open CommonAuthForm
-  open GlobalVars
   open LogicUtils
   open TwoFaUtils
   open AuthProviderTypes
@@ -19,68 +21,78 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
   let updateDetails = useUpdateMethod(~showErrorToast=false)
   let (email, setEmail) = React.useState(_ => "")
   let featureFlagValues = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-  let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
-  let themeId = HyperSwitchEntryUtils.getThemeIdfromStore()->Option.getOr("")
-  let domain = HSLocalStorage.getDomainfromStore()->Option.getOr("")
+  let authId = getSessionData(~key="auth_id")
+  let themeId = getThemeIdfromStore()->Option.getOr("")
   let {
     isMagicLinkEnabled,
     isSignUpAllowed,
     checkAuthMethodExists,
   } = AuthModuleHooks.useAuthMethods()
   let (signUpAllowed, signupMethod) = isSignUpAllowed()
+  let getConnectAccountUrl = AuthModuleHooks.useConnectAccountUrl()
   let handleAuthError = e => {
     open CommonAuthUtils
     let error = e->parseErrorMessage
     switch error.code->errorSubCodeMapper {
     | UR_03 => "An account already exists with this email"
     | UR_05 => {
-        setAuthType(_ => CommonAuthTypes.ResendVerifyEmail)
+        setAuthType(_ => ResendVerifyEmail)
         "Kindly verify your account"
       }
     | UR_16 => "Please use a valid email"
     | UR_01 => "Incorrect email or password"
+    | UR_67 => "Account locked after too many failed sign in attempts. Please try again later"
+    | UR_70 => AuthUtils.workspaceNotFoundText
+    | FE_429 => error.message
     | _ => "Register failed, Try again"
     }
   }
   let getUserWithEmail = async body => {
     try {
-      let url = getURL(
-        ~entityName=V1(USERS),
-        ~userType=#CONNECT_ACCOUNT,
-        ~methodType=Post,
-        ~queryParameters=Some(`auth_id=${authId}&domain=${domain}&theme_id=${themeId}`), // todo: domain shall be removed from query params later
-      )
+      let url = getConnectAccountUrl()
       let res = await updateDetails(url, body, Post)
       let valuesDict = res->getDictFromJsonObject
       let magicLinkSent = valuesDict->LogicUtils.getBool("is_email_sent", false)
 
       if magicLinkSent {
-        setAuthType(_ => MagicLinkEmailSent)
+        setAuthType(_ =>
+          switch authType {
+          | MagicLinkFallback | MagicLinkFallbackEmailSent => MagicLinkFallbackEmailSent
+          | _ => MagicLinkEmailSent
+          }
+        )
       } else {
         showToast(~message="Failed to send an email, Try again", ~toastType=ToastError)
       }
     } catch {
-    | Exn.Error(e) => showToast(~message={e->handleAuthError}, ~toastType=ToastError)
+    | Exn.Error(e) =>
+      let errorCode =
+        (e->CommonAuthUtils.parseErrorMessage).code->CommonAuthUtils.errorSubCodeMapper
+      switch (authType, errorCode) {
+      | (MagicLinkFallback, UR_01)
+      | (MagicLinkFallbackEmailSent, UR_01) =>
+        setAuthType(_ => MagicLinkFallbackEmailSent)
+      | _ => showToast(~message={e->handleAuthError}, ~toastType=ToastError)
+      }
     }
     Nullable.null
   }
 
-  let getUserWithEmailPassword = async (body, userType) => {
+  let getUserWithEmailPassword = async (body, userType, ~fallbackToMagicLink=false) => {
     try {
       let url = getURL(~entityName=V1(USERS), ~userType, ~methodType=Post)
       let res = await updateDetails(url, body, Post)
       setAuthStatus(PreLogin(AuthUtils.getPreLoginInfo(res)))
     } catch {
-    | Exn.Error(e) => showToast(~message={e->handleAuthError}, ~toastType=ToastError)
+    | Exn.Error(e) =>
+      let errorCode =
+        (e->CommonAuthUtils.parseErrorMessage).code->CommonAuthUtils.errorSubCodeMapper
+      switch (fallbackToMagicLink, errorCode) {
+      | (true, UR_01) | (true, UR_67) => setAuthType(_ => MagicLinkFallback)
+      | _ => showToast(~message={e->handleAuthError}, ~toastType=ToastError)
+      }
     }
     Nullable.null
-  }
-
-  let openPlayground = _ => {
-    open CommonAuthUtils
-    let body = getEmailPasswordBody(playgroundUserEmail, playgroundUserPassword, country)
-    getUserWithEmailPassword(body, #SIGNINV2)->ignore
-    HSLocalStorage.setIsPlaygroundInLocalStorage(true)
   }
 
   let setResetPassword = async body => {
@@ -164,15 +176,19 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
             getUserWithEmailPassword(body, #SIGNUP)
           }
 
-        | (_, _, true, LoginWithEmail) => {
+        | (_, _, true, LoginWithEmail) | (_, _, true, MagicLinkFallback) => {
             let body = getEmailBody(email, ~country)
             getUserWithEmail(body)
           }
 
-        | (_, _, _, LoginWithPassword) => {
+        | (_, _, magicLinkEnabled, LoginWithPassword) => {
             let password = getString(valuesDict, "password", "")
             let body = getEmailPasswordBody(email, password, country)
-            getUserWithEmailPassword(body, #SIGNINV2)
+            getUserWithEmailPassword(
+              body,
+              #SIGNINV2,
+              ~fallbackToMagicLink=featureFlagValues.signinMagicLinkFallback && magicLinkEnabled,
+            )
           }
         | (_, _, _, ResendVerifyEmail) => {
             let exists = checkAuthMethodExists([PASSWORD])
@@ -222,7 +238,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
     open CommonAuthUtils
     let body = email->getEmailBody
     switch authType {
-    | MagicLinkEmailSent => getUserWithEmail(body)->ignore
+    | MagicLinkEmailSent | MagicLinkFallbackEmailSent => getUserWithEmail(body)->ignore
     | ForgetPasswordEmailSent => setForgetPassword(body)->ignore
     | ResendVerifyEmailSent => resendVerifyEmail(body)->ignore
     | _ => ()
@@ -231,15 +247,17 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
 
   let submitBtnText = switch authType {
   | LoginWithPassword | LoginWithEmail => "Sign In"
+  | MagicLinkFallback => "Continue"
   | ResetPassword => "Confirm"
   | ForgetPassword => "Reset password"
   | ResendVerifyEmail => "Send mail"
-  | _ => "Get started, for free!"
+  | _ => "Get started for free"
   }
 
   let validateKeys = switch authType {
   | ForgetPassword
   | ResendVerifyEmail
+  | MagicLinkFallback
   | LoginWithEmail => ["email"]
   | SignUP => featureFlagValues.email ? ["email"] : ["email", "password"]
   | LoginWithPassword => ["email"]
@@ -252,13 +270,6 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
     Some(({key1: "create_password", key2: "confirm_password"}: TwoFaTypes.equalValidationKeys))
   | _ => None
   }
-
-  React.useEffect(() => {
-    if url.hash === "playground" {
-      openPlayground()
-    }
-    None
-  }, [])
 
   let note = AuthModuleHooks.useNote(authType, setAuthType)
   <ReactFinalForm.Form
@@ -290,17 +301,25 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
               </RenderIf>
             </>
 
-          | LoginWithEmail => isMagicLinkEnabled() ? <EmailForm /> : <EmailPasswordForm />
+          | LoginWithEmail =>
+            isMagicLinkEnabled() || featureFlagValues.passwordDisabled
+              ? <EmailForm />
+              : <EmailPasswordForm />
+          | MagicLinkFallback => <EmailForm />
           | ResetPassword => <ResetPasswordForm />
-          | MagicLinkEmailSent | ForgetPasswordEmailSent | ResendVerifyEmailSent =>
+          | MagicLinkEmailSent
+          | MagicLinkFallbackEmailSent
+          | ForgetPasswordEmailSent
+          | ResendVerifyEmailSent =>
             <ResendBtn callBackFun={resendEmail} />
           | _ => React.null
           }}
           <AddDataAttributes attributes=[("data-testid", "auth-submit-btn")]>
-            <div id="auth-submit-btn" className="flex flex-col gap-2">
+            <div id="auth-submit-btn" className="flex flex-col gap-2 empty:hidden">
               {switch authType {
               | LoginWithPassword
               | LoginWithEmail
+              | MagicLinkFallback
               | ResetPassword
               | ForgetPassword
               | ResendVerifyEmail
@@ -317,7 +336,7 @@ let make = (~setAuthStatus, ~authType, ~setAuthType) => {
             </div>
           </AddDataAttributes>
           <AddDataAttributes attributes=[("data-testid", "card-foot-text")]>
-            <div> {note} </div>
+            note
           </AddDataAttributes>
         </form>
       </>

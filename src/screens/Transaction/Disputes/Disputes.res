@@ -43,12 +43,13 @@ let make = () => {
   let getDisputesList = async () => {
     try {
       setScreenState(_ => Loading)
+      let queryFilters = Dict.copy(filterValueJson)
       if searchText->isNonEmptyString {
-        filterValueJson->Dict.set("dispute_id", searchText->String.trim->JSON.Encode.string)
-        filterValueJson->Dict.set("payment_id", searchText->String.trim->JSON.Encode.string)
+        queryFilters->Dict.set("dispute_id", searchText->String.trim->JSON.Encode.string)
+        queryFilters->Dict.set("payment_id", searchText->String.trim->JSON.Encode.string)
       }
       let queryParam =
-        filterValueJson
+        queryFilters
         ->Dict.toArray
         ->Array.map(item => {
           let (key, value) = item
@@ -104,13 +105,20 @@ let make = () => {
     None
   }, (offset, filters, searchText))
 
+  let fetchDisputes = () => getDisputesList()->ignore
+
   let customUI =
-    <NoDataFound
-      customCssClass="my-6"
-      message="No results found"
-      renderType=ExtendDateUI
-      handleClick=handleExtendDateButtonClick
-    />
+    <>
+      <Portal to="DisputesCustomizeColumn">
+        <TableRefreshButton onRefresh=fetchDisputes />
+      </Portal>
+      <NoDataFound
+        customCssClass="my-6"
+        message="No results found"
+        renderType=ExtendDateUI
+        handleClick=handleExtendDateButtonClick
+      />
+    </>
 
   let filtersUI =
     <RemoteTableFilters
@@ -152,7 +160,11 @@ let make = () => {
       </div>
     </div>
     <RenderIf condition={transactionView}>
-      <TransactionView entity=TransactionViewTypes.Disputes allStatuses=transactionViewStatuses />
+      <TransactionView
+        entity=TransactionViewTypes.Disputes
+        allStatuses=transactionViewStatuses
+        hasSearchText={searchText->String.trim->isNonEmptyString}
+      />
     </RenderIf>
     <div className="flex-1"> {filtersUI} </div>
     <RenderIf
@@ -173,6 +185,7 @@ let make = () => {
           totalResults={disputesData->Array.length}
           offset
           setOffset
+          onRefresh=fetchDisputes
           currentFetchCount={disputesData->Array.length}
           showPagination=false
           bottomActions={<PrevNextPaginationButtons

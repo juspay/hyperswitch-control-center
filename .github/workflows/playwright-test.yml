@@ -23,15 +23,65 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      run-tests: ${{ steps.filter.outputs.run-tests }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check whether Playwright is needed
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "run-tests=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed_files=$(mktemp)
+          trap 'rm -f "$changed_files"' EXIT
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git diff --no-renames --name-only -z "$BASE_SHA...$HEAD_SHA" > "$changed_files"
+          else
+            # Check the entire merge group against its base, not just one PR.
+            git diff --no-renames --name-only -z "$BASE_SHA" "$HEAD_SHA" > "$changed_files"
+          fi
+
+          run_tests=false
+          while IFS= read -r -d '' path; do
+            if [[ "$path" != src/ReconEngine/* ]]; then
+              run_tests=true
+              break
+            fi
+          done < "$changed_files"
+          echo "run-tests=$run_tests" >> "$GITHUB_OUTPUT"
+          if [[ "$run_tests" == "false" ]]; then
+            echo "Skipping Playwright: no changes outside src/ReconEngine/." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   setup:
-    runs-on: ubuntu-24.04
+    needs: changes
+    # Still validate the build if filtering fails, but respect cancellation.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: "npm"
@@ -43,7 +93,8 @@ jobs:
         run: npm run build:test
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        if: needs.changes.outputs.run-tests == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: playwright-dist
           path: dist/
@@ -51,8 +102,9 @@ jobs:
           retention-days: 1
 
       - name: Cache Playwright browsers
+        if: needs.changes.outputs.run-tests == 'true'
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -60,12 +112,40 @@ jobs:
             playwright-${{ runner.os }}-
 
       - name: Install Playwright Browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.run-tests == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium --with-deps
 
+  wasm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Pick backend tag
+        id: tag
+        continue-on-error: true
+        env:
+          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+        run: |
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
+          ./playwright-tests/start_hyperswitch.sh --no-boot
+
+      - name: Build euclid wasm for the backend tag
+        if: steps.tag.outputs.tag != ''
+        uses: $/.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.tag.outputs.tag }}
+
   playwright-tests:
-    needs: setup
-    runs-on: ubuntu-24.04
+    needs: [changes, setup, wasm]
+    if: ${{ !cancelled() && needs.changes.outputs.run-tests == 'true' && needs.setup.result == 'success' }}
+    runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
@@ -74,17 +154,20 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Start backend services
+        id: backend
         env:
-          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+          HYPERSWITCH_TAG: ${{ needs.wasm.outputs.tag || vars.HYPERSWITCH_TAG }}
         run: |
-          chmod +x playwright-tests/start_hyperswitch.sh
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
           ./playwright-tests/start_hyperswitch.sh
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: "npm"
@@ -93,14 +176,22 @@ jobs:
         run: npm ci
 
       - name: Download build artifact
-        uses: actions/download-artifact@v4.3.0
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: playwright-dist
           path: dist/
 
+      - name: Use euclid wasm for the backend tag
+        if: steps.backend.outputs.tag != ''
+        uses: $/.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.backend.outputs.tag }}
+          build: ${{ steps.backend.outputs.tag != needs.wasm.outputs.tag }}
+          install-dir: dist/hyperswitch/wasm
+
       - name: Restore Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -119,7 +210,7 @@ jobs:
           echo "$response"
 
       - name: Run Playwright tests (Shard ${{ matrix.shard }}/4)
-        run: npx playwright test e2e --shard=${{ matrix.shard }}/4
+        run: npx playwright test e2e --shard=${MATRIX_SHARD}/4
         env:
           PW_COVERAGE: "1"
           PLAYWRIGHT_USERNAME: ${{ secrets.CYPRESS_USERNAME }}
@@ -129,22 +220,25 @@ jobs:
           PLAYWRIGHT_SSO_CLIENT_SECRET: ${{ secrets.CYPRESS_SSO_CLIENT_SECRET }}
           PLAYWRIGHT_SSO_USERNAME: ${{ secrets.CYPRESS_SSO_USERNAME }}
           PLAYWRIGHT_SSO_PASSWORD: ${{ secrets.CYPRESS_SSO_PASSWORD }}
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Stage shard CTRF report
         if: always()
         run: |
           src=$(ls ctrf/*.json 2>/dev/null | head -1 || true)
           if [ -z "$src" ]; then
-            echo "No CTRF report found for shard ${{ matrix.shard }}."
+            echo "No CTRF report found for shard ${MATRIX_SHARD}."
             exit 0
           fi
           # Renamed with the shard number so the merge job can attribute
           # each failed/flaky test to the shard it ran in (re-runnable via
           # the workflow_dispatch shard input).
-          cp "$src" "ctrf-shard-${{ matrix.shard }}.json"
+          cp "$src" "ctrf-shard-${MATRIX_SHARD}.json"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Artifact - Shard CTRF report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: playwright-ctrf-shard-${{ matrix.shard }}
@@ -153,7 +247,7 @@ jobs:
           retention-days: 1
 
       - name: Artifact - Failed Test Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: failure()
         with:
           name: playwright-artifacts-shard-${{ matrix.shard }}
@@ -168,16 +262,18 @@ jobs:
         if: always()
         run: |
           if [ -z "$(ls -A .nyc_output 2>/dev/null)" ]; then
-            echo "No coverage data in .nyc_output for shard ${{ matrix.shard }}; skipping."
+            echo "No coverage data in .nyc_output for shard ${MATRIX_SHARD}; skipping."
             exit 0
           fi
           # nyc merge sums Istanbul counters from every per-test file into a
           # single compact file — cheap (no V8 reprocessing, no source maps).
-          npx nyc merge .nyc_output "coverage-shard-${{ matrix.shard }}.json"
-          echo "Merged $(ls .nyc_output | wc -l) per-test file(s) for shard ${{ matrix.shard }}."
+          npx nyc merge .nyc_output "coverage-shard-${MATRIX_SHARD}.json"
+          echo "Merged $(ls .nyc_output | wc -l) per-test file(s) for shard ${MATRIX_SHARD}."
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Artifact - Playwright Coverage Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: playwright-coverage-shard-${{ matrix.shard }}
@@ -186,24 +282,27 @@ jobs:
           retention-days: 1
 
   visual-tests:
-    needs: setup
-    runs-on: ubuntu-24.04
+    needs: [changes, setup, wasm]
+    runs-on: ubuntu-latest
     # Skip the visual suite when a single shard is re-run via workflow_dispatch.
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.shard != 'all') }}
+    if: ${{ !cancelled() && needs.changes.outputs.run-tests == 'true' && needs.setup.result == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.shard != 'all') }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Start backend services
+        id: backend
         env:
-          HYPERSWITCH_TAG: ${{ vars.HYPERSWITCH_TAG }}
+          HYPERSWITCH_TAG: ${{ needs.wasm.outputs.tag || vars.HYPERSWITCH_TAG }}
         run: |
-          chmod +x playwright-tests/start_hyperswitch.sh
+          chmod +x playwright-tests/start_hyperswitch.sh playwright-tests/build_wasm.sh
           ./playwright-tests/start_hyperswitch.sh
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: "npm"
@@ -212,14 +311,22 @@ jobs:
         run: npm ci
 
       - name: Download build artifact
-        uses: actions/download-artifact@v4.3.0
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: playwright-dist
           path: dist/
 
+      - name: Use euclid wasm for the backend tag
+        if: steps.backend.outputs.tag != ''
+        uses: $/.github/actions/euclid-wasm
+        with:
+          tag: ${{ steps.backend.outputs.tag }}
+          build: ${{ steps.backend.outputs.tag != needs.wasm.outputs.tag }}
+          install-dir: dist/hyperswitch/wasm
+
       - name: Restore Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -254,7 +361,7 @@ jobs:
           cp "$src" "ctrf-shard-visual.json"
 
       - name: Artifact - Visual CTRF report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: playwright-ctrf-shard-visual
@@ -263,7 +370,7 @@ jobs:
           retention-days: 1
 
       - name: Artifact - Failed Visual Test Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: failure()
         with:
           name: playwright-visual-artifacts
@@ -285,7 +392,7 @@ jobs:
           echo "Merged $(ls .nyc_output | wc -l) per-test file(s) for visual tests."
 
       - name: Artifact - Playwright Visual Coverage Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: playwright-coverage-shard-visual
@@ -293,20 +400,61 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
 
-  merge-reports:
-    needs: [playwright-tests, visual-tests]
-    runs-on: ubuntu-latest
+  playwright-gate:
+    # Require this stable check instead of the dynamically expanded shard checks.
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.shard != 'all' && 'Playwright partial-run gate' || 'Playwright gate' }}
+    needs: [changes, setup, playwright-tests]
     if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required Playwright results
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        shell: python
+        run: |
+          import json
+          import os
+          import sys
+
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          results = {name: job["result"] for name, job in needs.items()}
+          print(json.dumps(results, indent=2))
+
+          if any(result in ("failure", "cancelled") for result in results.values()):
+              sys.exit("A required Playwright job failed or was cancelled.")
+          if results["changes"] != "success":
+              sys.exit("The changed-file check did not succeed.")
+
+          run_tests = needs["changes"]["outputs"].get("run-tests")
+          if run_tests == "false":
+              if results["setup"] != "success":
+                  sys.exit("The application build did not succeed.")
+              if results["playwright-tests"] != "skipped":
+                  sys.exit("Unexpected job results for a Recon-only skip.")
+              print("Passed: application built; Playwright intentionally skipped for Recon-only changes.")
+          elif run_tests == "true":
+              if results["setup"] != "success" or results["playwright-tests"] != "success":
+                  sys.exit("Required Playwright suites did not complete as expected.")
+              print("Passed: all requested Playwright suites succeeded.")
+          else:
+              sys.exit("Missing or invalid changed-file check output.")
+
+  merge-reports:
+    needs: [changes, playwright-tests, visual-tests]
+    runs-on: ubuntu-latest
+    if: ${{ always() && needs.changes.outputs.run-tests == 'true' }}
     permissions:
       contents: read
       actions: write
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: "npm"
@@ -315,7 +463,7 @@ jobs:
         run: npm ci
 
       - name: Download all shard CTRF reports
-        uses: actions/download-artifact@v4.3.0
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: playwright-ctrf-shard-*
           path: ctrf-shards/
@@ -327,7 +475,7 @@ jobs:
             ctrf-shards merged-ctrf/ctrf-report.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Artifact - Merged CTRF report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: playwright-ctrf-merged
@@ -336,7 +484,7 @@ jobs:
           retention-days: 7
 
       - name: Download all shard coverage artifacts
-        uses: actions/download-artifact@v4.3.0
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: playwright-coverage-shard-*
           path: coverage-shards/
@@ -394,7 +542,7 @@ jobs:
             coverage-report-merged/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Artifact - Merged Coverage Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: playwright-coverage-merged
@@ -404,14 +552,14 @@ jobs:
 
       - name: Delete per-shard coverage artifacts
         if: success() && hashFiles('coverage-report-merged/coverage-summary.json') != ''
-        uses: geekyeggo/delete-artifact@v5
+        uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
         with:
           name: playwright-coverage-shard-*
           failOnError: false
 
       - name: Delete per-shard CTRF artifacts
         if: success() && hashFiles('merged-ctrf/ctrf-report.json') != ''
-        uses: geekyeggo/delete-artifact@v5
+        uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
         with:
           name: playwright-ctrf-shard-*
           failOnError: false

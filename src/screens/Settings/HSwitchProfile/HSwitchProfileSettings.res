@@ -110,7 +110,6 @@ module ResetPassword = {
     let getURL = useGetURL()
     let (isLoading, setIsLoading) = React.useState(_ => false)
     let {email} = useCommonAuthInfo()->Option.getOr(defaultAuthInfo)
-    let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
     let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
     let themeId = HyperSwitchEntryUtils.getThemeIdfromStore()->Option.getOr("")
     let domain = HSLocalStorage.getDomainfromStore()->Option.getOr("")
@@ -148,16 +147,14 @@ module ResetPassword = {
         <p className="text-hyperswitch_black opacity-50 text-base font-semibold break-all">
           {"********"->React.string}
         </p>
-        <RenderIf condition={!isPlayground}>
-          <Button
-            text={"Reset Password"}
-            loadingText="Sending mail..."
-            buttonState={isLoading ? Loading : Normal}
-            buttonType=Secondary
-            buttonSize={Small}
-            onClick={_ => setPassword()}
-          />
-        </RenderIf>
+        <Button
+          text={"Reset Password"}
+          loadingText="Sending mail..."
+          buttonState={isLoading ? Loading : Normal}
+          buttonType=Secondary
+          buttonSize={Small}
+          onClick={_ => setPassword()}
+        />
       </div>
     </div>
   }
@@ -166,6 +163,8 @@ module ResetPassword = {
 module TwoFactorAuthenticationDetails = {
   @react.component
   let make = () => {
+    let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+
     <div>
       <div className="border bg-gray-50 rounded-t-lg w-full px-10 py-6">
         <p className=sectionHeadingClass> {"Two factor authentication"->React.string} </p>
@@ -191,26 +190,28 @@ module TwoFactorAuthenticationDetails = {
             }}
           />
         </div>
-        <hr />
-        <div className="flex gap-10 items-center justify-between">
-          <p className={`${p1Leading1TextClass} flex flex-col gap-1`}>
-            {"Regenerate recovery codes"->React.string}
-            <span className=p3RegularTextClass>
-              {"Regenerate your access code to ensure continued access and security for your account."->React.string}
-            </span>
-          </p>
-          <Button
-            text="Edit"
-            buttonSize=Small
-            onClick={_ => {
-              RescriptReactRouter.push(
-                GlobalVars.appendDashboardPath(
-                  ~url=`/account-settings/profile/2fa?type=regenerate_recovery_code`,
-                ),
-              )
-            }}
-          />
-        </div>
+        <RenderIf condition={!passwordDisabled}>
+          <hr />
+          <div className="flex gap-10 items-center justify-between">
+            <p className={`${p1Leading1TextClass} flex flex-col gap-1`}>
+              {"Regenerate recovery codes"->React.string}
+              <span className=p3RegularTextClass>
+                {"Regenerate your access code to ensure continued access and security for your account."->React.string}
+              </span>
+            </p>
+            <Button
+              text="Edit"
+              buttonSize=Small
+              onClick={_ => {
+                RescriptReactRouter.push(
+                  GlobalVars.appendDashboardPath(
+                    ~url=`/account-settings/profile/2fa?type=regenerate_recovery_code`,
+                  ),
+                )
+              }}
+            />
+          </div>
+        </RenderIf>
       </div>
     </div>
   }
@@ -223,7 +224,9 @@ module BasicDetailsSection = {
     let {name: userName, email} = useCommonAuthInfo()->Option.getOr(defaultAuthInfo)
     let userTitle = LogicUtils.userNameToTitle(userName)
 
-    let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+    let {email: isEmailEnabled, forgotPasswordDisabled, passwordDisabled} =
+      HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+    let showPasswordRow = !passwordDisabled && !(isEmailEnabled && forgotPasswordDisabled)
     <div>
       <div className="border bg-gray-50 rounded-t-lg w-full px-10 py-6">
         <p className=sectionHeadingClass> {"User Info"->React.string} </p>
@@ -241,12 +244,14 @@ module BasicDetailsSection = {
           <p className=titleClass> {"Email:"->React.string} </p>
           <p className=subTitleClass> {email->React.string} </p>
         </div>
-        <hr />
-        <RenderIf condition={featureFlagDetails.email}>
-          <ResetPassword />
-        </RenderIf>
-        <RenderIf condition={!featureFlagDetails.email}>
-          <ChangePassword />
+        <RenderIf condition={showPasswordRow}>
+          <hr />
+          <RenderIf condition={isEmailEnabled}>
+            <ResetPassword />
+          </RenderIf>
+          <RenderIf condition={!isEmailEnabled}>
+            <ChangePassword />
+          </RenderIf>
         </RenderIf>
       </div>
     </div>

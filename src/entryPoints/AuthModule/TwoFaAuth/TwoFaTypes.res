@@ -5,6 +5,8 @@ type twoFaPageState =
 
 type twoFaStatus = TWO_FA_NOT_SET | TWO_FA_SET
 
+type totpSetupStep = SCAN_QR | ENTER_CODE
+
 type twoFaValueType = {
   isCompleted: bool,
   attemptsRemaining: int,

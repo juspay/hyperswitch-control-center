@@ -485,14 +485,14 @@ let disputesGroupByNames = ["connector", "dispute_stage"]
 
 let getFilterBody = groupByNames =>
   {
-    let defaultDate = HSwitchRemoteFilter.getDateFilteredObject(~range=7)
-    let filterBodyEntity: AnalyticsUtils.filterBodyEntity = {
-      startTime: defaultDate.start_time,
-      endTime: defaultDate.end_time,
-      groupByNames,
-      source: "BATCH",
-    }
-    AnalyticsUtils.filterBody(filterBodyEntity)
+    let defaultDate = HSwitchRemoteFilter.getDateFilteredObject(
+      ~range=HSwitchRemoteFilter.last7DaysRange,
+    )
+    AnalyticsUtils.getFilterRequestBody(
+      ~startDateTime=defaultDate.start_time,
+      ~endDateTime=defaultDate.end_time,
+      ~groupByNames=Some(groupByNames),
+    )
   }->Identity.genericTypeToJson
 
 let generateFilter = (queryArray: array<string>) => {

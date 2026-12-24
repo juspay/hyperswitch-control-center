@@ -23,14 +23,15 @@ import type { Page, Route } from "@playwright/test";
 //   POST     analytics/v1/{scope}/metrics/sankey    (ANALYTICS_SANKEY)   -> CAPTURED_SANKEY (BARE ARRAY)
 //
 // WHY THE LINE CHARTS ARE GENERATED (not a fixed captured row):
-//   The line tiles request granularity G_ONEDAY and, when the `granularity`
-//   feature flag is OFF (as in tests), key each row by its raw `time_bucket`
-//   and back-fill EVERY bucket in the selected date range with the exact string
-//   `YYYY-MM-DD 00:00:00` (see NewAnalyticsUtils.fillForMissingTimeRange +
-//   getFormat). A row only contributes a non-zero point if its `time_bucket`
-//   matches one of those generated strings. A single fixed-date capture (e.g.
-//   2026-05-31) falls outside the frozen 2026-05-15 window, so every point is
-//   back-filled to 0 and the line looks empty. We therefore emit one row per
+//   The line tiles key each row by its `time_range.start_time`, converted to the
+//   user's timezone and formatted for the selected granularity (G_ONEDAY ->
+//   `YYYY-MM-DD 00:00:00`), and back-fill EVERY bucket in the selected date
+//   range with that same format (see NewAnalyticsUtils.formatTime +
+//   fillForMissingTimeRange + getFormat). A row only contributes a non-zero
+//   point if its formatted time matches one of those generated strings. A
+//   single fixed-date capture (e.g. 2026-05-31) falls outside the frozen
+//   2026-05-15 window, so every point is back-filled to 0 and the line looks
+//   empty. We therefore emit one row per
 //   calendar day across a wide window in that exact format, so whatever range
 //   the page requests, every plotted bucket finds a non-zero match.
 //
@@ -74,9 +75,9 @@ const CONNECTORS = ["stripe", "adyen", "checkout", "cybersource"];
 // ===========================================================================
 
 // Every calendar day in a wide window around the frozen clock, expressed as the
-// EXACT G_ONEDAY bucket string the app generates ("YYYY-MM-DD 00:00:00"). The
-// app keys rows by this string (granularity flag off) and back-fills the
-// selected range — covering every day guarantees a match for whatever range the
+// EXACT G_ONEDAY bucket string the app generates ("YYYY-MM-DD 00:00:00"). Each
+// row's time_range.start_time is midday UTC on that day, so it formats to the
+// same bucket string; the app back-fills the selected range — covering every day guarantees a match for whatever range the
 // page requests, so the whole line plots non-zero.
 function dayBuckets(): Array<{ day: string; i: number }> {
   const out: Array<{ day: string; i: number }> = [];
@@ -116,7 +117,7 @@ const CAPTURED_FILTERS = {
 };
 
 // GET analytics/v1/org/payments/info — dimensions list consumed by the
-// flag-gated InsightsAnalyticsFilters component (new_analytics_filters). The
+// InsightsAnalyticsFilters component. The
 // component only fires its filter request once dimensions is non-empty, so this
 // must resolve for the currency dropdown to leave its loading state.
 const CAPTURED_PAYMENTS_INFO = {

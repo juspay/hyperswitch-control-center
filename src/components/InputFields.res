@@ -367,6 +367,7 @@ let textInput = (
   ~customDarkBackground=?,
   ~phoneInput=false,
   ~widthMatchwithPlaceholderLength=None,
+  ~shouldSubmitForm=true,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder) => {
   <TextInputAdapter
     input
@@ -396,6 +397,7 @@ let textInput = (
     ?customDarkBackground
     phoneInput
     widthMatchwithPlaceholderLength
+    shouldSubmitForm
   />
 }
 

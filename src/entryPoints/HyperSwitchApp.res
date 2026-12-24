@@ -199,6 +199,7 @@ let make = () => {
                           {logoElement}
                           <ProfileSwitch />
                           <LiveMode />
+                          <RevenueRecoveryProfileHelper.ModelChip />
                         </div>
                       }
                       midUiActions={<TestMode />}
@@ -232,8 +233,7 @@ let make = () => {
 
                         | (_, list{"organization-chart"}) => <OrganisationChart />
                         | (_, list{"theme", ...remainingPath}) => <ThemeLanding remainingPath />
-                        | (_, list{"users", ..._})
-                          if featureFlagDetails.devModularityV2 && featureFlagDetails.devUsers =>
+                        | (_, list{"users", ..._}) if featureFlagDetails.devModularityV2 =>
                           <AccessControl
                             isEnabled={version == V1}
                             authorization={userHasAccess(~groupAccess=UsersView)}>
@@ -266,7 +266,7 @@ let make = () => {
                         | (CostObservability, _) => <HypersenseApp />
                         | (DynamicRouting, _) => <IntelligentRoutingApp />
                         | (Orchestration(V2), _) => <OrchestrationV2App />
-                        | (Orchestration(V1), _) => <OrchestrationApp setScreenState />
+                        | (Orchestration(V1), _) => <OrchestrationApp />
                         | (UnknownProduct, _) => React.null
                         }}
                       </ErrorBoundary>

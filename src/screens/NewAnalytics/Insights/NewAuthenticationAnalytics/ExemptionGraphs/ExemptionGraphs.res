@@ -36,12 +36,7 @@ let make = (
     ->getString("comparison", "")
     ->DateRangeUtils.comparisonMapprer
   let currency = filterValueJson->getString((#currency: filters :> string), "")
-  let featureFlag = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-  let defaultGranularity = getDefaultGranularity(
-    ~startTime=startTimeVal,
-    ~endTime=endTimeVal,
-    ~granularity=featureFlag.granularity,
-  )
+  let defaultGranularity = getDefaultGranularity(~startTime=startTimeVal, ~endTime=endTimeVal)
   let (granularity, setGranularity) = React.useState(_ => defaultGranularity)
 
   React.useEffect(() => {
@@ -109,7 +104,6 @@ let make = (
             ~timeKey="time_bucket",
             ~granularity=granularity.value,
             ~isoStringToCustomTimeZone,
-            ~granularityEnabled=featureFlag.granularity,
           )
         })
 

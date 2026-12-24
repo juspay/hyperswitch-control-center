@@ -461,7 +461,6 @@ let fillMissingDataPointsForConnectors = (
   ~timeKey,
   ~granularity,
   ~isoStringToCustomTimeZone,
-  ~granularityEnabled,
   ~connectorKey="authentication_connector",
 ) => {
   // Extract unique connector names from the data using a dictionary
@@ -501,7 +500,6 @@ let fillMissingDataPointsForConnectors = (
       ~defaultValue,
       ~granularity,
       ~isoStringToCustomTimeZone,
-      ~granularityEnabled,
     )
   })
 

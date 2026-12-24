@@ -56,14 +56,27 @@ async function setHierarchicalConfigurationsFlag(page: Page, enabled: boolean) {
   });
 }
 
+// Opens the Add new resource modal and picks Apple Pay on the first step,
+// landing on step 1 of the Apple Pay certificate flow.
+async function openApplePayCertificateModal(
+  certificates: HierarchicalConfigurationsPage,
+) {
+  await certificates.addResourceButton.click();
+  await expect(certificates.modalHeading).toHaveText("Add New Resource");
+  await certificates.resourceTypeOption("Apple Pay").click();
+  await certificates.continueButton.click();
+  await expect(certificates.modalHeading).toHaveText(
+    "Add New Apple Pay Certificate",
+  );
+}
+
 // Opens the modal and clicks Download File, returning the CSR the backend
 // issued along with the file the browser saved.
 async function generateCsr(
   page: Page,
   certificates: HierarchicalConfigurationsPage,
 ) {
-  await certificates.addCertificateButton.click();
-  await expect(certificates.modal).toBeVisible();
+  await openApplePayCertificateModal(certificates);
   const [createResponse, download] = await Promise.all([
     page.waitForResponse(isResourceCreate, { timeout: API_TIMEOUT }),
     page.waitForEvent("download", { timeout: API_TIMEOUT }),
@@ -168,7 +181,7 @@ test.describe("Hierarchical Configurations", () => {
       await certificates.visit();
       await expect(certificates.unauthorizedMessage).toBeVisible();
       await expect(certificates.subtitle).toHaveCount(0);
-      await expect(certificates.addCertificateButton).toHaveCount(0);
+      await expect(certificates.addResourceButton).toHaveCount(0);
     });
   });
 
@@ -200,14 +213,14 @@ test.describe("Hierarchical Configurations", () => {
     }) => {
       const certificates = new HierarchicalConfigurationsPage(page);
       await expect(certificates.sidebarLink).toHaveText(
-        "Hierarchical Configurations",
+        "Hierarchical Resources",
       );
       await expect(page).toHaveURL(
         /\/dashboard\/hierarchical-configurations(?:[?#].*)?$/,
       );
       await expect(certificates.pageHeading).toBeVisible();
       await expect(certificates.subtitle).toBeVisible();
-      await expect(certificates.addCertificateButton).toBeVisible();
+      await expect(certificates.addResourceButton).toBeVisible();
       await expect(certificates.emptyTableMessage).toBeVisible();
       await expect(certificates.tableRows).toHaveCount(0);
     });
@@ -216,7 +229,12 @@ test.describe("Hierarchical Configurations", () => {
       page,
     }) => {
       const certificates = new HierarchicalConfigurationsPage(page);
-      await certificates.addCertificateButton.click();
+      await certificates.addResourceButton.click();
+      await expect(certificates.modalHeading).toHaveText("Add New Resource");
+      await expect(certificates.resourceTypeOption("Apple Pay")).toBeVisible();
+      await expect(certificates.resourceTypeOption("Google Pay")).toBeVisible();
+      await certificates.resourceTypeOption("Apple Pay").click();
+      await certificates.continueButton.click();
       await expect(certificates.modalHeading).toHaveText(
         "Add New Apple Pay Certificate",
       );
@@ -246,7 +264,7 @@ test.describe("Hierarchical Configurations", () => {
 
       // A CSR without an uploaded certificate is not listed.
       await certificates.closeModalIcon.click();
-      await certificates.addCertificateButton.click();
+      await openApplePayCertificateModal(certificates);
       await expect(certificates.continueButton).toBeDisabled();
       await expect(certificates.emptyTableMessage).toBeVisible();
     });
@@ -316,6 +334,7 @@ test.describe("Hierarchical Configurations", () => {
         "Resource ID",
         "Merchant Identifier",
         "Created",
+        "Actions",
       ]) {
         await expect(certificates.tableHeading(heading)).toBeVisible();
       }
@@ -531,7 +550,7 @@ test.describe("Hierarchical Configurations", () => {
       });
       await expect(
         certificateSection.getByText(
-          "No certificates available. Add one from Settings > Hierarchical Configurations.",
+          "No certificates available. Add one from Settings > Hierarchical Resources.",
         ),
       ).toBeVisible();
       await expect(linkButton).toBeDisabled();

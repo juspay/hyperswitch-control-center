@@ -18,7 +18,6 @@ let make = () => {
   let getURL = useGetURL()
   let updateDetails = useUpdateMethod()
   let (sharedData, setSharedData) = React.useState(_ => JSON.Encode.null)
-  let featureFlag = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
   let (granularityTabState, setGranularityTabState) = React.useState(_ =>
     defaultGranularityOptionsObject
@@ -61,7 +60,6 @@ let make = () => {
           }->Identity.genericTypeToJson,
           ~granularity=granularityValue,
           ~isoStringToCustomTimeZone,
-          ~granularityEnabled=featureFlag.granularity,
         )
 
         setSharedData(_ => processedModifiedData->Identity.genericTypeToJson)
@@ -77,7 +75,6 @@ let make = () => {
       let defaultGranularity = NewAnalyticsUtils.getDefaultGranularity(
         ~startTime=startTimeVal,
         ~endTime=endTimeVal,
-        ~granularity=featureFlag.granularity,
       )
       setGranularityTabState(_ => defaultGranularity)
       getMetricData(~granularityValue=defaultGranularity.value)->ignore

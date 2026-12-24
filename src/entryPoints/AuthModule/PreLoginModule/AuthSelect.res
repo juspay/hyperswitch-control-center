@@ -5,7 +5,7 @@ let make = (~setSelectedAuthId) => {
   open AuthProviderTypes
   open APIUtils
 
-  let getURL = useGetURL()
+  let getAuthSelectRequest = AuthModuleHooks.useAuthSelectRequest()
 
   let {setAuthStatus, authMethods} = React.useContext(AuthInfoProvider.authStatusContext)
   let {fetchAuthMethods} = AuthModuleHooks.useAuthMethods()
@@ -28,15 +28,12 @@ let make = (~setSelectedAuthId) => {
     }
   }
 
-  let handleTerminateSSO = async method_id => {
+  let handleTerminateSSO = async (method: SSOTypes.authMethodResponseType) => {
     open AuthUtils
-    open LogicUtils
     try {
-      let body = Dict.make()
-      body->setOptionString("id", method_id)
-      let terminateURL = getURL(~entityName=V1(USERS), ~userType=#AUTH_SELECT, ~methodType=Post)
-      let response = await updateDetails(terminateURL, body->JSON.Encode.object, Post)
-      setSelectedAuthId(_ => method_id)
+      let (terminateURL, body) = getAuthSelectRequest(method)
+      let response = await updateDetails(terminateURL, body, Post)
+      setSelectedAuthId(_ => method.id)
       setAuthStatus(PreLogin(getPreLoginInfo(response)))
     } catch {
     | _ => setAuthStatus(LoggedOut)
@@ -59,15 +56,16 @@ let make = (~setSelectedAuthId) => {
         buttonType={Primary}
         buttonSize={Large}
         customButtonStyle="!w-full"
-        onClick={_ => handleTerminateSSO(method.id)->ignore}
+        onClick={_ => handleTerminateSSO(method)->ignore}
       />
-    | (OPEN_ID_CONNECT, #Okta) | (OPEN_ID_CONNECT, #Google) | (OPEN_ID_CONNECT, #Github) =>
+    | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
-        text={`Login with ${(authMethodName :> string)}`}
-        buttonType={PrimaryOutline}
+        text={`Login with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
+        leftIcon={authMethodName->SSOUtils.getSsoButtonIcon}
+        buttonType=Secondary
         buttonSize={Large}
         customButtonStyle="!w-full"
-        onClick={_ => handleTerminateSSO(method.id)->ignore}
+        onClick={_ => handleTerminateSSO(method)->ignore}
       />
     | (MAGIC_LINK, #Magic_Link) =>
       <RenderIf condition={isMagicLinkEnabled() && !isPasswordEnabled()}>
@@ -76,45 +74,51 @@ let make = (~setSelectedAuthId) => {
           buttonType={Primary}
           buttonSize={Large}
           customButtonStyle="!w-full"
-          onClick={_ => handleTerminateSSO(method.id)->ignore}
+          onClick={_ => handleTerminateSSO(method)->ignore}
         />
       </RenderIf>
     | (_, _) => React.null
     }
   }
 
+  let authMethodsList =
+    authMethods
+    ->Array.mapWithIndex((authMethod, index) =>
+      <React.Fragment key={index->Int.toString}>
+        {authMethod->renderComponentForAuthTypes}
+        <RenderIf
+          condition={authMethods->SSOUtils.checkToRenderOr(index, featureFlagValues.email) &&
+            index != authMethods->Array.length - 1}>
+          {PreLoginUtils.divider}
+        </RenderIf>
+      </React.Fragment>
+    )
+    ->React.array
+
   <PageLoaderWrapper screenState>
-    <HSwitchUtils.BackgroundImageWrapper
-      customPageCss="flex flex-col items-center  overflow-scroll ">
-      <div
-        className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
-        <div className="flex flex-col items-center gap-6 flex-1 mt-32 w-30-rem">
-          <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
-            <div className="px-7 py-6">
-              <Div layoutId="logo">
-                <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
-              </Div>
-            </div>
-            <Div layoutId="border" className="border-b w-full" />
-            <div className="flex flex-col gap-4 p-7">
-              {authMethods
-              ->Array.mapWithIndex((authMethod, index) =>
-                <React.Fragment key={index->Int.toString}>
-                  {authMethod->renderComponentForAuthTypes}
-                  <RenderIf
-                    condition={authMethods->SSOUtils.checkToRenderOr(
-                      index,
-                      featureFlagValues.email,
-                    ) && index != authMethods->Array.length - 1}>
-                    {PreLoginUtils.divider}
-                  </RenderIf>
-                </React.Fragment>
-              )
-              ->React.array}
-            </div>
-          </Div>
+    <RenderIf condition={featureFlagValues.newAuthDesign}>
+      <CommonAuthHelper.AuthCardLayout logoVariant iconUrl childrenStyle="flex flex-col gap-4">
+        authMethodsList
+      </CommonAuthHelper.AuthCardLayout>
+    </RenderIf>
+    <RenderIf condition={!featureFlagValues.newAuthDesign}>
+      <HSwitchUtils.BackgroundImageWrapper
+        customPageCss="flex flex-col items-center  overflow-scroll ">
+        <div
+          className="h-full flex flex-col items-center justify-between text-nd_gray-0 w-full mobile:w-30-rem">
+          <div className="flex flex-col items-center gap-6 flex-1 mt-32 w-30-rem">
+            <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
+              <div className="px-7 py-6">
+                <Div layoutId="logo">
+                  <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+                </Div>
+              </div>
+              <Div layoutId="border" className="border-b w-full" />
+              <div className="flex flex-col gap-4 p-7"> authMethodsList </div>
+            </Div>
+          </div>
         </div>
-      </div>
-    </HSwitchUtils.BackgroundImageWrapper>
+      </HSwitchUtils.BackgroundImageWrapper>
+    </RenderIf>
   </PageLoaderWrapper>
 }

@@ -238,7 +238,7 @@ export const payoutConnectorConfig: Record<string, ConnectorConfig> = {
       overrides: {
         "Enter Connector label": "gotyme_sanlam_default",
       },
-      fieldLabels: ["API Key *", "Profile Id *", "Source verification key"],
+      fieldLabels: ["API Key *"],
     },
     paymentSections: {
       BankTransfer: {

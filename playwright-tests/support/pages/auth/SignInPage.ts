@@ -8,7 +8,7 @@ export class SignInPage {
   }
 
   get emailInput(): Locator {
-    return this.page.getByPlaceholder("Enter your Email");
+    return this.page.getByPlaceholder("you@company.com");
   }
 
   get passwordInput(): Locator {
@@ -59,16 +59,28 @@ export class SignInPage {
     return this.page.locator('[data-id="Please check your registered e-mail"]');
   }
 
+  get accountLockedToast(): Locator {
+    return this.page.locator(
+      '[data-id="Account locked after too many failed sign in attempts. Please try again later"]',
+    );
+  }
+
+  get magicLinkFallbackSubtext(): Locator {
+    return this.page.getByText(
+      "We'll send a sign in link to your email to continue.",
+    );
+  }
+
   get passwordChangedToast(): Locator {
     return this.page.locator('[data-id="Password Changed Successfully"]');
   }
 
-  get resetLinkSentContainer(): Locator {
-    return this.page.locator('[class="flex-col items-center justify-center"]');
+  get sentEmailText(): Locator {
+    return this.headerText.locator("+ p");
   }
 
-  get forgotPasswordCancelContainer(): Locator {
-    return this.page.locator('[class="w-full flex justify-center"]');
+  get goBackLink(): Locator {
+    return this.page.getByText("Go Back", { exact: true });
   }
 
   get continueWithOktaButton(): Locator {
@@ -76,17 +88,17 @@ export class SignInPage {
   }
 
   get headerText2FA(): Locator {
-    return this.page.locator(
-      '[class="text-fs-24 leading-32 font-semibold font-inter-style"]',
-    );
+    return this.page.locator('[data-testid="card-header"]');
   }
 
   get instructions2FA(): Locator {
-    return this.page.locator('[class="flex flex-col gap-4"]');
+    return this.page.getByText(
+      "Scan this QR code with your authenticator app.",
+    );
   }
 
-  get otpBoxHeader(): Locator {
-    return this.page.locator('[class="flex items-center my-4"]');
+  get next2FAButton(): Locator {
+    return this.page.locator('[data-button-for="next"]');
   }
 
   get otpBox2FA(): Locator {
@@ -98,11 +110,11 @@ export class SignInPage {
   }
 
   get downloadRecoveryCodes(): Locator {
-    return this.page.locator('[data-button-for="download"]');
+    return this.page.locator('[data-button-for="downloadAndContinue"]');
   }
 
   get recoveryCodesText(): Locator {
-    return this.page.getByText("Two factor recovery codes");
+    return this.page.getByText("Save your recovery codes");
   }
 
   get recoveryCodesMask(): Locator {
@@ -116,15 +128,15 @@ export class SignInPage {
   }
 
   get recoveryCodeInputHeader(): Locator {
-    return this.page.getByText("Enter an 8-digit recovery code");
+    return this.page.getByText("Enter recovery code", { exact: true });
   }
 
   get verifyOTPButton(): Locator {
-    return this.page.getByRole("button", { name: "Verify OTP" });
+    return this.page.getByRole("button", { name: "Verify", exact: true });
   }
 
   get incorrectCodeError(): Locator {
-    return this.page.getByText("Incorrect code, please try again");
+    return this.page.getByText(/^Incorrect code\./);
   }
 
   async fillOTP(otp: string): Promise<void> {
@@ -140,7 +152,7 @@ export class SignInPage {
   }
 
   get enable2FA(): Locator {
-    return this.page.locator('[data-button-for="enterCode"]');
+    return this.page.locator('[data-button-for="enable2FA"]');
   }
 
   get footerText2FA(): Locator {

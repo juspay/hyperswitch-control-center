@@ -18,7 +18,6 @@ let make = () => {
   let isoStringToCustomTimeZone = TimeZoneHook.useIsoStringToCustomTimeZone()
   let getURL = useGetURL()
   let updateDetails = useUpdateMethod()
-  let featureFlag = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
   let (granularityTabState, setGranularityTabState) = React.useState(_ =>
     RoutingAnalyticsUtils.defaultGranularityOptionsObject
@@ -59,7 +58,6 @@ let make = () => {
           ~timeKey="time_bucket",
           ~granularity=granularityValue,
           ~isoStringToCustomTimeZone,
-          ~granularityEnabled=featureFlag.granularity,
         )
 
         setResponse(_ => modifieddata->Identity.genericTypeToJson)
@@ -75,7 +73,6 @@ let make = () => {
       let defaultGranularity = NewAnalyticsUtils.getDefaultGranularity(
         ~startTime=startTimeVal,
         ~endTime=endTimeVal,
-        ~granularity=featureFlag.granularity,
       )
       setGranularityTabState(_ => defaultGranularity)
       getData(~granularityValue=defaultGranularity.value)->ignore

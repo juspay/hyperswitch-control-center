@@ -8,11 +8,11 @@ on:
 jobs:
   pr-label:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
 
     steps:
-      - name: Check out code
-        uses: actions/checkout@v6
-
       - name: Remove S-waiting-on-review label and add closed label
         run: |
           PR_NUMBER=$(jq --raw-output .pull_request.number "$GITHUB_EVENT_PATH")
@@ -25,4 +25,4 @@ jobs:
 
           # Add closed label
           export GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          gh pr edit ${{ github.event.pull_request.number }} --add-label "closed"
+          gh pr edit ${{ github.event.pull_request.number }} --repo "$GITHUB_REPOSITORY" --add-label "closed"

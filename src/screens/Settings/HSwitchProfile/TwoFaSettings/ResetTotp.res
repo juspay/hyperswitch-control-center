@@ -74,6 +74,7 @@ let make = (~checkTwoFaStatusResponse: TwoFaTypes.checkTwofaResponseType, ~check
   let fetchDetails = APIUtils.useGetMethod()
   let verifyTotpLogic = TotpHooks.useVerifyTotp()
   let verifyRecoveryCodeLogic = TotpHooks.useVerifyRecoveryCode()
+  let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let (showVerifyModal, setShowVerifyModal) = React.useState(_ => false)
   let (otpInModal, setOtpInModal) = React.useState(_ => "")
   let (otp, setOtp) = React.useState(_ => "")
@@ -189,11 +190,14 @@ let make = (~checkTwoFaStatusResponse: TwoFaTypes.checkTwofaResponseType, ~check
   React.useEffect(() => {
     switch checkTwoFaStatusResponse.status {
     | Some(value) =>
-      if value.totp.attemptsRemaining == 0 && value.recoveryCode.attemptsRemaining == 0 {
+      if (
+        value.totp.attemptsRemaining == 0 &&
+          (passwordDisabled || value.recoveryCode.attemptsRemaining == 0)
+      ) {
         setTwofaExpiredModal(_ => TwoFaExpired(TWO_FA_EXPIRED))
       } else if value.totp.attemptsRemaining == 0 {
         setTwofaExpiredModal(_ => TwoFaExpired(TOTP_ATTEMPTS_EXPIRED))
-      } else if value.recoveryCode.attemptsRemaining == 0 {
+      } else if !passwordDisabled && value.recoveryCode.attemptsRemaining == 0 {
         setTwofaExpiredModal(_ => TwoFaExpired(RC_ATTEMPTS_EXPIRED))
       } else if value.totp.isCompleted || value.recoveryCode.isCompleted {
         generateNewSecret()->ignore
@@ -260,7 +264,9 @@ let make = (~checkTwoFaStatusResponse: TwoFaTypes.checkTwofaResponseType, ~check
   let (showOnlyTotp, showOnlyRc) = React.useMemo1(() => {
     switch checkTwoFaStatusResponse.status {
     | Some(value) =>
-      if value.totp.attemptsRemaining === 0 && value.recoveryCode.attemptsRemaining > 0 {
+      if passwordDisabled {
+        (true, false)
+      } else if value.totp.attemptsRemaining === 0 && value.recoveryCode.attemptsRemaining > 0 {
         (false, true)
       } else if value.recoveryCode.attemptsRemaining === 0 && value.totp.attemptsRemaining > 0 {
         (true, false)

@@ -29,6 +29,7 @@ type surchargeConnectorDetailsType_v1 = {surcharge_connector_id: string}
 type profileEntityRequestType_v1 = {
   profile_name: string,
   return_url: option<JSON.t>,
+  payment_response_hash_key: option<JSON.t>,
   webhook_details: option<JSON.t>,
   authentication_connector_details: option<JSON.t>,
   collect_shipping_details_from_wallet_connector: option<JSON.t>,

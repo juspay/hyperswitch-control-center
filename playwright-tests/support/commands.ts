@@ -10,6 +10,7 @@ import { SignInPage } from "./pages/auth/SignInPage";
 import { SignUpPage } from "./pages/auth/SignUpPage";
 import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
 import { HomePage } from "./pages/homepage/HomePage";
+import { PaymentConnector } from "./pages/connector/PaymentConnector";
 import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
@@ -1190,6 +1191,12 @@ export async function createPayoutAPI(
   const ctx = context ?? (await request.newContext());
   const jwt = page ? await getJwtFromLocalStorage(page) : "";
   const apiKey = await createAPIKey(merchantId, "", ctx, page);
+  // Payouts no longer create the customer implicitly (hyperswitch #15305).
+  await createCustomerAPI(merchantId, "test_customer", ctx, page).catch(
+    (error: Error) => {
+      if (!error.message.includes("already exists")) throw error;
+    },
+  );
 
   const response = await ctx.post(`${API_URL}/payouts/create`, {
     headers: {
@@ -2130,6 +2137,7 @@ export async function fillConnectorFields(
     )
     .locator("visible=true");
 
+  await inputs.first().waitFor({ state: "visible", timeout: 10000 });
   const count = await inputs.count();
   for (let i = 0; i < count; i++) {
     const input = inputs.nth(i);
@@ -2154,7 +2162,7 @@ export async function assertPaymentMethodTypes(
   >,
 ): Promise<void> {
   for (const section of Object.values(sections)) {
-    // D24 uses "Card Redirect" for both the heading and its method label.
+    // Eron uses "Card Redirect" for both the heading and its method label.
     const sectionHeader = page
       .getByText(section.label, { exact: true })
       .first();
@@ -2607,4 +2615,131 @@ export async function safeScrollIntoView(
 ): Promise<void> {
   await locator.waitFor({ state: "attached", timeout });
   await locator.scrollIntoViewIfNeeded();
+}
+
+export async function setFeatureFlags(
+  page: Page,
+  flags: Record<string, boolean>,
+  config: Record<string, unknown> = {},
+): Promise<void> {
+  await page.route("**/dashboard/config/feature*", async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.features = { ...(json.features ?? {}), ...flags };
+    Object.assign(json, config);
+    await route.fulfill({ response, json });
+  });
+}
+
+export async function mockAuthMethods(
+  page: Page,
+  methods: Array<"password" | "magic_link">,
+): Promise<void> {
+  await page.route(/\/user\/auth\/list(\?|$)/, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(
+        methods.map((type) => ({
+          id: `playwright_${type}`,
+          auth_id: "playwright_auth_id",
+          auth_method: { type, name: type },
+          allow_signup: true,
+        })),
+      ),
+    });
+  });
+}
+
+export async function requestForgotPasswordAPI(
+  email: string,
+  context?: APIRequestContext,
+): Promise<void> {
+  const ctx = context ?? (await request.newContext());
+  const response = await ctx.post(`${API_URL}/user/forgot_password`, {
+    headers: { "Content-Type": "application/json" },
+    data: { email },
+  });
+
+  if (!response.ok()) {
+    const body = await response.text();
+    throw new Error(
+      `requestForgotPasswordAPI failed (${response.status()}): ${body}`,
+    );
+  }
+}
+
+async function openConnectorPreview(
+  page: Page,
+  gotoList: () => Promise<unknown>,
+  connectorLabel: string,
+): Promise<void> {
+  await gotoList();
+  await page.getByText(connectorLabel, { exact: true }).first().click();
+}
+
+export async function editConnectorFromPreview(
+  page: Page,
+  {
+    apiKey,
+    connectorLabel,
+    authKeys = [],
+  }: {
+    apiKey?: string;
+    connectorLabel?: string;
+    authKeys?: string[];
+  },
+): Promise<void> {
+  const connector = new PaymentConnector(page);
+  await connector.editCredentialsButton.click();
+  if (apiKey) await connector.apiKeyInput.fill(apiKey);
+  for (const key of authKeys)
+    await page
+      .locator(`[name="connector_account_details.${key}"]`)
+      .fill("test_value");
+  if (connectorLabel)
+    await connector.connectorLabelTextbox.fill(connectorLabel);
+  await connector.submitButton.click();
+  await expect(connector.detailsUpdatedToast).toBeVisible();
+}
+
+export async function assertConnectorEditPersists(
+  page: Page,
+  gotoList: () => Promise<unknown>,
+  connectorLabel: string,
+  updatedLabel: string,
+  rotateApiKey = true,
+  authKeys: string[] = [],
+): Promise<void> {
+  await openConnectorPreview(page, gotoList, connectorLabel);
+  await editConnectorFromPreview(page, {
+    apiKey: rotateApiKey ? "rotated_key_value" : undefined,
+    connectorLabel: updatedLabel,
+    authKeys,
+  });
+  if (rotateApiKey) {
+    await expect(
+      page.getByRole("heading", { name: "ro*************ue" }),
+    ).toBeVisible();
+  }
+  await expect(page.getByRole("heading", { name: updatedLabel })).toBeVisible();
+  await gotoList();
+  await expect(page.getByText(updatedLabel, { exact: true })).toBeVisible();
+}
+
+export async function assertConnectorDisableAndReEnable(
+  page: Page,
+  gotoList: () => Promise<unknown>,
+  connectorLabel: string,
+): Promise<void> {
+  const connector = new PaymentConnector(page);
+  for (const status of ["Disabled", "Enabled"] as const) {
+    await openConnectorPreview(page, gotoList, connectorLabel);
+    await connector.connectorEnableToggle.click();
+    await expect(connector.connectorEnableStatus(status)).toBeVisible();
+    await gotoList();
+    await expect(
+      page.getByText(status.toUpperCase(), { exact: true }),
+    ).toBeVisible();
+  }
 }

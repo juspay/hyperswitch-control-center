@@ -36,15 +36,6 @@ let make = () => {
     updateExistingKeys(Dict.fromArray([("end_time", {prevStartdate})]))
   }
 
-  let customUI = {
-    <NoDataFound
-      customCssClass="my-6"
-      message="No results found"
-      renderType=ExtendDateUI
-      handleClick=handleExtendDateButtonClick
-    />
-  }
-
   let fetchPayouts = () => {
     switch filters {
     | Some(dict) =>
@@ -83,6 +74,19 @@ let make = () => {
     None
   }, (offset, filters, searchText))
 
+  let customUI =
+    <>
+      <Portal to="PayoutsCustomizeColumn">
+        <TableRefreshButton onRefresh=fetchPayouts />
+      </Portal>
+      <NoDataFound
+        customCssClass="my-6"
+        message="No results found"
+        renderType=ExtendDateUI
+        handleClick=handleExtendDateButtonClick
+      />
+    </>
+
   <ErrorBoundary>
     <div className="min-h-[50vh]">
       <div className="flex justify-between items-center">
@@ -100,7 +104,11 @@ let make = () => {
         </RenderIf>
       </div>
       <RenderIf condition={transactionView}>
-        <TransactionView entity=TransactionViewTypes.Payouts allStatuses=transactionViewStatuses />
+        <TransactionView
+          entity=TransactionViewTypes.Payouts
+          allStatuses=transactionViewStatuses
+          hasSearchText={searchText->String.trim->isNonEmptyString}
+        />
       </RenderIf>
       <div className="flex justify-between gap-3">
         <div className="flex-1">
@@ -127,7 +135,6 @@ let make = () => {
             connectorTypes=[PayoutProcessor]
           />
         </div>
-        <PortalCapture key={`PayoutsCustomizeColumn`} name={`PayoutsCustomizeColumn`} />
       </div>
       <PageLoaderWrapper screenState customUI>
         <LoadedTableWithCustomColumns
@@ -140,6 +147,7 @@ let make = () => {
           totalResults={totalCount}
           offset
           setOffset
+          onRefresh=fetchPayouts
           currentFetchCount={payoutData->Array.length}
           defaultColumns={PayoutsEntity.defaultColumns}
           customColumnMapper=TableAtoms.payoutsMapDefaultCols

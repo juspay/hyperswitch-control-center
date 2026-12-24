@@ -10,10 +10,11 @@ type measure = [
   | #volume
   | #successful
   | #failed
-  | #three_ds_failure_rate
+  | #authorization_rate
+  | #authorization_failure_rate
   | #not_completed_rate
+  | #not_completed
   | #processed_amount
-  | #avg_ticket
   | #lost_amount
 ]
 
@@ -49,6 +50,7 @@ type dimension = [
   | #error_reason
   | #currency
   | #profile_id
+  | #merchant_id
   | #routing_approach
   | #client_source
   | #client_version
@@ -61,8 +63,6 @@ type dimension = [
   | #setup_future_usage
   | #flow
 ]
-
-type authenticationType = [#three_ds | #no_three_ds]
 
 type intentStatus = [
   | #succeeded
@@ -123,14 +123,14 @@ type countField =
   | Success
   | Failed
   | Excluded
-  | AuthFailed
+  | AuthenticationFailed
+  | AuthorizationFailed
   | Other
 
 type denominator =
   | AllRecords
-  | EligibleRecords
   | DecidedRecords
-  | ThreeDsAttempts
+  | AuthorizationRecords
 
 type amountField =
   | Processed
@@ -140,7 +140,6 @@ type formula =
   | Rate(countField, denominator)
   | Count(countField)
   | TotalAmount(amountField)
-  | AmountPerSuccess
 
 type sourceConfig = {
   domain: domain,
@@ -156,9 +155,8 @@ type counts = {
   total: float,
   success: float,
   failed: float,
-  authFailed: float,
+  authenticationFailed: float,
   excluded: float,
-  threeDsAttempts: float,
   amount: float,
   lostAmount: float,
 }
@@ -215,7 +213,6 @@ type dataset = {
   groups: array<group>,
   topByVolume: array<group>,
   topMeasured: array<group>,
-  unmeasured: array<(array<string>, counts)>,
   currentDaily: Dict.t<dailyPoint>,
   previousDaily: Dict.t<dailyPoint>,
   flowCounts: Dict.t<float>,
@@ -247,7 +244,8 @@ type outcomeColumn =
 type groupRow = {
   group: group,
   labels: array<(dimension, string)>,
-  value: string,
+  displayValue: string,
+  measureValue: float,
   change: string,
   impact: changeImpact,
   volume: float,

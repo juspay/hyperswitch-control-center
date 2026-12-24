@@ -387,6 +387,7 @@ module ConnectorConfigurationFields = {
     ~connectorAdditionalMerchantData,
   ) => {
     <div className="flex flex-col">
+      <UrlWhitelistAlertBanner.Connector connector />
       {switch connector {
       | Processors(CASHTOCODE) =>
         <CashToCodeMethods connectorAccountFields connector selectedConnector />
@@ -409,7 +410,7 @@ module ConnectorConfigurationFields = {
         isLabelNested=false
         description="This is an unique label you can generate and pass in order to identify this connector account on your Hyperswitch dashboard and reports. Eg: if your profile label is 'default', connector label can be 'stripe_default'"
       />
-      <ConnectorMetaData connectorMetaDataFields selectedConnector />
+      <ConnectorMetaData connectorMetaDataFields selectedConnector connector />
       <ConnectorAdditionalMerchantData connector connectorAdditionalMerchantData />
       <RenderConnectorInputFields
         details={connectorWebHookDetails}
@@ -465,73 +466,6 @@ module BusinessProfileRender = {
         )}
       />
     </>
-  }
-}
-
-module VerifyConnectorModal = {
-  @react.component
-  let make = (
-    ~showVerifyModal,
-    ~setShowVerifyModal,
-    ~connector,
-    ~verifyErrorMessage,
-    ~suggestedActionExists,
-    ~suggestedAction,
-    ~setVerifyDone,
-  ) => {
-    <Modal
-      showModal={showVerifyModal}
-      setShowModal={setShowVerifyModal}
-      modalClass="w-full md:w-5/12 mx-auto top-1/3 relative"
-      childClass="p-0 m-0 -mt-8"
-      customHeight="border-0 h-fit"
-      showCloseIcon=false
-      headingClass="h-2 bg-orange-960 rounded-t-xl"
-      onCloseClickCustomFun={_ => {
-        setVerifyDone(_ => NoAttempt)
-        setShowVerifyModal(_ => false)
-      }}>
-      <div>
-        <div className="flex flex-col mb-2 p-2 m-2">
-          <div className="flex p-3">
-            <img
-              className="h-12 my-auto border-gray-100 w-fit mt-0"
-              src={`/icons/warning.svg`}
-              alt="warning"
-            />
-            <div className="text-jp-gray-900">
-              <div
-                className="font-semibold ml-4 text-xl px-2 dark:text-jp-gray-text_darktheme dark:text-opacity-75">
-                {"Are you sure you want to proceed?"->React.string}
-              </div>
-              <div
-                className="whitespace-pre-line break-all flex flex-col gap-1  p-2 ml-4 text-base dark:text-jp-gray-text_darktheme dark:text-opacity-50 font-medium leading-7 opacity-50">
-                {`Received the following error from ${connector->LogicUtils.snakeToTitle}:`->React.string}
-              </div>
-              <div
-                className="whitespace-pre-line break-all flex flex-col gap-1 p-4 ml-6 text-base dark:text-jp-gray-text_darktheme dark:text-opacity-50 bg-red-100 rounded-md font-semibold">
-                {`${verifyErrorMessage->Option.getOr("")}`->React.string}
-              </div>
-              <RenderIf condition={suggestedActionExists}> {suggestedAction} </RenderIf>
-            </div>
-          </div>
-          <div className="flex flex-row justify-end gap-5 mt-4 mb-2 p-3">
-            <FormRenderer.SubmitButton
-              buttonType={Button.Secondary} loadingText="Processing..." text="Proceed Anyway"
-            />
-            <Button
-              text="Cancel"
-              onClick={_ => {
-                setVerifyDone(_ => ConnectorTypes.NoAttempt)
-                setShowVerifyModal(_ => false)
-              }}
-              buttonType={Primary}
-              buttonSize={Small}
-            />
-          </div>
-        </div>
-      </div>
-    </Modal>
   }
 }
 

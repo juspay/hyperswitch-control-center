@@ -73,6 +73,8 @@ let getRateSplitLine = (context: chartContext, ~by) => {
     ->getGroupsByMeasure
     ->Array.filter(isRecordedGroup)
   switch (ranked->Array.get(0), ranked->Array.at(-1)) {
+  | (Some(top), Some(bottom)) if ranked->Array.length > 1 && valueText(top) == valueText(bottom) =>
+    `By ${by}, every group is at ${valueText(top)}.`
   | (Some(top), Some(bottom)) if ranked->Array.length > 1 =>
     `By ${by}, ${context->groupLabel(top)} is highest at ${valueText(
         top,
@@ -82,18 +84,21 @@ let getRateSplitLine = (context: chartContext, ~by) => {
   }
 }
 
-let getAmountSplitLine = (context: chartContext, ~by) => {
+let getTotalSplitLine = (context: chartContext, ~by) => {
   let {selection, dataset} = context
   let {source, measure} = selection
   let (counts, _) = dataset->getMeasureCounts(measure)
-  let top = context->getGroupsByMeasure->getValueFromArray(0, Dict.make()->groupItemToObjMapper)
-  let value = formatValue(source, measure, top.current, ~currency=dataset.amountCurrency)
-  measure == #avg_ticket
-    ? `By ${by}, ${context->groupLabel(top)} is the highest at ${value}.`
-    : `By ${by}, ${context->groupLabel(top)} is the largest at ${value}, ${calculatePercentage(
-          getMeasureValue(source, measure, top.current),
-          getMeasureValue(source, measure, counts),
-        )->formatPercentage} of the ${isAmount(measure) ? "total amount" : "total"}.`
+  context
+  ->getGroupsByMeasure
+  ->Array.filter(isRecordedGroup)
+  ->Array.get(0)
+  ->mapOptionOrDefault("", top => {
+    let value = formatValue(source, measure, top.current, ~currency=dataset.amountCurrency)
+    `By ${by}, ${context->groupLabel(top)} is the largest at ${value}, ${calculatePercentage(
+        getMeasureValue(source, measure, top.current),
+        getMeasureValue(source, measure, counts),
+      )->formatPercentage} of the ${isAmount(measure) ? "total amount" : "total"}.`
+  })
 }
 
 let getSplitLine = (context: chartContext) => {
@@ -105,7 +110,7 @@ let getSplitLine = (context: chartContext) => {
   } else {
     let by =
       split->Array.map(key => dimensionLabel(key)->String.toLowerCase)->Array.joinWith(" and ")
-    isRate(measure) ? context->getRateSplitLine(~by) : context->getAmountSplitLine(~by)
+    isRate(measure) ? context->getRateSplitLine(~by) : context->getTotalSplitLine(~by)
   }
 }
 
@@ -129,7 +134,7 @@ let getOutcomeParts = (context: chartContext): array<StackedBarGraphTypes.dataOb
 let isExcludedFromRate = (context: chartContext) => {
   let {selection, dataset} = context
   switch getMeasureFormula(selection.source, selection.measure) {
-  | Rate(_, EligibleRecords) => dataset.overall.excluded > 0.0
+  | Rate(_, DecidedRecords | AuthorizationRecords) => dataset.overall.excluded > 0.0
   | _ => false
   }
 }

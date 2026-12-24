@@ -11,70 +11,24 @@ on:
           - patch
           - minor
 
+permissions: {}
+
 jobs:
   create-semver-tag:
     name: Create a SemVer tag
+    environment: release
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - name: Generate GitHub app token
         id: generate_app_token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
         with:
           app-id: ${{ secrets.HYPERSWITCH_BOT_APP_ID }}
           private-key: ${{ secrets.HYPERSWITCH_BOT_APP_PRIVATE_KEY }}
-
-      - name: Check if user is authorized to trigger workflow
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.generate_app_token.outputs.token }}
-          ORG_NAME: ${{ github.repository_owner }}
-          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
-        run: |
-          echo "::add-mask::${GH_TOKEN}"
-
-          function is_user_team_member() {
-            username="${1}"
-            team_slug="${2}"
-            org_name="${ORG_NAME}"
-
-            # The API returns:
-            # - 200 status code with `state` set to `active` if the user is a member of the specified team
-            # - 200 status code with `state` set to `pending` if the user has not accepted the team invite
-            # - 404 status code if the user is not a member of the specified team
-            state="$(
-              curl \
-                --location \
-                --silent \
-                --header 'Accept: application/vnd.github+json' \
-                --header 'X-GitHub-Api-Version: 2022-11-28' \
-                --header "Authorization: Bearer ${GH_TOKEN}" \
-                "https://api.github.com/orgs/${org_name}/teams/${team_slug}/memberships/${username}" \
-                | jq --raw-output '.state // empty'
-            )"
-
-            # Returns a boolean value, allowing it to be directly used in if conditions
-            [[ "${state}" == "active" ]]
-          }
-
-          allowed_teams=('hyperswitch-control-center-maintainers')
-          is_user_authorized=false
-          username="${TRIGGERING_ACTOR}"
-
-          for team in "${allowed_teams[@]}"; do
-            if is_user_team_member "${username}" "${team}"; then
-              is_user_authorized=true
-              break
-            fi
-          done
-
-          if ${is_user_authorized}; then
-            echo "${username} is authorized to trigger workflow"
-          else
-            printf -v allowed_teams_comma_separated '%s, ' "${allowed_teams[@]}"
-            echo "::error::${username} is not authorized to trigger workflow; must be a member of one of these teams: ${allowed_teams_comma_separated%, }"
-            exit 1
-          fi
+          permission-contents: write
 
       - name: Check if the input is valid CalVer tag
         shell: bash
@@ -89,9 +43,10 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Check if the tag is on main
         shell: bash
@@ -108,18 +63,18 @@ jobs:
           fi
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
 
       - name: Install git-cliff
-        uses: baptiste0928/cargo-install@v2.2.0
+        uses: baptiste0928/cargo-install@21a18ba3bf4a184d1804e8b759930d3471b1c941 # v2.2.0
         with:
           crate: git-cliff
           version: 1.4.0
 
       - name: Install cocogitto
-        uses: baptiste0928/cargo-install@v2.2.0
+        uses: baptiste0928/cargo-install@21a18ba3bf4a184d1804e8b759930d3471b1c941 # v2.2.0
         with:
           crate: cocogitto
           version: 6.1.0
@@ -178,7 +133,7 @@ jobs:
             | sed "/## ${PREVIOUS_TAG}\$/,\$d" > release-notes.md
 
       - name: Upload changelog as build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-notes.md
           path: release-notes.md

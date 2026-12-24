@@ -28,10 +28,6 @@ type contextType = {
   setDashboardPageState: (dashboardPageStateTypes => dashboardPageStateTypes) => unit,
   integrationDetails: integrationDetailsType,
   setIntegrationDetails: (integrationDetailsType => integrationDetailsType) => unit,
-  permissionInfo: array<UserManagementTypes.getInfoType>,
-  setPermissionInfo: (
-    array<UserManagementTypes.getInfoType> => array<UserManagementTypes.getInfoType>
-  ) => unit,
   isProdIntentCompleted: option<bool>,
   setIsProdIntentCompleted: (option<bool> => option<bool>) => unit,
   showSideBar: bool,

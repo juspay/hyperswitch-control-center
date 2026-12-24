@@ -97,10 +97,6 @@ module ConnectorSummaryGrid = {
 
     let {merchantId} = useCommonAuthInfo()->Option.getOr(defaultAuthInfo)
     let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-    let copyValueOfWebhookEndpoint = getWebhooksUrl(
-      ~connectorName={connectorInfo.connector_name},
-      ~merchantId,
-    )
     let (processorType, connectorType) =
       connectorInfo.connector_type
       ->connectorTypeTypedValueToStringMapper
@@ -140,6 +136,15 @@ module ConnectorSummaryGrid = {
         }
       }
     }, [connectorInfo.merchant_connector_id])
+    let copyValueOfWebhookEndpoint = getWebhooksUrl(
+      ~connectorName,
+      ~merchantId,
+      ~merchantConnectorId=connectorInfo.merchant_connector_id,
+      ~webhookUrlType=connectorDetails
+      ->getDictFromJsonObject
+      ->getString("webhook_url_type", "")
+      ->getWebhookUrlTypeFromString,
+    )
     let {connectorAccountFields} = getConnectorFields(connectorDetails)
     let isUpdateFlow = switch url.path->HSwitchUtils.urlPath {
     | list{_, "new"} => false
@@ -176,7 +181,18 @@ module ConnectorSummaryGrid = {
           />
         </div>
         <div className="col-span-3">
-          <KeyAndCopyArea copyValue={copyValueOfWebhookEndpoint} />
+          <RenderIf condition=featureFlagDetails.devSecureWebhookUrl>
+            <WebhookEndpointSection
+              connectorInfo
+              legacyUrl=copyValueOfWebhookEndpoint
+              isUpdateFlow
+              getConnectorDetails
+              connectorType
+            />
+          </RenderIf>
+          <RenderIf condition={!featureFlagDetails.devSecureWebhookUrl}>
+            <KeyAndCopyArea copyValue={copyValueOfWebhookEndpoint} />
+          </RenderIf>
         </div>
       </div>
       <div className="grid grid-cols-4 border-b  md:px-10 py-8">
@@ -344,13 +360,11 @@ let make = (
   ~isUpdateFlow,
   ~showMenuOption=true,
   ~setInitialValues,
-  ~getPayPalStatus,
   ~getConnectorDetails=None,
 ) => {
   open APIUtils
   open ConnectorUtils
-  let {feedback, paypalAutomaticFlow} =
-    HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {feedback} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let getURL = useGetURL()
   let updateDetails = useUpdateMethod()
   let showToast = ToastAdapter.useShowToast()
@@ -412,35 +426,14 @@ let make = (
           </h2>
         </div>
         <div className="self-center">
-          {switch (
-            currentStep,
-            connector->getConnectorNameTypeFromString,
-            connectorInfo.status,
-            paypalAutomaticFlow,
-          ) {
-          | (Preview, Processors(PAYPAL), "inactive", true) =>
-            <Button text="Sync" buttonType={Primary} onClick={_ => getPayPalStatus()->ignore} />
-          | (Preview, _, _, _) =>
+          {switch currentStep {
+          | Preview =>
             <div className="flex gap-6 items-center">
               <CloneConnectorModal connectorInfo />
               <RenderIf condition={showMenuOption}>
-                {switch (connector->getConnectorNameTypeFromString, paypalAutomaticFlow) {
-                | (Processors(PAYPAL), true) =>
-                  <MenuOptionForPayPal
-                    setCurrentStep
-                    disableConnector
-                    isConnectorDisabled
-                    updateStepValue={ConnectorTypes.PaymentMethods}
-                    connectorInfoDict
-                    setScreenState
-                    isUpdateFlow
-                    setInitialValues
-                  />
-                | (_, _) =>
-                  <ConnectorPreviewHelper.EnableDisableConnectorToggle
-                    disableConnector isConnectorDisabled
-                  />
-                }}
+                <ConnectorPreviewHelper.EnableDisableConnectorToggle
+                  disableConnector isConnectorDisabled
+                />
               </RenderIf>
             </div>
 

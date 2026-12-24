@@ -743,6 +743,23 @@ let randomString = (~length) => {
   text
 }
 
+let generateSecureRandomAlphanumericString = (~length) => {
+  let characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+  let characterCount = characters->String.length
+  let result = ref("")
+  while result.contents->String.length < length {
+    Js.TypedArray2.Uint8Array.fromLength(length)
+    ->Window.Crypto.getRandomValues
+    ->Js.TypedArray2.Uint8Array.forEach(byte => {
+      let index = byte->lsr(2)
+      if index < characterCount && result.contents->String.length < length {
+        result := result.contents ++ characters->String.charAt(index)
+      }
+    })
+  }
+  result.contents
+}
+
 let getStringFromNestedDict = (dict, key1, targetKey, defaultString) => {
   dict
   ->getDictfromDict(key1)

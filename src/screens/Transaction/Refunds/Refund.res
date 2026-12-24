@@ -35,15 +35,7 @@ let make = () => {
     updateExistingKeys(Dict.fromArray([("end_time", {prevStartdate})]))
   }
 
-  let customUI = {
-    <NoDataFound
-      customCssClass="my-6"
-      message="No results found"
-      renderType=ExtendDateUI
-      handleClick=handleExtendDateButtonClick
-    />
-  }
-  let hasSearchText = searchText->isNonEmptyString
+  let hasSearchText = searchText->String.trim->isNonEmptyString
   let fetchRefunds = () => {
     switch filters {
     | Some(dict) =>
@@ -87,6 +79,19 @@ let make = () => {
     None
   }, (offset, filters, searchText))
 
+  let customUI =
+    <>
+      <Portal to="RefundsCustomizeColumn">
+        <TableRefreshButton onRefresh=fetchRefunds />
+      </Portal>
+      <NoDataFound
+        customCssClass="my-6"
+        message="No results found"
+        renderType=ExtendDateUI
+        handleClick=handleExtendDateButtonClick
+      />
+    </>
+
   let {generateReport, transactionView} =
     HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -109,7 +114,9 @@ let make = () => {
         </div>
       </div>
       <RenderIf condition={transactionView}>
-        <TransactionView entity=TransactionViewTypes.Refunds allStatuses=transactionViewStatuses />
+        <TransactionView
+          entity=TransactionViewTypes.Refunds allStatuses=transactionViewStatuses hasSearchText
+        />
       </RenderIf>
       <div className="flex justify-between gap-3">
         <div className="flex-1">
@@ -150,6 +157,7 @@ let make = () => {
           totalResults={totalCount}
           offset
           setOffset
+          onRefresh=fetchRefunds
           currentFetchCount={refundData->Array.length}
           defaultColumns={RefundEntity.defaultColumns}
           customColumnMapper=TableAtoms.refundsMapDefaultCols

@@ -21,20 +21,26 @@ let maxBreakdownGroups = 12
 
 let isRate = (measure: measure) =>
   switch measure {
-  | #success_rate | #failure_rate | #three_ds_failure_rate | #not_completed_rate => true
-  | #volume | #successful | #failed | #processed_amount | #avg_ticket | #lost_amount => false
+  | #success_rate
+  | #failure_rate
+  | #authorization_rate
+  | #authorization_failure_rate
+  | #not_completed_rate => true
+  | #volume | #successful | #failed | #not_completed | #processed_amount | #lost_amount => false
   }
 
 let isAmount = (measure: measure) =>
   switch measure {
-  | #processed_amount | #avg_ticket | #lost_amount => true
+  | #processed_amount | #lost_amount => true
   | #success_rate
   | #failure_rate
-  | #three_ds_failure_rate
+  | #authorization_rate
+  | #authorization_failure_rate
   | #not_completed_rate
   | #volume
   | #successful
-  | #failed => false
+  | #failed
+  | #not_completed => false
   }
 
 let getGrouping = (split: array<dimension>) => split->isNonEmptyArray ? Split : Overall
@@ -47,6 +53,7 @@ let getOfferedDimensions = (source, ~backendDimensions: option<array<string>>) =
 let getSplitDimensions = (measure, ~dimensions: array<dimension>) =>
   dimensions->Array.filter(key =>
     !((isRate(measure) || isAmount(measure)) && statusDimensions->Array.includes(key)) &&
+    !(isRate(measure) && errorDimensions->Array.includes(key)) &&
     !(isAmount(measure) && key == #currency)
   )
 
@@ -110,20 +117,25 @@ let getValuesLabel = (values, ~split: array<dimension>, ~labelFor) =>
   ->Array.joinWith(" · ")
 
 let sourceFromString = id =>
-  sources->Array.find(source => (source :> string) == id)->Option.getOr(#intent)
+  sources->Array.find(source => (source :> string) == id)->Option.getOr(defaultSource)
 
 let flowFromString = id => flows->Array.find(flow => (flow :> string) == id)->Option.getOr(#all)
 
 let domainFromString = id => domains->Array.find(domain => (domain :> string) == id)
 
-let getDefaultSource = domain => domain->getDomainSources->getValueFromArray(0, #intent)
+let getDefaultSource = domain => {
+  let domainSources = domain->getDomainSources
+  domainSources->Array.includes(defaultSource)
+    ? defaultSource
+    : domainSources->getValueFromArray(0, defaultSource)
+}
 
 let viewFromString = id => views->Array.find(view => (view :> string) == id)->Option.getOr(#trend)
 
 let measureFromString = (source, id) =>
   sourceConfig(source).measures
   ->Array.find(measure => (measure :> string) == id)
-  ->Option.getOr(#success_rate)
+  ->Option.getOr(defaultMeasure)
 
 let formatPercentage = value => `${value->Float.toFixedWithPrecision(~digits=1)}%`
 

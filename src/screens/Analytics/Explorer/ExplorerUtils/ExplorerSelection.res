@@ -73,14 +73,9 @@ let getFiltersJson = selection =>
   ->getJsonFromArrayOfJson
 
 let countGroupBy = (selection): array<dimension> => {
-  let threeDsColumn = switch getMeasureFormula(selection.source, selection.measure) {
-  | Rate(_, ThreeDsAttempts) => [#authentication_type]
-  | _ => []
-  }
   let fixed =
     sourceConfig(selection.source).statusDimension
     ->mapOptionOrDefault([], key => [key])
-    ->Array.concat(threeDsColumn)
     ->Array.concat(hasFlows(selection.source) ? flowColumns : [])
     ->Array.concat(needsCurrency(selection) ? [#currency] : [])
   fixed->Array.concat(
@@ -148,12 +143,11 @@ let getFilterValuesKey = (selection, ~dimension: option<dimension>) =>
   ]->Array.joinWith("|")
 
 let getFilterValuesBody = (selection, ~dimension: dimension) =>
-  AnalyticsUtils.filterBody({
-    startTime: selection.startTime,
-    endTime: selection.endTime,
-    groupByNames: [(dimension :> string)],
-    source: "BATCH",
-  })->JSON.Encode.object
+  AnalyticsUtils.getFilterRequestBody(
+    ~startDateTime=selection.startTime,
+    ~endDateTime=selection.endTime,
+    ~groupByNames=Some([(dimension :> string)]),
+  )->JSON.Encode.object
 
 let getFilterValueString = values =>
   values->isEmptyArray
@@ -173,19 +167,40 @@ let getClearFiltersUpdate = selection =>
   ->Array.concat([(filterKey(#from), "")])
   ->Dict.fromArray
 
-let getMeasureUpdate = (selection, id) => {
+let getDroppedFilters = (selection, id) => {
   let filterOptions = getFilterDimensions(
     selection.source->measureFromString(id),
     ~dimensions=selection.filterOptions,
   )
+  selection.filters
+  ->Array.map(((key, _)) => key)
+  ->Array.filter(key => !(filterOptions->Array.includes(key)))
+}
+
+let getMeasureUpdate = (selection, id) =>
   [
-    selection.filters
-    ->Array.filter(((key, _)) => !(filterOptions->Array.includes(key)))
-    ->Array.map(((key, _)) => (getFilterUrlKey(key), ""))
+    selection
+    ->getDroppedFilters(id)
+    ->Array.map(key => (getFilterUrlKey(key), ""))
     ->Dict.fromArray,
     [(#measure, id)]->selectionUpdate,
   ]->DictionaryUtils.mergeDicts
-}
+
+let isDefaultQuery = selection =>
+  selection.measure == defaultMeasure &&
+  selection.flow == #all &&
+  selection.split->isEmptyArray &&
+  selection.filters->isEmptyArray &&
+  selection.currency->isEmptyString
+
+let clearSplitUpdate = [(#split, []->splitValue)]->selectionUpdate
+
+let getResetUpdate = selection =>
+  [
+    selection->getClearFiltersUpdate,
+    clearSplitUpdate,
+    [(#flow, ""), (#measure, ""), (#currency, "")]->selectionUpdate,
+  ]->DictionaryUtils.mergeDicts
 
 let getFocusUpdate = (selection, group: group) =>
   group->isRecordedGroup

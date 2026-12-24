@@ -1,6 +1,7 @@
 type entityName =
   | CONNECTOR
   | CONNECTOR_WEBHOOK
+  | CONNECTOR_WEBHOOK_TOKEN
   | ROUTING
   | MERCHANT_ACCOUNT
   | ORGANIZATION_RETRIEVE
@@ -39,7 +40,6 @@ type entityName =
   | CONNECTOR_EVENT_LOGS
   | PRISM_CONNECTOR_EVENT_LOGS
   | ROUTING_EVENT_LOGS
-  | GENERATE_SAMPLE_DATA
   | USERS
   | INTEGRATION_DETAILS
   | FRAUD_RISK_MANAGEMENT
@@ -52,10 +52,6 @@ type entityName =
   | REFUND_REPORT
   | DISPUTE_REPORT
   | AUTHENTICATION_REPORT
-  | PAYPAL_ONBOARDING
-  | PAYPAL_ONBOARDING_SYNC
-  | ACTION_URL
-  | RESET_TRACKING_ID
   | SURCHARGE
   | CUSTOMERS
   | CUSTOMERS_COUNT
@@ -121,7 +117,6 @@ type v2entityNameType =
   | RETRIEVE_PAYMENT_METHOD
   | V2_ORDER_FILTERS
   | V2_ORDERS_AGGREGATE
-  | RECOVERY_AGGREGATE
   | USERS
   | TOTAL_TOKEN_COUNT
   | MERCHANT_ACCOUNT
@@ -136,6 +131,7 @@ type userRoleTypes = USER_LIST | ROLE_LIST | ROLE_ID | NONE
 type hypersenseType = [#TOKEN | #HOME | #NONE]
 
 type hyperswitchReconType = [
+  | #API_KEYS
   | #ACCOUNTS_LIST
   | #PROCESSED_ENTRIES_LIST
   | #PROCESSED_ENTRIES_LIST_WITH_ACCOUNT
@@ -168,9 +164,13 @@ type hyperswitchReconType = [
   | #RULE_ACCOUNT_BREAKDOWN
   | #STAGING_ENTRIES_OVERVIEW
   | #RECON_ENGINE_STATUS
+  | #LINKING_PROCESSOR_STATUS
+  | #FLOW_PROCESSOR_STATUS
   | #RECON_ENGINE_BUSINESS_PROFILE
   | #GENERATE_TRANSACTION_REPORT
+  | #GENERATE_LINKED_REPORT
   | #GENERATE_EXCEPTION_REPORT
+  | #FLOW_CONFIGS
   | #NONE
 ]
 
@@ -184,7 +184,17 @@ type offersType = [
   | #NONE
 ]
 
-type alertsType = [#ALERTS_LIST | #ALERTS_DICTIONARY | #ALERTS_DETAILS | #ALERTS_SAVE | #NONE]
+type webhookTokenType = [#GENERATE | #ROTATE | #REVOKE | #NONE]
+
+type alertsType = [
+  | #ALERTS_LIST
+  | #ALERTS_DICTIONARY
+  | #ALERTS_DETAILS
+  | #ALERTS_SAVE
+  | #ALERT_RULES_LIST
+  | #ALERT_RULE_DETAILS
+  | #NONE
+]
 
 type userType = [
   | #CONNECT_ACCOUNT
@@ -226,6 +236,12 @@ type userType = [
   | #GET_AUTH_LIST
   | #AUTH_SELECT
   | #SIGN_IN_WITH_SSO
+  | #CONNECT_ACCOUNT_V2
+  | #GET_AUTH_CONFIG_BY_NAME
+  | #SIGN_IN_WITH_SSO_V2
+  | #AUTH_SELECT_V2
+  | #GET_SSO_AUTH_URL
+  | #GET_SSO_AUTH_URL_V2
   | #CHANGE_PASSWORD
   | #SWITCH_ORG
   | #LAUNCH_SAGE
@@ -258,12 +274,12 @@ type getUrlTypes = (
   ~methodType: Fetch.requestMethod,
   ~id: option<string>=?,
   ~idType: option<string>=?,
-  ~connector: option<string>=?,
   ~userType: userType=?,
   ~userRoleTypes: userRoleTypes=?,
   ~hyperswitchReconType: hyperswitchReconType=?,
   ~offersType: offersType=?,
   ~alertsType: alertsType=?,
+  ~webhookTokenType: webhookTokenType=?,
   ~hypersenseType: hypersenseType=?,
   ~queryParameters: option<string>=?,
 ) => string

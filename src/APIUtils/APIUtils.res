@@ -129,15 +129,6 @@ let getV2Url = (
       }
     | _ => Default(``)
     }
-  | RECOVERY_AGGREGATE =>
-    switch (methodType, queryParameters) {
-    | (Get, Some(queryParams)) =>
-      switch transactionEntity {
-      | #Profile => Default(`${paymentsBaseURL}/profile/recovery-aggregate?${queryParams}`)
-      | _ => Default(`${paymentsBaseURL}/recovery-aggregate?${queryParams}`)
-      }
-    | _ => Default(``)
-    }
   | PAYMENT_METHOD_LIST =>
     switch id {
     | Some(customerId) => Default(`v1/customers/${customerId}/saved-payment-methods`)
@@ -240,12 +231,12 @@ let useGetURL = () => {
     ~methodType: Fetch.requestMethod,
     ~id=None,
     ~idType=None,
-    ~connector=None,
     ~userType: userType=#NONE,
     ~userRoleTypes: userRoleTypes=NONE,
     ~hyperswitchReconType: hyperswitchReconType=#NONE,
     ~offersType: offersType=#NONE,
     ~alertsType: alertsType=#NONE,
+    ~webhookTokenType: webhookTokenType=#NONE,
     ~hypersenseType: hypersenseType=#NONE,
     ~queryParameters: option<string>=None,
   ) => {
@@ -397,13 +388,9 @@ let useGetURL = () => {
             }
           }
         | Post | Delete =>
-          switch connector {
-          | Some(_con) => Default(`account/connectors/verify`)
-          | None =>
-            switch id {
-            | Some(connectorID) => Default(`${connectorBaseURL}/${connectorID}`)
-            | None => Default(connectorBaseURL)
-            }
+          switch id {
+          | Some(connectorID) => Default(`${connectorBaseURL}/${connectorID}`)
+          | None => Default(connectorBaseURL)
           }
         | _ => Default("")
         }
@@ -411,6 +398,13 @@ let useGetURL = () => {
         switch id {
         | Some(mcaId) => Default(`${connectorBaseURL}/webhooks/${mcaId}`)
         | None => Default(connectorBaseURL)
+        }
+      | CONNECTOR_WEBHOOK_TOKEN =>
+        switch (id, webhookTokenType) {
+        | (Some(mcaId), #GENERATE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/generate`)
+        | (Some(mcaId), #ROTATE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/rotate`)
+        | (Some(mcaId), #REVOKE) => Default(`${connectorBaseURL}/${mcaId}/webhook-token/revoke`)
+        | _ => Default("")
         }
 
       /* OPERATIONS */
@@ -1039,21 +1033,12 @@ let useGetURL = () => {
           }
         | _ => Default("")
         }
-      /* SAMPLE DATA */
-      | GENERATE_SAMPLE_DATA => Default(`user/sample_data`)
-
       /* VERIFY APPLE PAY */
       | VERIFY_APPLE_PAY =>
         switch id {
         | Some(merchant_id) => Default(`verify/apple_pay/${merchant_id}`)
         | None => Default(`verify/apple_pay`)
         }
-
-      /* PAYPAL ONBOARDING */
-      | PAYPAL_ONBOARDING => Default(`connector_onboarding`)
-      | PAYPAL_ONBOARDING_SYNC => Default(`connector_onboarding/sync`)
-      | ACTION_URL => Default(`connector_onboarding/action_url`)
-      | RESET_TRACKING_ID => Default(`connector_onboarding/reset_tracking_id`)
 
       /* BUSINESS PROFILE */
       | BUSINESS_PROFILE =>
@@ -1143,6 +1128,13 @@ let useGetURL = () => {
 
       | HYPERSWITCH_RECON =>
         switch hyperswitchReconType {
+        | #API_KEYS =>
+          switch (methodType, id) {
+          | (Get, Some(apiKeyId)) | (Put, Some(apiKeyId)) =>
+            Default(`${reconBaseURL}/api_keys/${apiKeyId}`)
+          | (Get, None) | (Post, None) => Default(`${reconBaseURL}/api_keys`)
+          | _ => Default("")
+          }
         | #FILE_UPLOAD =>
           switch methodType {
           | Post =>
@@ -1247,9 +1239,23 @@ let useGetURL = () => {
           | Post => Default(`${reconBaseURL}/report/transactions`)
           | _ => Default("")
           }
+        | #GENERATE_LINKED_REPORT =>
+          switch methodType {
+          | Post => Default(`${reconBaseURL}/report/transaction_flows`)
+          | _ => Default("")
+          }
         | #GENERATE_EXCEPTION_REPORT =>
           switch methodType {
           | Post => Default(`${reconBaseURL}/report/exceptions`)
+          | _ => Default("")
+          }
+        | #FLOW_CONFIGS =>
+          switch methodType {
+          | Get =>
+            switch queryParameters {
+            | Some(queryParams) => Default(`${reconBaseURL}/flow_configs?${queryParams}`)
+            | None => Default(`${reconBaseURL}/flow_configs`)
+            }
           | _ => Default("")
           }
         | #INGESTION_HISTORY =>
@@ -1482,6 +1488,17 @@ let useGetURL = () => {
           | Get => Default(`${reconBaseURL}/business_profiles/${profileId}/recon_engine/status`)
           | _ => Default("")
           }
+        | #LINKING_PROCESSOR_STATUS =>
+          switch methodType {
+          | Get =>
+            Default(`${reconBaseURL}/business_profiles/${profileId}/linking_processor/status`)
+          | _ => Default("")
+          }
+        | #FLOW_PROCESSOR_STATUS =>
+          switch methodType {
+          | Get => Default(`${reconBaseURL}/business_profiles/${profileId}/flow_processor/status`)
+          | _ => Default("")
+          }
         | #RECON_ENGINE_BUSINESS_PROFILE =>
           switch methodType {
           | Get => Default(`${reconBaseURL}/business_profiles/${profileId}`)
@@ -1530,6 +1547,11 @@ let useGetURL = () => {
           switch queryParameters {
           | Some(params) => Default(`${userUrl}/connect_account?${params}`)
           | None => Default(`${userUrl}/connect_account`)
+          }
+        | #CONNECT_ACCOUNT_V2 =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/v2/connect_account?${params}`)
+          | None => Default(`${userUrl}/v2/connect_account`)
           }
         | #SIGNINV2 => Default(`${userUrl}/v2/signin`)
         | #LAUNCH_SAGE => Default(`${userUrl}/launch_sage`)
@@ -1660,6 +1682,24 @@ let useGetURL = () => {
           }
         | #SIGN_IN_WITH_SSO => Default(`${userUrl}/oidc`)
         | #AUTH_SELECT => Default(`${userUrl}/auth/select`)
+        | #GET_AUTH_CONFIG_BY_NAME =>
+          switch id {
+          | Some(ownerName) =>
+            Default(`${userUrl}/auth/v2/owner?owner_name=${ownerName->encodeURIComponent}`)
+          | None => Default(`${userUrl}/auth/v2/owner`)
+          }
+        | #SIGN_IN_WITH_SSO_V2 => Default(`${userUrl}/v2/oidc`)
+        | #AUTH_SELECT_V2 => Default(`${userUrl}/auth/v2/select`)
+        | #GET_SSO_AUTH_URL =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/auth/url?${params}`)
+          | None => Default(`${userUrl}/auth/url`)
+          }
+        | #GET_SSO_AUTH_URL_V2 =>
+          switch queryParameters {
+          | Some(params) => Default(`${userUrl}/auth/v2/url?${params}`)
+          | None => Default(`${userUrl}/auth/v2/url`)
+          }
 
         // user-management revamp
         | #LIST_ROLES_FOR_INVITE =>
@@ -1784,6 +1824,16 @@ let useGetURL = () => {
           | Post => Default(`${alertsBaseURL}/updateAlert`)
           | _ => Default("")
           }
+        | #ALERT_RULES_LIST =>
+          switch methodType {
+          | Get => Default(`observability-plane/alerts/rules/list`)
+          | _ => Default("")
+          }
+        | #ALERT_RULE_DETAILS =>
+          switch (methodType, id) {
+          | (Get, Some(ruleId)) => Default(`observability-plane/alerts/rules/${ruleId}`)
+          | _ => Default("")
+          }
         | #NONE => Default("")
         }
       | MONITORING_SESSION =>
@@ -1896,8 +1946,6 @@ let responseHandler = async (
   ~showToast: ToastState.showToastFn,
   ~showErrorToast: bool,
   ~showPopUp: PopUpState.popUpProps => unit,
-  ~isPlayground,
-  ~popUpCallBack,
   ~handleLogout,
   ~sendEvent: (
     ~eventName: string,
@@ -1918,12 +1966,19 @@ let responseHandler = async (
   let responseStatus = res->Fetch.Response.status
 
   let noAccessControlText = "You do not have the required permissions to access this module. Please contact your admin."
+  let rateLimitText = "Too many requests. Please try again after some time"
 
   switch responseStatus {
   | 200
   | 201 => json
   | _ => {
       let errorDict = json->getDictFromJsonObject->getObj("error", Dict.make())
+
+      // The gateway's 429 is an HTML page with no error code or message, so add them here
+      if responseStatus === 429 && errorDict->getString("code", "")->isEmptyString {
+        errorDict->Dict.set("code", "FE_429"->JSON.Encode.string)
+        errorDict->Dict.set("message", rateLimitText->JSON.Encode.string)
+      }
       let errorStringifiedJson = errorDict->JSON.Encode.object->JSON.stringify
 
       if responseStatus >= 400 && responseStatus < 600 {
@@ -1947,9 +2002,7 @@ let responseHandler = async (
         )
       }
 
-      if isPlayground && responseStatus === 403 {
-        popUpCallBack()
-      } else if showErrorToast {
+      if showErrorToast {
         switch responseStatus {
         | 400 => {
             let errorCode = errorDict->getString("code", "")
@@ -1992,6 +2045,12 @@ let responseHandler = async (
             | _ => ()
             }
           }
+        | 429 =>
+          showToast(
+            ~toastType=ToastError,
+            ~message=errorDict->getString("message", rateLimitText),
+            ~autoClose=false,
+          )
         | _ =>
           showToast(
             ~toastType=ToastError,
@@ -2005,20 +2064,12 @@ let responseHandler = async (
   }
 }
 
-let catchHandler = (
-  ~err,
-  ~showErrorToast,
-  ~showToast: ToastState.showToastFn,
-  ~isPlayground,
-  ~popUpCallBack,
-) => {
+let catchHandler = (~err, ~showErrorToast, ~showToast: ToastState.showToastFn) => {
   switch Exn.message(err) {
   | Some(msg) => Exn.raiseError(msg)
 
   | None => {
-      if isPlayground {
-        popUpCallBack()
-      } else if showErrorToast {
+      if showErrorToast {
         showToast(~toastType=ToastError, ~message="Something Went Wrong", ~autoClose=false)
       }
       Exn.raiseError("Failed to Fetch")
@@ -2036,21 +2087,6 @@ let useGetMethod = (~showErrorToast=true) => {
   let showPopUp = PopUpState.useShowPopUp()
   let handleLogout = useHandleLogout()
   let sendEvent = MixpanelHook.useSendEvent()
-  let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
-  let popUpCallBack = () =>
-    showPopUp({
-      popUpType: (Warning, WithIcon),
-      heading: "Sign Up to Access All Features!",
-      description: {
-        "To unlock the potential and experience the full range of capabilities, simply sign up today. Join our community of explorers and gain access to an enhanced world of possibilities"->React.string
-      },
-      handleConfirm: {
-        text: "Sign up Now",
-        onClick: {
-          _ => handleLogout()->ignore
-        },
-      },
-    })
   let {xFeatureRoute, forceCookies, sendV1DummyApiKeyHeader} =
     HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -2074,8 +2110,6 @@ let useGetMethod = (~showErrorToast=true) => {
         ~showErrorToast,
         ~showToast,
         ~showPopUp,
-        ~isPlayground,
-        ~popUpCallBack,
         ~handleLogout,
         ~sendEvent,
         ~methodType=Get,
@@ -2084,8 +2118,7 @@ let useGetMethod = (~showErrorToast=true) => {
     } catch {
     | _ if signal->Option.mapOr(false, AbortControllerHook.isAborted) =>
       raise(AbortControllerHook.AbortError)
-    | Exn.Error(e) =>
-      catchHandler(~err={e}, ~showErrorToast, ~showToast, ~isPlayground, ~popUpCallBack)
+    | Exn.Error(e) => catchHandler(~err={e}, ~showErrorToast, ~showToast)
     | _ => Exn.raiseError("Something went wrong")
     }
   }
@@ -2101,22 +2134,6 @@ let useUpdateMethod = (~showErrorToast=true) => {
   let showPopUp = PopUpState.useShowPopUp()
   let handleLogout = useHandleLogout()
   let sendEvent = MixpanelHook.useSendEvent()
-  let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
-
-  let popUpCallBack = () =>
-    showPopUp({
-      popUpType: (Warning, WithIcon),
-      heading: "Sign Up to Access All Features!",
-      description: {
-        "To unlock the potential and experience the full range of capabilities, simply sign up today. Join our community of explorers and gain access to an enhanced world of possibilities"->React.string
-      },
-      handleConfirm: {
-        text: "Sign up Now",
-        onClick: {
-          _ => handleLogout()->ignore
-        },
-      },
-    })
   let {xFeatureRoute, forceCookies, sendV1DummyApiKeyHeader} =
     HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -2154,9 +2171,7 @@ let useUpdateMethod = (~showErrorToast=true) => {
         ~res,
         ~showErrorToast,
         ~showToast,
-        ~isPlayground,
         ~showPopUp,
-        ~popUpCallBack,
         ~handleLogout,
         ~sendEvent,
         ~methodType=method,
@@ -2165,8 +2180,7 @@ let useUpdateMethod = (~showErrorToast=true) => {
     } catch {
     | _ if signal->Option.mapOr(false, AbortControllerHook.isAborted) =>
       raise(AbortControllerHook.AbortError)
-    | Exn.Error(e) =>
-      catchHandler(~err={e}, ~showErrorToast, ~showToast, ~isPlayground, ~popUpCallBack)
+    | Exn.Error(e) => catchHandler(~err={e}, ~showErrorToast, ~showToast)
     | _ => Exn.raiseError("Something went wrong")
     }
   }

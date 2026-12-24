@@ -1,4 +1,5 @@
 open AuthProviderTypes
+open AuthUtils
 
 type defaultProviderTypes = {
   authStatus: authStatus,
@@ -14,7 +15,7 @@ let defaultContextValue = {
   setAuthStatus: _ => (),
   setAuthStateToLogout: _ => (),
   setAuthMethods: _ => (),
-  authMethods: AuthUtils.defaultListOfAuth,
+  authMethods: defaultListOfAuth,
 }
 
 let authStatusContext = React.createContext(defaultContextValue)
@@ -34,7 +35,7 @@ let make = (~children) => {
       | Auth(totpInfo) =>
         if totpInfo.token->Option.isSome {
           setAuth(_ => newAuthStatus)
-          AuthUtils.setDetailsToLocalStorage(totpInfo, "USER_INFO")
+          setDetailsToLocalStorage(totpInfo, userInfoStorageKey)
         } else {
           setAuth(_ => LoggedOut)
           CommonAuthUtils.clearLocalStorage()
@@ -42,7 +43,7 @@ let make = (~children) => {
       }
     | PreLogin(preLoginInfo) =>
       setAuth(_ => newAuthStatus)
-      AuthUtils.setDetailsToLocalStorage(preLoginInfo, "PRE_LOGIN_INFO")
+      setDetailsToLocalStorage(preLoginInfo, "PRE_LOGIN_INFO")
 
     | LoggedOut => {
         setAuth(_ => LoggedOut)

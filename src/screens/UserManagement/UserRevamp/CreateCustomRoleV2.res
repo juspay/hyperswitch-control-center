@@ -258,7 +258,7 @@ let make = () => {
         <Form
           key={`create-user-role-${(currentEntityType :> string)}`}
           initialValues
-          validate={values => validateCustomRoleForm(values, ~permissionModules, ~isV2=true)}
+          validate={values => validateCustomRoleForm(values, ~permissionModules)}
           onSubmit
           formClass="flex flex-col gap-8">
           <NewCustomRoleInputFields onEntityTypeChange=handleEntityTypeChange />

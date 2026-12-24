@@ -13,6 +13,7 @@ export interface ConnectorConfig {
   label: string;
   fields: ConnectorFieldConfig;
   paymentSections: Record<string, PaymentSection>;
+  metadataStepFields?: ConnectorFieldConfig;
 }
 
 export const connectorConfig: Record<string, ConnectorConfig> = {
@@ -2981,6 +2982,14 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
         "Connector label *",
         "Company Name *",
         "Product Name *",
+      ],
+    },
+    metadataStepFields: {
+      default: "",
+      overrides: {
+        "Enter the JPMorgan Merchant ID for USD": "test_value",
+      },
+      fieldLabels: [
         "CAD Merchant ID",
         "EUR Merchant ID",
         "GBP Merchant ID",
@@ -3988,12 +3997,12 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
     },
   },
 
-  d24: {
-    label: "d24",
+  eron: {
+    label: "eron",
     fields: {
       default: "test_value",
       overrides: {
-        "Enter Connector label": "d24_default",
+        "Enter Connector label": "eron_default",
       },
       fieldLabels: [
         "API Key *",
@@ -4006,6 +4015,10 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
       CardRedirect: {
         label: "Card Redirect",
         methods: ["card_redirect"],
+      },
+      BankTransfer: {
+        label: "Bank Transfer",
+        methods: ["Local Bank Transfer"],
       },
     },
   },
@@ -4144,6 +4157,45 @@ export const connectorConfig: Record<string, ConnectorConfig> = {
           "Discover",
           "DinersClub",
         ],
+      },
+    },
+  },
+
+  payhound: {
+    label: "payhound",
+    fields: {
+      default: "test_value",
+      overrides: {
+        "Enter Connector label": "payhound_default",
+      },
+      fieldLabels: [
+        "API Key *",
+        "API Secret *",
+        "Source verification key",
+        "Connector label *",
+      ],
+    },
+    paymentSections: {
+      Crypto: {
+        label: "Crypto",
+        methods: ["crypto_currency"],
+      },
+    },
+  },
+
+  ipay: {
+    label: "ipay",
+    fields: {
+      default: "test_value",
+      overrides: {
+        "Enter Connector label": "ipay_default",
+      },
+      fieldLabels: ["API Username *", "API Password *", "Connector label *"],
+    },
+    paymentSections: {
+      NetworkToken: {
+        label: "Network Token",
+        methods: ["network_token"],
       },
     },
   },

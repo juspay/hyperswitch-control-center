@@ -19,6 +19,8 @@ let make = (
   let title = selection->viewTitle(~currency=dataset.amountCurrency)
   let setView = view => [(#view, view)]->selectionUpdate->onUpdate
   let suggestions = selection->getSplitSuggestions
+  let blankSplitNote = selection->ExplorerViewsUtils.getBlankSplitNote(dataset)
+  let tableKey = `${selection->requestKey}|${(selection.flow :> string)}|${title}`
 
   <div className="rounded-xl border border-nd_br_gray-200 bg-nd_gray-0">
     <div
@@ -34,6 +36,9 @@ let make = (
       </div>
       <ViewTabs view=selection.view onViewChange=setView />
     </div>
+    <RenderIf condition={blankSplitNote->isNonEmptyString}>
+      <BlankSplitNote note=blankSplitNote />
+    </RenderIf>
     <div className="px-3 py-4">
       {switch (selection.view, grouping) {
       | (#trend | #breakdown | #table, Split) if dataset.groups->isEmptyArray =>
@@ -42,6 +47,7 @@ let make = (
         />
       | (#table, Split) =>
         <ViewTable
+          key=tableKey
           title
           rows={getGroupRows(selection, dataset, ~labelFor)}
           entity={selection->getGroupTableEntity(~currency=dataset.amountCurrency)}
@@ -51,6 +57,7 @@ let make = (
         />
       | (#table, Overall) =>
         <ViewTable
+          key=tableKey
           title
           rows={getOutcomeRows(selection, dataset)}
           entity={selection.source->getOutcomeTableEntity}
@@ -59,12 +66,12 @@ let make = (
       | (#trend | #mix | #breakdown, _) => <ExplorerCharts selection dataset labelFor />
       }}
     </div>
-    <RenderIf condition={grouping == Split && dataset.unmeasured->isNonEmptyArray}>
-      <UnmeasuredNote selection dataset labelFor />
-    </RenderIf>
-    <RenderIf condition={suggestions->isNonEmptyArray}>
-      <SplitSuggestions
-        suggestions onSelect={key => selection->getSuggestionUpdate(key)->onUpdate}
+    <RenderIf condition={suggestions->isNonEmptyArray || grouping == Split}>
+      <SplitActions
+        suggestions
+        onSelect={key => selection->getSuggestionUpdate(key)->onUpdate}
+        showClear={grouping == Split}
+        onClear={() => clearSplitUpdate->onUpdate}
       />
     </RenderIf>
   </div>

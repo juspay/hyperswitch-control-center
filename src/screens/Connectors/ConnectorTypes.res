@@ -4,8 +4,10 @@ type steps =
   | CustomMetadata
   | SummaryAndTest
   | Preview
-  | AutomaticFlow
   | WebhookRegistration
+
+type webhookUrlType = Mtls | NonMtls
+
 type connectorIntegrationField = {
   placeholder?: string,
   label?: string,
@@ -29,7 +31,6 @@ type integrationFields = {
   inputFieldDescription?: string,
 }
 
-type verifyResponse = Success | Failure | NoAttempt | Loading
 type authType = [#HeaderKey | #BodyKey | #SignatureKey | #MultiAuthKey | #CurrencyAuthKey | #Nokey]
 type cashToCodeMthd = [#Classic | #Evoucher]
 
@@ -157,11 +158,13 @@ type processorTypes =
   | MERCHANTE
   | SAFERPAY
   | JPMORGAN_ORBITAL
-  | D24
+  | ERON
   | PAYNEARME
   | PAYDOTCOM
   | ELAVON_PG
   | GLOBALPAYMENTS_HEARTLAND
+  | PAYHOUND
+  | IPAY
 
 type payoutProcessorTypes =
   | ADYEN
@@ -207,7 +210,7 @@ type taxProcessorTypes = TAXJAR
 
 type billingProcessorTypes = CHARGEBEE | STRIPE_BILLING | RECURLY | CUSTOMBILLING
 
-type vaultProcessorTypes = VGS
+type vaultProcessorTypes = VGS | HYPERSWITCH_VAULT
 
 type surchargeProcessorTypes = INTERPAYMENTS
 
@@ -463,6 +466,8 @@ type connectorPayload = {
   status: string,
   connector_webhook_details: JSON.t,
   additional_merchant_data: JSON.t,
+  secure_webhook_url?: string,
+  retiring_webhook_url?: string,
 }
 
 type connectorPayloadV2 = {
@@ -522,7 +527,6 @@ type connectorFieldTypes = {
   bodyType: string,
   connectorAccountFields: Dict.t<JSON.t>,
   connectorMetaDataFields: Dict.t<JSON.t>,
-  isVerifyConnector: bool,
   connectorWebHookDetails: Dict.t<JSON.t>,
   connectorLabelDetailField: Dict.t<JSON.t>,
   connectorAdditionalMerchantData: Dict.t<JSON.t>,

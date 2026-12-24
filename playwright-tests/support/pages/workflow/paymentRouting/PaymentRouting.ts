@@ -41,6 +41,20 @@ export class PaymentRouting {
     return this.page.getByText("No Processor Found");
   }
 
+  get leastCostRoutingCard(): Locator {
+    return this.page
+      .locator("div.border.rounded.p-4")
+      .filter({ hasText: "Least Cost Routing Configuration" })
+      .first();
+  }
+
+  get leastCostRoutingActiveCard(): Locator {
+    return this.page
+      .locator("div.pt-10.rounded-lg")
+      .filter({ hasText: "Least Cost Routing Configuration" })
+      .first();
+  }
+
   get configurationHistoryTab(): Locator {
     return this.page.getByRole("tab", { name: "Configuration History" });
   }

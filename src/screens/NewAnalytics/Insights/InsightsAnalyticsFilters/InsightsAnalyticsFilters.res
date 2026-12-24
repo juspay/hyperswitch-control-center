@@ -138,14 +138,11 @@ let make = (~entityName, ~domain) => {
       let url = getURL(~entityName=V1(ANALYTICS_FILTERS), ~methodType=Post, ~id=Some(domainString))
 
       let body =
-        {
-          startTime: startTimeVal,
-          endTime: endTimeVal,
-          groupByNames: HSAnalyticsUtils.getStringListFromArrayDict(dimensions),
-          source: "BATCH",
-        }
-        ->AnalyticsUtils.filterBody
-        ->JSON.Encode.object
+        AnalyticsUtils.getFilterRequestBody(
+          ~startDateTime=startTimeVal,
+          ~endDateTime=endTimeVal,
+          ~groupByNames=Some(HSAnalyticsUtils.getStringListFromArrayDict(dimensions)),
+        )->JSON.Encode.object
 
       let response = await updateDetails(url, body, Post)
 

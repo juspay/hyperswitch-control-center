@@ -1,5 +1,5 @@
 @react.component
-let make = (~setScreenState) => {
+let make = () => {
   open HyperswitchAtom
 
   let url = RescriptReactRouter.useUrl()
@@ -16,7 +16,7 @@ let make = (~setScreenState) => {
 
   {
     switch url.path->HSwitchUtils.urlPath {
-    | list{"home", ..._} => <MerchantAccountContainer setAppScreenState=setScreenState />
+    | list{"home", ..._} => <MerchantAccountContainer />
     | list{"connectors", ..._}
     | list{"payoutconnectors", ..._}
     | list{"3ds-authenticators", ..._}
@@ -42,7 +42,7 @@ let make = (~setScreenState) => {
       </AccessControl>
     | list{"payment-settings", ..._} => <ConnectorContainer />
     | list{"webhooks", ...remainingPath} =>
-      <AccessControl isEnabled={featureFlagDetails.devWebhooks} authorization=Access>
+      <AccessControl authorization=Access>
         <FilterContext key="webhooks" index="webhooks">
           <EntityScaffold
             entityName="Webhooks"
@@ -62,7 +62,7 @@ let make = (~setScreenState) => {
       <AccessControl authorization={isCurrentMerchantPlatform ? NoAccess : Access}>
         <TransactionContainer />
       </AccessControl>
-    | list{"alerts-business-insights", ..._} =>
+    | list{"alerts-business-insights", ..._} | list{"alerts-rules", ..._} =>
       <AccessControl
         isEnabled={featureFlagDetails.devAlerts}
         authorization={userHasAccess(~groupAccess=AlertsView)}>
@@ -108,7 +108,7 @@ let make = (~setScreenState) => {
             entityName="Customers"
             remainingPath
             access=Access
-            renderList={() => featureFlagDetails.devCustomer ? <CustomerV2 /> : <Customers />}
+            renderList={() => <CustomerV2 />}
             renderShow={(id, _) => <ShowCustomers id />}
           />
         </FilterContext>
@@ -171,16 +171,6 @@ let make = (~setScreenState) => {
         isEnabled={featureFlagDetails.threedsExemptionRules}
         authorization={userHasAccess(~groupAccess=WorkflowsView)}>
         <HSwitchThreeDsExemption />
-      </AccessControl>
-    | list{"account-settings"} =>
-      <AccessControl
-        isEnabled=featureFlagDetails.sampleData
-        // TODO: Remove `MerchantDetailsManage` permission in future
-        authorization={hasAnyGroupAccess(
-          userHasAccess(~groupAccess=MerchantDetailsManage),
-          userHasAccess(~groupAccess=AccountManage),
-        )}>
-        <HSwitchSettings />
       </AccessControl>
     | list{"organization-settings"} =>
       <AccessControl

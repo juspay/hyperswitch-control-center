@@ -380,7 +380,7 @@ export class InsightsPaymentsPage {
     return this.page.getByText(/Hyperswitch_te/).first();
   }
 
-  // ---- Dimension filters (gated by the new_analytics_filters flag) ----
+  // ---- Dimension filters ----
   // The InsightsAnalyticsFilters component renders a currency CustomDropDown
   // (HeadlessUI Menu.Button) beside the Smart Retry toggle. Its default label is
   // the "All Currencies" option; selecting a currency swaps the button label.
