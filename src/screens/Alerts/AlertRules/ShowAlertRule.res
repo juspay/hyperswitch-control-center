@@ -25,7 +25,6 @@ let make = (~id) => {
   }
 
   React.useEffect(() => {
-    setScreenState(_ => PageLoaderWrapper.Loading)
     getRuleDetails()->ignore
     None
   }, [id])
