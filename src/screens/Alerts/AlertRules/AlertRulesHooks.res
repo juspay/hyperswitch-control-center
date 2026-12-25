@@ -35,3 +35,18 @@ let useAlertRuleDetails = () => {
     }
   }
 }
+
+let useCreateAlertRule = () => {
+  let getURL = useGetURL()
+  let updateDetails = useUpdateMethod(~showErrorToast=false)
+
+  async (~body) => {
+    try {
+      let url = getURL(~entityName=V1(ALERTS), ~methodType=Post, ~alertsType=#ALERT_RULE_CREATE)
+      let _ = await updateDetails(url, body, Post)
+    } catch {
+    | Exn.Error(e) =>
+      Exn.raiseError(Exn.message(e)->Option.getOr("Failed to create the alert rule"))
+    }
+  }
+}

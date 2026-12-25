@@ -1834,6 +1834,11 @@ let useGetURL = () => {
           | (Get, Some(ruleId)) => Default(`observability-plane/alerts/rules/${ruleId}`)
           | _ => Default("")
           }
+        | #ALERT_RULE_CREATE =>
+          switch methodType {
+          | Post => Default(`observability-plane/alerts/rules`)
+          | _ => Default("")
+          }
         | #NONE => Default("")
         }
       | MONITORING_SESSION =>
@@ -1946,8 +1951,6 @@ let responseHandler = async (
   ~showToast: ToastState.showToastFn,
   ~showErrorToast: bool,
   ~showPopUp: PopUpState.popUpProps => unit,
-  ~isPlayground,
-  ~popUpCallBack,
   ~handleLogout,
   ~sendEvent: (
     ~eventName: string,
@@ -2004,9 +2007,7 @@ let responseHandler = async (
         )
       }
 
-      if isPlayground && responseStatus === 403 {
-        popUpCallBack()
-      } else if showErrorToast {
+      if showErrorToast {
         switch responseStatus {
         | 400 => {
             let errorCode = errorDict->getString("code", "")
@@ -2068,20 +2069,12 @@ let responseHandler = async (
   }
 }
 
-let catchHandler = (
-  ~err,
-  ~showErrorToast,
-  ~showToast: ToastState.showToastFn,
-  ~isPlayground,
-  ~popUpCallBack,
-) => {
+let catchHandler = (~err, ~showErrorToast, ~showToast: ToastState.showToastFn) => {
   switch Exn.message(err) {
   | Some(msg) => Exn.raiseError(msg)
 
   | None => {
-      if isPlayground {
-        popUpCallBack()
-      } else if showErrorToast {
+      if showErrorToast {
         showToast(~toastType=ToastError, ~message="Something Went Wrong", ~autoClose=false)
       }
       Exn.raiseError("Failed to Fetch")
@@ -2099,21 +2092,6 @@ let useGetMethod = (~showErrorToast=true) => {
   let showPopUp = PopUpState.useShowPopUp()
   let handleLogout = useHandleLogout()
   let sendEvent = MixpanelHook.useSendEvent()
-  let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
-  let popUpCallBack = () =>
-    showPopUp({
-      popUpType: (Warning, WithIcon),
-      heading: "Sign Up to Access All Features!",
-      description: {
-        "To unlock the potential and experience the full range of capabilities, simply sign up today. Join our community of explorers and gain access to an enhanced world of possibilities"->React.string
-      },
-      handleConfirm: {
-        text: "Sign up Now",
-        onClick: {
-          _ => handleLogout()->ignore
-        },
-      },
-    })
   let {xFeatureRoute, forceCookies, sendV1DummyApiKeyHeader} =
     HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -2137,8 +2115,6 @@ let useGetMethod = (~showErrorToast=true) => {
         ~showErrorToast,
         ~showToast,
         ~showPopUp,
-        ~isPlayground,
-        ~popUpCallBack,
         ~handleLogout,
         ~sendEvent,
         ~methodType=Get,
@@ -2147,8 +2123,7 @@ let useGetMethod = (~showErrorToast=true) => {
     } catch {
     | _ if signal->Option.mapOr(false, AbortControllerHook.isAborted) =>
       raise(AbortControllerHook.AbortError)
-    | Exn.Error(e) =>
-      catchHandler(~err={e}, ~showErrorToast, ~showToast, ~isPlayground, ~popUpCallBack)
+    | Exn.Error(e) => catchHandler(~err={e}, ~showErrorToast, ~showToast)
     | _ => Exn.raiseError("Something went wrong")
     }
   }
@@ -2164,22 +2139,6 @@ let useUpdateMethod = (~showErrorToast=true) => {
   let showPopUp = PopUpState.useShowPopUp()
   let handleLogout = useHandleLogout()
   let sendEvent = MixpanelHook.useSendEvent()
-  let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
-
-  let popUpCallBack = () =>
-    showPopUp({
-      popUpType: (Warning, WithIcon),
-      heading: "Sign Up to Access All Features!",
-      description: {
-        "To unlock the potential and experience the full range of capabilities, simply sign up today. Join our community of explorers and gain access to an enhanced world of possibilities"->React.string
-      },
-      handleConfirm: {
-        text: "Sign up Now",
-        onClick: {
-          _ => handleLogout()->ignore
-        },
-      },
-    })
   let {xFeatureRoute, forceCookies, sendV1DummyApiKeyHeader} =
     HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -2217,9 +2176,7 @@ let useUpdateMethod = (~showErrorToast=true) => {
         ~res,
         ~showErrorToast,
         ~showToast,
-        ~isPlayground,
         ~showPopUp,
-        ~popUpCallBack,
         ~handleLogout,
         ~sendEvent,
         ~methodType=method,
@@ -2228,8 +2185,7 @@ let useUpdateMethod = (~showErrorToast=true) => {
     } catch {
     | _ if signal->Option.mapOr(false, AbortControllerHook.isAborted) =>
       raise(AbortControllerHook.AbortError)
-    | Exn.Error(e) =>
-      catchHandler(~err={e}, ~showErrorToast, ~showToast, ~isPlayground, ~popUpCallBack)
+    | Exn.Error(e) => catchHandler(~err={e}, ~showErrorToast, ~showToast)
     | _ => Exn.raiseError("Something went wrong")
     }
   }

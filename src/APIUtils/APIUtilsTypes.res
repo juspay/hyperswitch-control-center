@@ -193,6 +193,7 @@ type alertsType = [
   | #ALERTS_SAVE
   | #ALERT_RULES_LIST
   | #ALERT_RULE_DETAILS
+  | #ALERT_RULE_CREATE
   | #NONE
 ]
 
