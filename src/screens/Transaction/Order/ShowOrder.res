@@ -254,7 +254,7 @@ module DisputesSection = {
 module Refunds = {
   open OrderEntity
   @react.component
-  let make = (~refundData) => {
+  let make = (~refundData, ~showHeading=true) => {
     let noExpandIndex = -1
     let (expandedRowIndexArray, setExpandedRowIndexArray) = React.useState(_ => [-1])
     let heading = refundColumns->Array.map(getRefundHeading)
@@ -300,7 +300,9 @@ module Refunds = {
     }
 
     <div className="flex flex-col gap-4">
-      <p className={`${body.lg.bold} text-nd_gray-900`}> {"Refunds"->React.string} </p>
+      <RenderIf condition=showHeading>
+        <p className={`${body.lg.bold} text-nd_gray-900`}> {"Refunds"->React.string} </p>
+      </RenderIf>
       <CustomExpandableTable
         title="Refunds"
         heading
@@ -309,6 +311,11 @@ module Refunds = {
         expandedRowIndexArray
         getRowDetails
         showSerial=true
+        tableClass="overflow-x-auto"
+        borderClass="border border-nd_gray-200 rounded-lg"
+        headingBgColor="bg-nd_gray-0"
+        headingFontWeight="font-semibold"
+        headingFontColor="text-nd_gray-700"
       />
     </div>
   }
@@ -384,6 +391,11 @@ module Attempts = {
         expandedRowIndexArray
         getRowDetails
         showSerial=true
+        tableClass="overflow-x-auto"
+        borderClass="border border-nd_gray-200 rounded-lg"
+        headingBgColor="bg-nd_gray-0"
+        headingFontWeight="font-semibold"
+        headingFontColor="text-nd_gray-700"
       />
     </div>
   }
@@ -391,7 +403,7 @@ module Attempts = {
 module Disputes = {
   open DisputesEntity
   @react.component
-  let make = (~disputesData) => {
+  let make = (~disputesData, ~showHeading=true) => {
     let {orgId, merchantId, profileId} = React.useContext(
       UserInfoProvider.defaultContext,
     ).getCommonSessionDetails()
@@ -442,7 +454,9 @@ module Disputes = {
     }
 
     <div className="flex flex-col gap-4">
-      <p className={`${body.lg.bold} text-nd_gray-900`}> {"Disputes"->React.string} </p>
+      <RenderIf condition=showHeading>
+        <p className={`${body.lg.bold} text-nd_gray-900`}> {"Disputes"->React.string} </p>
+      </RenderIf>
       <CustomExpandableTable
         title="Disputes"
         heading
@@ -451,6 +465,11 @@ module Disputes = {
         expandedRowIndexArray
         getRowDetails
         showSerial=true
+        tableClass="overflow-x-auto"
+        borderClass="border border-nd_gray-200 rounded-lg"
+        headingBgColor="bg-nd_gray-0"
+        headingFontWeight="font-semibold"
+        headingFontColor="text-nd_gray-700"
       />
     </div>
   }
@@ -921,17 +940,21 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
     ]
 
     renderTabContent(
-      <AccordionAdapter
-        accordion=accordionItems
-        accordionTopContainerCss="rounded-lg"
-        accordionBottomContainerCss="p-4"
-        contentExpandCss="px-4 py-3"
-        titleStyle={`${body.md.semibold} text-nd_gray-700`}
-        accordionHeaderTextClass="flex-1"
-        gapClass="space-y-5"
-        arrowPosition=Left
-        initialExpandedArray=[0, 1, 2]
-      />,
+      renderDetailsPanel(
+        ~title="Customer Details",
+        ~children=<AccordionAdapter
+          accordion=accordionItems
+          style=AccordionAdapter.Flat
+          accordionTopContainerCss="rounded-lg"
+          accordionBottomContainerCss="px-0 py-4"
+          contentExpandCss="px-0 py-3 !border-t-0"
+          titleStyle={`${body.md.semibold} text-nd_gray-700`}
+          accordionHeaderTextClass="flex-1"
+          gapClass="divide-y divide-nd_gray-200"
+          arrowPosition=Left
+          initialExpandedArray=[0, 1, 2]
+        />,
+      ),
     )
   }
 
@@ -975,57 +998,66 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
         <RenderIf
           condition={orderData.payment_method === "card" &&
             orderData.payment_method_data->Option.isSome}>
-          <RenderAccordion
-            accordion={[
-              {
-                title: "Payment Method Details",
-                renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                  <div className="bg-white p-2">
-                    <PrettyPrintJson
-                      jsonToDisplay={orderData.payment_method_data
-                      ->JSON.stringifyAny
-                      ->Option.getOr("")}
-                      overrideBackgroundColor="bg-white"
-                    />
-                  </div>
+          <div className="border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0">
+            <RenderAccordion
+              style=AccordionAdapter.Flat
+              accordion={[
+                {
+                  title: "Payment Method Details",
+                  renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
+                    <div className="bg-white p-2">
+                      <PrettyPrintJson
+                        jsonToDisplay={orderData.payment_method_data
+                        ->JSON.stringifyAny
+                        ->Option.getOr("")}
+                        overrideBackgroundColor="bg-white"
+                      />
+                    </div>
+                  },
+                  renderContentOnTop: None,
                 },
-                renderContentOnTop: None,
-              },
-            ]}
-          />
+              ]}
+            />
+          </div>
         </RenderIf>
         <RenderIf condition={orderData.external_authentication_details->Option.isSome}>
-          <RenderAccordion
-            accordion={[
-              {
-                title: "External Authentication Details",
-                renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                  <div className="bg-white p-2">
-                    <AuthenticationDetails order={orderData} />
-                  </div>
+          <div className="border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0">
+            <RenderAccordion
+              style=AccordionAdapter.Flat
+              accordion={[
+                {
+                  title: "External Authentication Details",
+                  renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
+                    <div className="bg-white p-2">
+                      <AuthenticationDetails order={orderData} />
+                    </div>
+                  },
+                  renderContentOnTop: None,
                 },
-                renderContentOnTop: None,
-              },
-            ]}
-          />
+              ]}
+            />
+          </div>
         </RenderIf>
         <RenderIf condition={!(orderData.metadata->LogicUtils.isEmptyDict)}>
-          <RenderAccordion
-            accordion={[
-              {
-                title: "Payment Metadata",
-                renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                  <div className="bg-white p-2">
-                    <PrettyPrintJson
-                      jsonToDisplay={orderData.metadata->JSON.stringifyAny->Option.getOr("")}
-                      overrideBackgroundColor="bg-white"
-                    />
-                  </div>
+          <div className="border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0">
+            <RenderAccordion
+              style=AccordionAdapter.Flat
+              accordion={[
+                {
+                  title: "Payment Metadata",
+                  renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
+                    <div className="bg-white p-2">
+                      <PrettyPrintJson
+                        jsonToDisplay={orderData.metadata->JSON.stringifyAny->Option.getOr("")}
+                        overrideBackgroundColor="bg-white"
+                      />
+                    </div>
+                  },
+                  renderContentOnTop: None,
                 },
-                renderContentOnTop: None,
-              },
-            ]}
-          />
+              ]}
+            />
+          </div>
         </RenderIf>
       </div>,
     )
@@ -1075,18 +1107,24 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
   paymentDetailsTabs->Array.push({
     title: "Payment Attempts",
     renderContent: () =>
-      <div className="mt-5 overflow-scroll">
-        <Attempts order={orderData} showHeading=false />
-      </div>,
+      renderTabContent(
+        renderDetailsPanel(
+          ~title="Payment Attempts",
+          ~children=<Attempts order={orderData} showHeading=false />,
+        ),
+      ),
   })
 
   if isRefundDataAvailable {
     paymentDetailsTabs->Array.push({
       title: "Refunds",
       renderContent: () =>
-        <div className="mt-5 overflow-scroll">
-          <Refunds refundData={orderData.refunds} />
-        </div>,
+        renderTabContent(
+          renderDetailsPanel(
+            ~title="Refunds",
+            ~children=<Refunds refundData={orderData.refunds} showHeading=false />,
+          ),
+        ),
     })
   }
 
@@ -1094,9 +1132,12 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
     paymentDetailsTabs->Array.push({
       title: "Disputes",
       renderContent: () =>
-        <div className="mt-5 overflow-scroll">
-          <Disputes disputesData={orderData.disputes} />
-        </div>,
+        renderTabContent(
+          renderDetailsPanel(
+            ~title="Disputes",
+            ~children=<Disputes disputesData={orderData.disputes} showHeading=false />,
+          ),
+        ),
     })
   }
 

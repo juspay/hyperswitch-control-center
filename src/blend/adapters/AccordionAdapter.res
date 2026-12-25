@@ -1,11 +1,13 @@
 open LogicUtils
 type accordion = Accordion.accordion
 type arrowPosition = Accordion.arrowPosition
+type style = Border | Flat
 
 module BlendAccordion = {
   @react.component
   let make = (
     ~accordion: array<accordion>,
+    ~style=Border,
     ~arrowPosition=Accordion.Left,
     ~gapClass="",
     ~singleOpen=false,
@@ -78,8 +80,13 @@ module BlendAccordion = {
       openValues->AccordionBinding.Value.fromArray
     }
 
+    let accordionType = switch style {
+    | Border => AccordionBinding.Border
+    | Flat => AccordionBinding.NoBorder
+    }
+
     <AccordionBinding
-      accordionType=AccordionBinding.Border
+      accordionType
       value={blendValue}
       onValueChange={handleValueChange}
       isCollapsible=true
@@ -113,6 +120,7 @@ module BlendAccordion = {
 @react.component
 let make = (
   ~accordion: array<accordion>,
+  ~style=Border,
   ~arrowFillColor: string="#CED0DA",
   ~accordionTopContainerCss: string="mt-5 rounded-lg",
   ~accordionBottomContainerCss: string="p-4",
@@ -131,14 +139,16 @@ let make = (
   <>
     <RenderIf condition=isBlendEnabled>
       <BlendAccordion
-        accordion arrowPosition gapClass singleOpen initialOpenIndex initialExpandedArray
+        accordion style arrowPosition gapClass singleOpen initialOpenIndex initialExpandedArray
       />
     </RenderIf>
     <RenderIf condition={!isBlendEnabled}>
       <Accordion
         accordion
         arrowFillColor
-        accordionTopContainerCss
+        accordionTopContainerCss={style == Flat
+          ? `${accordionTopContainerCss} !border-0`
+          : accordionTopContainerCss}
         accordionBottomContainerCss
         contentExpandCss
         arrowPosition
