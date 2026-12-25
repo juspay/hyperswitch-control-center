@@ -358,6 +358,8 @@ test.describe("Users - Invite Users", () => {
 
       await usersPage.roleOption.click();
       await usersPage.entityOption.filter({ hasText: role }).first().click();
+      // Reopening the role menu while it is still closing dismisses it
+      await expect(page.locator('[data-dropdown="dropdown"]')).toHaveCount(0);
 
       const response = await responsePromise;
       const roleData = await response.json();
@@ -413,6 +415,34 @@ test.describe("Users - Invite Users", () => {
 
     await usersPage.selectInviteAccess("Organization");
     await selectRoleAndVerifyPermissions("Organization Admin");
+  });
+
+  test("Verify the invite form is kept when another merchant is picked", async ({
+    page,
+  }) => {
+    const usersPage = new UsersPage(page);
+    const homePage = new HomePage(page);
+    const email = generateUniqueEmail();
+    const merchantName = `pwInvite${Date.now()}`;
+
+    await homePage.merchantDropdown.click();
+    await usersPage.createNewText.click();
+    await homePage.merchantNameInput.fill(merchantName);
+    await homePage.addMerchantButton.click();
+    await expect(usersPage.merchantCreatedSuccessText).toBeVisible();
+
+    await usersPage.visit();
+    await usersPage.inviteUsersButton.click();
+    await usersPage.emailListInput.fill(email);
+    await usersPage.emailListInput.press("Enter");
+    await usersPage.selectInviteAccess("Merchant");
+    await usersPage.merchantDropdown.click();
+    await usersPage.entityOption.filter({ hasText: merchantName }).click();
+
+    await expect(usersPage.merchantSwitchedSuccessText).toBeVisible();
+    await expect(usersPage.merchantDropdown).toContainText(merchantName);
+    await expect(page.getByText(email, { exact: true })).toBeVisible();
+    await expect(usersPage.roleOption).toBeEnabled();
   });
 });
 

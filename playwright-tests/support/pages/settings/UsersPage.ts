@@ -1,4 +1,5 @@
 import { Page, Locator, expect } from "@playwright/test";
+import { HomePage } from "../homepage/HomePage";
 
 export class UsersPage {
   readonly page: Page;
@@ -42,8 +43,14 @@ export class UsersPage {
     if (level !== "Organization") {
       await expect(this.merchantDropdown).toBeVisible();
       if (await this.merchantDropdown.isEnabled()) {
+        // Picking another merchant would switch the session to it
+        const current = await new HomePage(
+          this.page,
+        ).merchantDropdown.innerText();
         await this.merchantDropdown.click();
-        await this.entityOption.first().click();
+        await this.entityOption
+          .filter({ hasText: current.trim().split("\n").pop() })
+          .click();
       }
     }
     if (level === "Profile") {

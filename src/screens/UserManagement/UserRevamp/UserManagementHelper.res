@@ -61,6 +61,10 @@ module MerchantSelection = {
     let {userEntity} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
     let (showSwitchingMerchant, setShowSwitchingMerchant) = React.useState(_ => false)
     let form = ReactFinalForm.useForm()
+    let formState: ReactFinalForm.formState = ReactFinalForm.useFormState(
+      ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
+    )
+    let {merchantId} = React.useContext(UserInfoProvider.defaultContext).getCommonSessionDetails()
     let disableSelect = switch userEntity {
     | #Merchant | #Profile => true
     | #Tenant | #Organization => false
@@ -73,6 +77,13 @@ module MerchantSelection = {
       try {
         let selectedMerchantValue = event->Identity.formReactEventToString
         form.change("role_id", JSON.Encode.null)
+        if selectedMerchantValue != merchantId {
+          InviteAccess.saveDraft(
+            formState.values,
+            ~field="merchant_value",
+            ~value=selectedMerchantValue,
+          )
+        }
         setShowSwitchingMerchant(_ => true)
         let _ = await internalSwitch(~expectedMerchantId=Some(selectedMerchantValue))
         form.change("profile_value", JSON.Encode.null)
@@ -80,6 +91,7 @@ module MerchantSelection = {
         input.onChange(event)
       } catch {
       | _ =>
+        InviteAccess.clearDraft()
         setShowSwitchingMerchant(_ => false)
         showToast(~message="Something went wrong. Please try again", ~toastType=ToastError)
       }
@@ -133,6 +145,10 @@ module ProfileSelection = {
     let profileList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.profileListAtom)
     let {userEntity} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
     let form = ReactFinalForm.useForm()
+    let formState: ReactFinalForm.formState = ReactFinalForm.useFormState(
+      ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
+    )
+    let {profileId} = React.useContext(UserInfoProvider.defaultContext).getCommonSessionDetails()
     let (showSwitchingProfile, setShowSwitchingProfile) = React.useState(_ => false)
 
     let disableSelect = !hasMerchant || userEntity == #Profile || profileList->Array.length <= 1
@@ -142,12 +158,20 @@ module ProfileSelection = {
         let selectedProfileValue = event->Identity.formReactEventToString
 
         form.change("role_id", JSON.Encode.null)
+        if selectedProfileValue != profileId {
+          InviteAccess.saveDraft(
+            formState.values,
+            ~field="profile_value",
+            ~value=selectedProfileValue,
+          )
+        }
         setShowSwitchingProfile(_ => true)
         let _ = await internalSwitch(~expectedProfileId=Some(selectedProfileValue))
         setShowSwitchingProfile(_ => false)
         input.onChange(event)
       } catch {
       | _ =>
+        InviteAccess.clearDraft()
         setShowSwitchingProfile(_ => false)
         showToast(~message="Something went wrong. Please try again", ~toastType=ToastError)
       }
@@ -201,6 +225,7 @@ let inviteEmail = FormRenderer.makeFieldInfo(
     <PillInput
       roundedPills=true
       name="email_list"
+      initialItems={input.value->LogicUtils.getStrArrayFromJson}
       placeholder={showPlaceHolder ? "Eg: abc.sa@wise.com" : ""}
       singleLine=true
     />

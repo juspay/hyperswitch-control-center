@@ -24,13 +24,20 @@ let make = (~isInviteUserFlow=true, ~setNewRoleSelected=_ => ()) => {
     merchants->Array.filter(m => m.version == Some(V1))->Array.length == 1
   let fixedProfile = userEntity == #Profile || profiles->Array.length == 1
 
+  let (draft, _) = React.useState(_ => InviteAccess.draft.contents)
+  React.useEffect(() => {
+    InviteAccess.clearDraft()
+    None
+  }, [])
+
   let invitationFormInitialValues = React.useMemo(() => {
-    [
+    let defaultValues = [
       ("org_value", orgId->JSON.Encode.string),
       ("merchant_value", (fixedMerchant ? merchantId : "")->JSON.Encode.string),
       ("profile_value", (fixedMerchant && fixedProfile ? profileId : "")->JSON.Encode.string),
       ("access_level", (userEntity == #Profile ? "Profile" : "")->JSON.Encode.string),
-    ]->getJsonFromArrayOfJson
+    ]
+    defaultValues->Array.concat(draft->Dict.toArray)->getJsonFromArrayOfJson
   }, (userEntity, orgId, merchantId, profileId, fixedMerchant, fixedProfile))
 
   let sendBulkInvites = async values => {
