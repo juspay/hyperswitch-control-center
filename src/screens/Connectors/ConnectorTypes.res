@@ -189,6 +189,7 @@ type payoutProcessorTypes =
   | DEUTSCHEBANK
   | GOTYME
   | MIFINITY
+  | ERON
 
 type threeDsAuthenticatorTypes =
   | THREEDSECUREIO
