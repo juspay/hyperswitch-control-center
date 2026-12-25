@@ -4,7 +4,7 @@ module SSOFromRedirect = {
     open SSOTypes
     open APIUtils
     let updateDetails = useUpdateMethod()
-    let ssoUrl = AuthModuleHooks.useSsoSignInUrl()
+    let ssoUrl = SSOHooks.useSsoSignInUrl()
 
     let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
     let {newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
@@ -43,7 +43,7 @@ let make = (~auth_id: option<string>) => {
   let url = RescriptReactRouter.useUrl()
   let path = url.path->List.toArray->Array.joinWith("/")
   let (localSSOState, setLocalSSOState) = React.useState(_ => LOADING)
-  let getSsoAuthUrl = AuthModuleHooks.useSsoAuthUrl()
+  let getSsoAuthUrl = SSOHooks.useSsoAuthUrl()
 
   let handleOidcRedirect = () => {
     open LogicUtils
