@@ -125,7 +125,7 @@ Feature flags allow the users to enable or disable certain functionalities or fl
 
 ### Using feature flags
 
-The config.toml file can be found under config/config.toml. By default, all the feature flags are turned off (`False` value).
+The configuration file can be found at [config/config.toml](config/config.toml). See the `[default.features]` section for each flag's default value.
 
 ### Feature flag descriptions
 
