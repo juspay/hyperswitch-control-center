@@ -16,40 +16,29 @@ let make = (~isInviteUserFlow=true, ~setNewRoleSelected=_ => ()) => {
   let {userEntity} = getResolvedUserInfo()
   let {orgId, merchantId, profileId} = getCommonSessionDetails()
 
+  let merchants = Recoil.useRecoilValueFromAtom(HyperswitchAtom.merchantListAtom)
+  let profiles = Recoil.useRecoilValueFromAtom(HyperswitchAtom.profileListAtom)
+  let fixedMerchant =
+    userEntity == #Merchant ||
+    userEntity == #Profile ||
+    merchants->Array.filter(m => m.version == Some(V1))->Array.length == 1
+  let fixedProfile = userEntity == #Profile || profiles->Array.length == 1
+
+  let (draft, _) = React.useState(_ => InviteAccess.draft.contents)
+  React.useEffect(() => {
+    InviteAccess.clearDraft()
+    None
+  }, [])
+
   let invitationFormInitialValues = React.useMemo(() => {
-    /*
-     INFO: For user_entity the default values (Organisation , Merchant , Profile) will be 
-
-    Organization -> (Current orgId , All Merchants, All Profiles)
-    Merchant -> (Current orgId , Current merchantId , All Profiles)
-    Profile -> (Current orgId , Current merchantId , Current profileId) 
- */
-
-    let initialValues = [("org_value", orgId->JSON.Encode.string)]
-
-    if userEntity == #Tenant {
-      initialValues->Array.pushMany([
-        ("merchant_value", merchantId->JSON.Encode.string),
-        ("profile_value", profileId->JSON.Encode.string),
-      ])
-    } else if userEntity == #Organization {
-      initialValues->Array.pushMany([
-        ("merchant_value", merchantId->JSON.Encode.string),
-        ("profile_value", profileId->JSON.Encode.string),
-      ])
-    } else if userEntity == #Merchant {
-      initialValues->Array.pushMany([
-        ("merchant_value", merchantId->JSON.Encode.string),
-        ("profile_value", profileId->JSON.Encode.string),
-      ])
-    } else if userEntity == #Profile {
-      initialValues->Array.pushMany([
-        ("merchant_value", merchantId->JSON.Encode.string),
-        ("profile_value", profileId->JSON.Encode.string),
-      ])
-    }
-    initialValues->getJsonFromArrayOfJson
-  }, [userEntity])
+    let defaultValues = [
+      ("org_value", orgId->JSON.Encode.string),
+      ("merchant_value", (fixedMerchant ? merchantId : "")->JSON.Encode.string),
+      ("profile_value", (fixedMerchant && fixedProfile ? profileId : "")->JSON.Encode.string),
+      ("access_level", (userEntity == #Profile ? "Profile" : "")->JSON.Encode.string),
+    ]
+    defaultValues->Array.concat(draft->Dict.toArray)->getJsonFromArrayOfJson
+  }, (userEntity, orgId, merchantId, profileId, fixedMerchant, fixedProfile))
 
   let sendBulkInvites = async values => {
     let url = getURL(
@@ -147,14 +136,15 @@ let make = (~isInviteUserFlow=true, ~setNewRoleSelected=_ => ()) => {
     sendBulkInvites(values)
   }
 
-  <div className="flex flex-col overflow-y-scroll gap-4 h-85-vh">
+  <div className="flex flex-col gap-4 min-h-[85vh]">
     <PageUtils.PageHeading title="Invite New Users" />
     <BreadCrumbNavigation
       path=[{title: "Team management", link: "/users"}] currentPageTitle="Invite new users"
     />
     <Form
-      formClass="h-4/5 bg-white relative overflow-y-scroll flex flex-col gap-10 border rounded-md"
-      key="invite-user-management"
+      formClass="flex-1 bg-white relative flex flex-col border rounded-md"
+      key={`invite-user-management-${orgId}-${(userEntity :> string)}`}
+      keepDirtyOnReinitialize=true
       initialValues={invitationFormInitialValues}
       validate={values =>
         values->UserUtils.validateForm(~fieldsToValidate=["email_list", "role_id"])}

@@ -102,17 +102,9 @@ test.describe("Users - UI", () => {
       await usersPage.emailListInput.fill(email);
       await usersPage.emailListInput.press("Enter");
 
-      if (scope === "profile") {
-        const allProfiles = usersPage.allProfilesValue;
-        await expect(allProfiles).toBeVisible();
-        await allProfiles.click();
-        const defaultOption = usersPage.defaultDropdownValue;
-        await expect(defaultOption).toBeVisible();
-        await defaultOption.click();
-      }
-
-      // `roleOption` is the role dropdown trigger (DropdownWithLoading button).
-      // Clicking it opens the menu; the menu items match `entityOption`.
+      await usersPage.selectInviteAccess(
+        scope === "profile" ? "Profile" : "Merchant",
+      );
       await expect(usersPage.roleOption).toBeVisible();
       await usersPage.roleOption.click();
       await usersPage.entityOption.filter({ hasText: role }).first().click();
@@ -354,12 +346,8 @@ test.describe("Users - Invite Users", () => {
     const usersPage = new UsersPage(page);
     await usersPage.inviteUsersButton.click();
 
-    // For each role, the form fetches role details from `/user/role/{id}/v2`
-    // and renders the returned `parent_groups` as accessible (highlighted),
-    // any other module from the global module list as disabled (greyed out
-    // with `text-grey-200`). We capture that API response per role and use
-    // it as the canonical mapping, so the test stays in sync with whatever
-    // role config the backend ships.
+    await expect(usersPage.roleOption).toBeHidden();
+    await usersPage.selectInviteAccess("Merchant");
     const selectRoleAndVerifyPermissions = async (role: string) => {
       const responsePromise = page.waitForResponse(
         (resp) =>
@@ -368,78 +356,38 @@ test.describe("Users - Invite Users", () => {
           resp.status() === 200,
       );
 
-      // Open the Role select directly. Toggling the merchant dropdown here
-      // leaves a Radix menu mounted in its closing state, and the later
-      // "All merchants" trigger click then toggles that stale menu shut
-      // instead of opening a fresh one.
       await usersPage.roleOption.click();
       await usersPage.entityOption.filter({ hasText: role }).first().click();
+      // Reopening the role menu while it is still closing dismisses it
+      await expect(page.locator('[data-dropdown="dropdown"]')).toHaveCount(0);
 
       const response = await responsePromise;
       const roleData = await response.json();
-      const expectedAccessible: string[] = (roleData.parent_groups ?? []).map(
-        (g: { name?: string }) => g?.name ?? "",
+      const groups = (roleData.parent_groups ?? []).filter(
+        (group: { scopes: string[] }) => group.scopes.length,
       );
-      expect(
-        expectedAccessible.length,
-        `${role}: API returned no parent_groups`,
-      ).toBeGreaterThan(0);
-
-      await expect(
-        page.getByText(new RegExp(`Role Description - '${role}'`)).first(),
-      ).toBeVisible();
-
-      const descriptionCard = page
-        .locator("div.border.rounded-md.p-4.flex.flex-col")
-        .first();
-      await expect(descriptionCard).toBeVisible();
-
-      // Each module row is a `div.flex.justify-between`; first <p> is the
-      // parent group name. Disabled rows also carry `text-grey-200`.
-      const moduleRows = descriptionCard.locator("div.flex.justify-between");
-      const totalCount = await moduleRows.count();
-      expect(totalCount).toBeGreaterThan(0);
-
-      const renderedGroups: string[] = [];
-      for (let i = 0; i < totalCount; i++) {
-        const text = (
-          await moduleRows.nth(i).locator("p").first().textContent()
-        )?.trim();
-        if (text) renderedGroups.push(text);
-      }
-
-      // Every accessible group from the API must be rendered and NOT greyed.
-      for (const groupName of expectedAccessible) {
-        expect(
-          renderedGroups,
-          `${role}: parent group "${groupName}" should be rendered`,
-        ).toContain(groupName);
-
-        const groupRow = moduleRows
-          .filter({ has: page.getByText(groupName, { exact: true }) })
-          .first();
-        await expect(
-          groupRow,
-          `${role}: "${groupName}" should be highlighted (accessible)`,
-        ).not.toHaveClass(/text-grey-200/);
-      }
-
-      // Every other rendered parent group must be greyed out.
-      const expectedDisabled = renderedGroups.filter(
-        (group) => !expectedAccessible.includes(group),
+      expect(groups.length).toBeGreaterThan(0);
+      const preview = page.getByRole("region", { name: "Role permissions" });
+      await expect(preview.getByText(role, { exact: true })).toBeVisible();
+      await expect(preview.locator("p:first-child")).toHaveText(
+        groups.map((group: { name: string }) => group.name),
       );
-      for (const groupName of expectedDisabled) {
-        const groupRow = moduleRows
-          .filter({ has: page.getByText(groupName, { exact: true }) })
-          .first();
+      for (const group of groups) {
+        const badge = group.scopes.includes("write")
+          ? group.scopes.includes("read")
+            ? "View & Edit"
+            : "Edit"
+          : "View";
         await expect(
-          groupRow,
-          `${role}: "${groupName}" should be disabled (greyed out)`,
-        ).toHaveClass(/text-grey-200/);
+          preview
+            .getByText(group.name, { exact: true })
+            .locator("../..")
+            .locator("span")
+            .first(),
+        ).toHaveText(badge);
       }
     };
 
-    // Merchant scope (default): verify merchant-level roles
     const merchantRoles = [
       "Merchant Admin",
       "Customer Support",
@@ -452,9 +400,7 @@ test.describe("Users - Invite Users", () => {
       await selectRoleAndVerifyPermissions(role);
     }
 
-    // Profile scope: switch profile to "default" and verify profile-level roles
-    await usersPage.allProfilesValue.click();
-    await usersPage.defaultDropdownValue.click();
+    await usersPage.selectInviteAccess("Profile");
     const profileRoles = [
       "Profile Admin",
       "Profile Customer Support",
@@ -467,10 +413,36 @@ test.describe("Users - Invite Users", () => {
       await selectRoleAndVerifyPermissions(role);
     }
 
-    // Organization scope: switch merchant to "All merchants" and verify org admin role
-    await usersPage.merchantDropdown.click();
-    await usersPage.allMerchantsDropdownValue.click();
+    await usersPage.selectInviteAccess("Organization");
     await selectRoleAndVerifyPermissions("Organization Admin");
+  });
+
+  test("Verify the invite form is kept when another merchant is picked", async ({
+    page,
+  }) => {
+    const usersPage = new UsersPage(page);
+    const homePage = new HomePage(page);
+    const email = generateUniqueEmail();
+    const merchantName = `pwInvite${Date.now()}`;
+
+    await homePage.merchantDropdown.click();
+    await usersPage.createNewText.click();
+    await homePage.merchantNameInput.fill(merchantName);
+    await homePage.addMerchantButton.click();
+    await expect(usersPage.merchantCreatedSuccessText).toBeVisible();
+
+    await usersPage.visit();
+    await usersPage.inviteUsersButton.click();
+    await usersPage.emailListInput.fill(email);
+    await usersPage.emailListInput.press("Enter");
+    await usersPage.selectInviteAccess("Merchant");
+    await usersPage.merchantDropdown.click();
+    await usersPage.entityOption.filter({ hasText: merchantName }).click();
+
+    await expect(usersPage.merchantSwitchedSuccessText).toBeVisible();
+    await expect(usersPage.merchantDropdown).toContainText(merchantName);
+    await expect(page.getByText(email, { exact: true })).toBeVisible();
+    await expect(usersPage.roleOption).toBeEnabled();
   });
 });
 
@@ -716,6 +688,7 @@ test.describe("Users - Details", () => {
     await expect(usersPage.emailListInput).toBeVisible();
     await usersPage.emailListInput.fill(invitee);
     await usersPage.emailListInput.press("Enter");
+    await usersPage.selectInviteAccess("Merchant");
     await expect(usersPage.roleOption).toBeVisible();
     await usersPage.roleOption.click();
     await usersPage.entityOption
@@ -761,6 +734,7 @@ test.describe("Users - Details", () => {
     await usersPage.inviteUsersButton.click();
     await usersPage.emailListInput.fill(invitee);
     await usersPage.emailListInput.press("Enter");
+    await usersPage.selectInviteAccess("Merchant");
     await usersPage.roleOption.click();
     await usersPage.entityOption
       .filter({ hasText: "Merchant Developer" })
@@ -794,6 +768,7 @@ test.describe("Users - Details", () => {
     await usersPage.inviteUsersButton.click();
     await usersPage.emailListInput.fill(invitee);
     await usersPage.emailListInput.press("Enter");
+    await usersPage.selectInviteAccess("Merchant");
     await usersPage.roleOption.click();
     await usersPage.entityOption
       .filter({ hasText: "Merchant Developer" })
@@ -861,10 +836,9 @@ test.describe("Users - Details", () => {
         await usersPage.emailListInput.fill(email);
         await usersPage.emailListInput.press("Enter");
 
-        if (scope === "profile") {
-          await usersPage.allProfilesValue.click();
-          await usersPage.defaultDropdownValue.click();
-        }
+        await usersPage.selectInviteAccess(
+          scope === "profile" ? "Profile" : "Merchant",
+        );
 
         await usersPage.roleOption.click();
         await usersPage.entityOption.filter({ hasText: role }).first().click();
@@ -1246,10 +1220,7 @@ test.describe("Users - Custom Roles by Scope x Entity", () => {
   ) => {
     await usersPage.visit();
     await usersPage.inviteUsersButton.click();
-    if (entity === "Profile") {
-      await usersPage.allProfilesValue.click();
-      await usersPage.defaultDropdownValue.click();
-    }
+    await usersPage.selectInviteAccess(entity);
     await usersPage.roleOption.click();
     // Block on at least one option being rendered so the count assertions
     // don't race the loading state.
@@ -1265,10 +1236,7 @@ test.describe("Users - Custom Roles by Scope x Entity", () => {
     await usersPage.inviteUsersButton.click();
     await usersPage.emailListInput.fill(email);
     await usersPage.emailListInput.press("Enter");
-    if (r.entity === "Profile") {
-      await usersPage.allProfilesValue.click();
-      await usersPage.defaultDropdownValue.click();
-    }
+    await usersPage.selectInviteAccess(r.entity);
     await usersPage.roleOption.click();
     await usersPage.entityOption
       .filter({ hasText: displayName(r.name) })
