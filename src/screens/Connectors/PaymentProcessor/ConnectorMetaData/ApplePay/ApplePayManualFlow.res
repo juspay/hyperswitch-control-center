@@ -98,7 +98,6 @@ module PaymentProcessingDetailsAt = {
               ~isDisabled=false,
               ~leftIcon=React.null,
               ~maxLength=10000,
-              ~customClass="w-full",
             ),
             ~isRequired=true,
           )}
@@ -356,7 +355,7 @@ let make = (
         field={FormRenderer.makeFieldInfo(
           ~name={"metadata.apple_pay_combined.support_predecrypted_token"},
           ~label="Enable pre decrypted token",
-          ~customInput=InputFields.switchInput(~isDisabled=false, ~boolCustomClass="rounded-lg"),
+          ~customInput=InputFields.switchInput(~isDisabled=false),
         )}
       />
     </RenderIf>

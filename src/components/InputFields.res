@@ -102,7 +102,7 @@ let infraSelectInput = (
 
 let filterMultiSelectInput = (
   ~options: array<FilterSelectBox.dropdownOption>,
-  ~optionSize: CheckBoxIcon.size=Small,
+  ~optionSize: CheckBoxIconAdapter.size=Small,
   ~buttonText,
   ~buttonSize=?,
   ~hideMultiSelectButtons=false,
@@ -206,7 +206,7 @@ let filterMultiSelectInput = (
 
 let multiSelectInput = (
   ~options: array<SelectBox.dropdownOption>,
-  ~optionSize: CheckBoxIcon.size=Small,
+  ~optionSize: CheckBoxIconAdapter.size=Small,
   ~buttonText,
   ~buttonSize=?,
   ~hideMultiSelectButtons=false,
@@ -314,7 +314,7 @@ let radioInput = (
   ~options: array<SelectBox.dropdownOption>,
   ~buttonText,
   ~disableSelect=true,
-  ~optionSize: CheckBoxIcon.size=Small,
+  ~optionSize: CheckBoxIconAdapter.size=Small,
   ~isHorizontal=false,
   ~deselectDisable=true,
   ~customStyle="",
@@ -353,20 +353,8 @@ let textInput = (
   ~leftIcon=?,
   ~rightIcon=?,
   ~rightIconOnClick=?,
-  ~inputStyle="",
-  ~customStyle="",
   ~customWidth="w-full",
-  ~customPaddingClass="",
-  ~iconOpacity="opacity-30",
-  ~rightIconCustomStyle="",
-  ~leftIconCustomStyle="",
-  ~customDashboardClass=?,
-  ~onHoverCss=?,
-  ~onDisabledStyle=?,
-  ~onActiveStyle=?,
-  ~customDarkBackground=?,
   ~phoneInput=false,
-  ~widthMatchwithPlaceholderLength=None,
   ~shouldSubmitForm=true,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder) => {
   <TextInputAdapter
@@ -382,21 +370,9 @@ let textInput = (
     ?leftIcon
     ?rightIcon
     ?rightIconOnClick
-    inputStyle
-    customStyle
     customWidth
     autoFocus
-    iconOpacity
-    customPaddingClass
-    rightIconCustomStyle
-    leftIconCustomStyle
-    ?customDashboardClass
-    ?onHoverCss
-    ?onDisabledStyle
-    ?onActiveStyle
-    ?customDarkBackground
     phoneInput
-    widthMatchwithPlaceholderLength
     shouldSubmitForm
   />
 }
@@ -422,56 +398,31 @@ let fileInput = () => (~input: ReactFinalForm.fieldRenderPropsInput) => {
 
 let numericTextInput = (
   ~isDisabled=false,
-  ~customStyle="",
   ~precision=?,
   ~maxLength=?,
   ~removeLeadingZeroes=false,
-  ~rightIcon=?,
-  ~rightIconCustomStyle=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder) => {
-  <NumericTextInputAdapter
-    customStyle
-    input
-    placeholder
-    isDisabled
-    ?precision
-    ?maxLength
-    removeLeadingZeroes
-    ?rightIcon
-    ?rightIconCustomStyle
-  />
+  <NumericTextInputAdapter input placeholder isDisabled ?precision ?maxLength removeLeadingZeroes />
 }
 
 let singleDatePickerInput = (
   ~disablePastDates=true,
   ~disableFutureDates=false,
-  ~customDisabledFutureDays=0.0,
   ~format="YYYY-MM-DDTHH:mm:ss",
   ~currentDateHourFormat="00",
   ~currentDateMinuteFormat="00",
   ~currentDateSecondsFormat="00",
-  ~customButtonStyle=?,
-  ~newThemeCustomButtonStyle=?,
-  ~calendarContainerStyle=?,
-  ~buttonSize=?,
   ~showTime=?,
-  ~fullLength=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder as _) => {
   <DatePickerAdapter
     input
     disablePastDates
     disableFutureDates
     format
-    customDisabledFutureDays
     currentDateHourFormat
     currentDateMinuteFormat
     currentDateSecondsFormat
-    ?customButtonStyle
-    ?newThemeCustomButtonStyle
-    ?calendarContainerStyle
-    ?buttonSize
     ?showTime
-    ?fullLength
   />
 }
 
@@ -483,19 +434,10 @@ let filterDateRangeField = (
   ~disableFutureDates=false,
   ~showTime=false,
   ~predefinedDays=[],
-  ~disableApply=false,
-  ~numMonths=1,
   ~dateRangeLimit=?,
-  ~removeFilterOption=?,
-  ~optFieldKey=?,
-  ~showSeconds=true,
-  ~hideDate=false,
-  ~selectStandardTime=false,
-  ~isTooltipVisible=true,
   ~allowedDateRange=?,
   ~events=?,
   ~disable=false,
-  ~customButtonStyle="!rounded-lg !bg-none",
 ): comboCustomInputRecord => {
   let fn = (_fieldsArray: array<ReactFinalForm.fieldRenderProps>) => {
     <DateRangeFieldAdapter
@@ -503,22 +445,13 @@ let filterDateRangeField = (
       disableFutureDates
       format
       predefinedDays
-      numMonths
       showTime
-      disableApply
       startKey
       endKey
       ?dateRangeLimit
-      ?removeFilterOption
-      ?optFieldKey
-      showSeconds
-      hideDate
-      selectStandardTime
-      isTooltipVisible
       ?allowedDateRange
       ?events
       disable
-      customButtonStyle
     />
   }
 
@@ -587,16 +520,7 @@ let dateRangeField = (
   ~disableFutureDates=false,
   ~showTime=false,
   ~predefinedDays=[],
-  ~disableApply=false,
-  ~numMonths=1,
   ~dateRangeLimit=?,
-  ~removeFilterOption=?,
-  ~optFieldKey=?,
-  ~showSeconds=true,
-  ~hideDate=false,
-  ~selectStandardTime=false,
-  ~customButtonStyle=?,
-  ~isTooltipVisible=true,
 ): comboCustomInputRecord => {
   let fn = (_fieldsArray: array<ReactFinalForm.fieldRenderProps>) => {
     <DateRangePickerAdapter
@@ -604,36 +528,21 @@ let dateRangeField = (
       disableFutureDates
       format
       predefinedDays
-      numMonths
       showTime
-      disableApply
       startKey
       endKey
       ?dateRangeLimit
-      ?removeFilterOption
-      ?optFieldKey
-      showSeconds
-      hideDate
-      selectStandardTime
-      ?customButtonStyle
-      isTooltipVisible
     />
   }
 
   {fn, names: [startKey, endKey]}
 }
 
-let multiLineTextInput = (
-  ~isDisabled,
-  ~rows,
-  ~cols,
-  ~customClass="text-lg",
-  ~leftIcon=?,
-  ~maxLength=?,
-) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder) => {
-  <MultiLineTextInputAdapter
-    ?maxLength input placeholder isDisabled ?rows ?cols customClass ?leftIcon
-  />
+let multiLineTextInput = (~isDisabled, ~rows, ~cols, ~leftIcon=?, ~maxLength=?) => (
+  ~input: ReactFinalForm.fieldRenderPropsInput,
+  ~placeholder,
+) => {
+  <MultiLineTextInputAdapter ?maxLength input placeholder isDisabled ?rows ?cols ?leftIcon />
 }
 
 let iconFieldWithMessageDes = (mainInputField, ~description="") => (
@@ -665,7 +574,7 @@ let passwordMatchField = (~leftIcon=?) => (
 let checkboxInput = (
   ~isHorizontal=false,
   ~options: array<SelectBox.dropdownOption>,
-  ~optionSize: CheckBoxIcon.size=Small,
+  ~optionSize: CheckBoxIconAdapter.size=Small,
   ~isSelectedStateMinus=false,
   ~disableSelect=false,
   ~buttonText="",
@@ -677,7 +586,6 @@ let checkboxInput = (
   ~customLabelStyle=?,
   ~customMarginStyle="mx-3 py-2 gap-2",
   ~customStyle="",
-  ~checkboxDimension="",
   ~wrapBasis="",
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder as _) => {
   <SelectBox
@@ -699,7 +607,6 @@ let checkboxInput = (
     ?customLabelStyle
     customMarginStyle
     customStyle
-    checkboxDimension
     wrapBasis
   />
 }
@@ -713,12 +620,10 @@ let boolInput = (
   <BoolInput input isDisabled isCheckBox boolCustomClass toggleEnableColor />
 }
 
-let switchInput = (
-  ~isDisabled,
-  ~boolCustomClass="",
-  ~toggleBorder="border-green-950",
-  ~toggleEnableColor="bg-green-950",
-) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder as _) => {
+let switchInput = (~isDisabled) => (
+  ~input: ReactFinalForm.fieldRenderPropsInput,
+  ~placeholder as _,
+) => {
   let boolInput = input->BoolInput.ffInputToBoolInput
   let boolValue: JSON.t = boolInput.value
   let isSelected = switch boolValue->JSON.Classify.classify {
@@ -727,14 +632,7 @@ let switchInput = (
   | _ => false
   }
 
-  <SwitchAdapter
-    isSelected
-    setIsSelected=boolInput.onChange
-    isDisabled
-    boolCustomClass
-    toggleBorder
-    toggleEnableColor
-  />
+  <SwitchAdapter isSelected setIsSelected=boolInput.onChange isDisabled />
 }
 
 let colorPickerInput = (~defaultValue=?, ~showErrorWhenEmpty=true) => (

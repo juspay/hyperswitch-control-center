@@ -74,14 +74,7 @@ let isParentChildFilterMatch = (name, key) => {
 module RenderAccordion = {
   @react.component
   let make = (~initialExpandedArray=[], ~accordion) => {
-    <AccordionAdapter
-      initialExpandedArray
-      accordion
-      accordionTopContainerCss="border"
-      accordionBottomContainerCss="p-5"
-      contentExpandCss="px-4 py-3 !border-t-0"
-      titleStyle="font-semibold text-bold text-md"
-    />
+    <AccordionAdapter initialExpandedArray accordion />
   }
 }
 
@@ -546,8 +539,6 @@ let initialFixedFilter = (version: UserInfoTypes.version, ~disable=false) => [
           ~disablePastDates={false},
           ~disableFutureDates={true},
           ~predefinedDays=DateRangeUtils.standardPredefinedDays,
-          ~numMonths=2,
-          ~disableApply=false,
           ~dateRangeLimit=180,
           ~disable,
         ),

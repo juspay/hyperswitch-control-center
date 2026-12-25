@@ -813,7 +813,7 @@ module RetriesConfiguration = {
         ~customLabelIcon?,
         ~name,
         ~placeholder,
-        ~customInput=InputFields.numericTextInput(~customStyle="rounded-xl"),
+        ~customInput=InputFields.numericTextInput(),
         ~isRequired=true,
       )
 

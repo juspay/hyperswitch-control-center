@@ -270,7 +270,6 @@ let reasonMultiLineTextInputField = (~label) => {
         ~rows=Some(4),
         ~cols=Some(50),
         ~maxLength=500,
-        ~customClass="!h-28 !rounded-xl",
       ),
       ~isRequired=true,
     )}
@@ -362,7 +361,7 @@ let amountTextInputField = (~disabled: bool=false) => {
       ~label="Amount",
       ~name="amount",
       ~placeholder="Enter amount",
-      ~customInput=InputFields.textInput(~inputStyle="!rounded-xl", ~isDisabled=disabled),
+      ~customInput=InputFields.textInput(~isDisabled=disabled),
       ~isRequired=true,
       ~disabled,
     )}
@@ -376,7 +375,7 @@ let orderIdTextInputField = (~disabled: bool=false) => {
       ~label="Order ID",
       ~name="order_id",
       ~placeholder="Enter Order ID",
-      ~customInput=InputFields.textInput(~inputStyle="!rounded-xl", ~isDisabled=disabled),
+      ~customInput=InputFields.textInput(~isDisabled=disabled),
       ~isRequired=true,
       ~disabled,
     )}
@@ -395,7 +394,6 @@ let effectiveAtDatePickerInputField = () => {
         ~showTime=true,
         ~disablePastDates=false,
         ~disableFutureDates=true,
-        ~fullLength=true,
       ),
       ~isRequired=true,
       ~disabled=false,

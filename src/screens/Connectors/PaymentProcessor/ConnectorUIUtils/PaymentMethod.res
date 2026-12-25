@@ -431,7 +431,6 @@ module CardRenderer = {
                         isSelected={selectedAll}
                         setIsSelected={_ => updateSelectAll(paymentMethod, selectedAll)}
                         isDisabled={false}
-                        boolCustomClass="rounded-lg"
                       />
                       <p className={p2RegularTextStyle}> {"Select all"->React.string} </p>
                     </div>
@@ -442,7 +441,6 @@ module CardRenderer = {
                       isSelected={selectedAll}
                       setIsSelected={_ => updateSelectAll(paymentMethod, selectedAll)}
                       isDisabled={false}
-                      boolCustomClass="rounded-lg"
                     />
                     <p className={p2RegularTextStyle}> {"Select all"->React.string} </p>
                   </div>
@@ -626,9 +624,6 @@ module CardRenderer = {
                   }
                   accordionElem
                 })}
-                accordionTopContainerCss="border border-nd_gray-150 rounded-lg"
-                contentExpandCss="p-0"
-                accordionBottomContainerCss="!p-2 flex justify-between w-full"
                 gapClass="flex flex-col gap-4"
                 singleOpen=true
               />

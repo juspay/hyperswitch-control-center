@@ -112,8 +112,6 @@ let make = (~alert: alert, ~showModal, ~setShowModal, ~onSaved) => {
                   ~format="YYYY-MM-DDTHH:mm:ss[Z]",
                   ~showTime=true,
                   ~disablePastDates=true,
-                  ~numMonths=2,
-                  ~isTooltipVisible=false,
                 ),
                 ~inputFields=[],
               )}

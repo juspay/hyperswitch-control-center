@@ -83,7 +83,7 @@ module Card = {
             {heading->React.string}
           </div>
           <div>
-            <RadioIconAdapter isSelected fill={`${textColor.primaryNormal}`} />
+            <RadioIconAdapter isSelected />
           </div>
         </div>
         {children}

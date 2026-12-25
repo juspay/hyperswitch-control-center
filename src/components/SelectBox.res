@@ -29,7 +29,7 @@ module ListItem = {
     ~isDropDown,
     ~searchString,
     ~multiSelect,
-    ~optionSize: CheckBoxIcon.size=Small,
+    ~optionSize: CheckBoxIconAdapter.size=Small,
     ~isSelectedStateMinus=false,
     ~isSelected,
     ~isPrevSelected=false,
@@ -56,7 +56,6 @@ module ListItem = {
     ~optionClass="",
     ~selectClass="",
     ~toggleProps="",
-    ~checkboxDimension="",
     ~iconStroke="",
     ~showToolTipOptions=false,
     ~textEllipsisForDropDownOptions=false,
@@ -209,17 +208,11 @@ module ListItem = {
               </div>
             } else if multiSelect {
               <span className=toggleClass>
-                {checkboxDimension->LogicUtils.isNonEmptyString
-                  ? <CheckBoxIconAdapter
-                      isSelected isDisabled size=optionSize isSelectedStateMinus checkboxDimension
-                    />
-                  : <CheckBoxIconAdapter
-                      isSelected isDisabled size=optionSize isSelectedStateMinus
-                    />}
+                <CheckBoxIconAdapter isSelected isDisabled size=optionSize isSelectedStateMinus />
               </span>
             } else {
               <div className={`${toggleClass} ${customSelectStyle}`}>
-                <RadioIconAdapter isSelected size=optionSize fill isDisabled />
+                <RadioIconAdapter isSelected size=optionSize isDisabled />
               </div>
             }
           } else if multiSelect && !isMobileView {
@@ -430,7 +423,7 @@ module BaseSelect = {
     ~showDropDown=false,
     ~isDropDown=true,
     ~options: array<dropdownOption>,
-    ~optionSize: CheckBoxIcon.size=Small,
+    ~optionSize: CheckBoxIconAdapter.size=Small,
     ~isSelectedStateMinus=false,
     ~onSelect: array<string> => unit,
     ~value as values: JSON.t,
@@ -472,7 +465,6 @@ module BaseSelect = {
     ~toggleProps="",
     ~showSelectCountButton=false,
     ~customSelectAllStyle="",
-    ~checkboxDimension="",
     ~dropdownClassName="",
     ~onItemSelect=(_, _) => (),
     ~wrapBasis="",
@@ -748,7 +740,6 @@ module BaseSelect = {
             optionClass
             selectClass
             toggleProps
-            checkboxDimension
             iconStroke=item.iconStroke
           />
           {isDraggable ? dragIcon : React.null}
@@ -976,7 +967,7 @@ module BaseSelectButton = {
     ~isDropDown=true,
     ~isHorizontal=false,
     ~options: array<dropdownOption>,
-    ~optionSize: CheckBoxIcon.size=Small,
+    ~optionSize: CheckBoxIconAdapter.size=Small,
     ~isSelectedStateMinus=false,
     ~onSelect: string => unit,
     ~value: JSON.t,
@@ -1365,7 +1356,7 @@ module BaseRadio = {
     ~isDropDown=true,
     ~isHorizontal=false,
     ~options: array<dropdownOption>,
-    ~optionSize: CheckBoxIcon.size=Small,
+    ~optionSize: CheckBoxIconAdapter.size=Small,
     ~isSelectedStateMinus=false,
     ~onSelect: string => unit,
     ~value: JSON.t,
@@ -1698,7 +1689,7 @@ module BaseDropdown = {
     ~showClearAll=true,
     ~showSelectAll=true,
     ~options: array<dropdownOption>,
-    ~optionSize: CheckBoxIcon.size=Small,
+    ~optionSize: CheckBoxIconAdapter.size=Small,
     ~isSelectedStateMinus=false,
     ~hideMultiSelectButtons,
     ~deselectDisable=?,
@@ -2394,7 +2385,7 @@ let make = (
   ~isDropDown=true,
   ~hideMultiSelectButtons=false,
   ~options: array<'a>,
-  ~optionSize: CheckBoxIcon.size=Small,
+  ~optionSize: CheckBoxIconAdapter.size=Small,
   ~isSelectedStateMinus=false,
   ~isHorizontal=false,
   ~deselectDisable=false,
@@ -2460,7 +2451,6 @@ let make = (
   ~leftIcon=?,
   ~customBackColor=?,
   ~customSelectAllStyle=?,
-  ~checkboxDimension="",
   ~showToolTipOptions=false,
   ~textEllipsisForDropDownOptions=false,
   ~showBtnTextToolTip=false,
@@ -2586,7 +2576,6 @@ let make = (
       selectClass
       toggleProps
       ?customSelectAllStyle
-      checkboxDimension
       dropdownClassName
       onItemSelect
       wrapBasis

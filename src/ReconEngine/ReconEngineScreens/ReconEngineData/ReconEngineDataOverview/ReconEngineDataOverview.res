@@ -123,10 +123,6 @@ let make = (~breadCrumbNavigationPath, ~ingestionHistoryId) => {
             ~transformationHistoryId,
             ~stagingEntryId,
           )}
-          accordionTopContainerCss="!border !border-nd_gray-150 !rounded-xl !overflow-scroll"
-          accordionBottomContainerCss="!p-4 !bg-nd_gray-25 !rounded-xl !overflow-scroll"
-          contentExpandCss={`!${body.md.semibold} !rounded-b-xl !overflow-scroll`}
-          titleStyle={`${body.lg.semibold} !text-nd_gray-800`}
           gapClass="flex flex-col gap-8"
         />
       </div>
