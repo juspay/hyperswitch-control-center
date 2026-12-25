@@ -178,14 +178,17 @@ let getPaymentLinkDomainPayload = (values: JSON.t) => {
 
   let paymentLinkConfigUpdated = {
     ...paymentLinkConfigTyped,
-    domain_name: paymentLinkConfig->getOptionString("domain_name"),
-    allowed_domains: Some(
-      paymentLinkConfig
-      ->getString("allowed_domains", "")
-      ->String.split(",")
-      ->Array.map(String.trim)
-      ->getJsonFromArrayOfString,
-    ),
+    domain_name: paymentLinkConfig
+    ->getOptionString("domain_name")
+    ->Option.map(String.trim)
+    ->Option.filter(isNonEmptyString),
+    allowed_domains: paymentLinkConfig
+    ->getString("allowed_domains", "")
+    ->String.split(",")
+    ->Array.map(String.trim)
+    ->Array.filter(isNonEmptyString)
+    ->getNonEmptyArray
+    ->Option.map(getJsonFromArrayOfString),
   }
 
   paymentLinkDomainDict->setOptionDict(
@@ -715,9 +718,10 @@ let validatePaymentLinkDomainForm = (~values: JSON.t, ~fieldsToValidate) => {
     switch key {
     | DomainName
     | AllowedDomains =>
-      let fieldValue = getString(paymentLinkConfig, key->domainNameValidationFieldsMapper, "")
+      let fieldValue =
+        getString(paymentLinkConfig, key->domainNameValidationFieldsMapper, "")->String.trim
 
-      if !isValidField(fieldValue, getRegex(key)) {
+      if fieldValue->isNonEmptyString && !isValidField(fieldValue, getRegex(key)) {
         Dict.set(
           paymentLinkConfigDict,
           key->domainNameValidationFieldsMapper,
