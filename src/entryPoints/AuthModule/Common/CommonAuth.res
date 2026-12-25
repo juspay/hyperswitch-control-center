@@ -82,7 +82,7 @@ module Header = {
     let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
     let {isSignUpAllowed} = AuthModuleHooks.useAuthMethods()
     let form = ReactFinalForm.useForm()
-    let {email: isMagicLinkEnabled, signupDisabled} =
+    let {email: isMagicLinkEnabled, signupDisabled, isLiveMode} =
       HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
     let workspaceSignInText = AuthModuleHooks.useWorkspaceSignInText()
@@ -150,6 +150,7 @@ module Header = {
           <h1 id="card-header" className={heading.lg.semibold}> {cardHeaderText->React.string} </h1>
         </AddDataAttributes>
         {switch authType {
+        | LoginWithPassword | LoginWithEmail if signupDisabled && !isLiveMode => React.null
         | LoginWithPassword | LoginWithEmail =>
           signupDisabled
             ? <div className={`${body.md.regular} flex items-center gap-2`}>

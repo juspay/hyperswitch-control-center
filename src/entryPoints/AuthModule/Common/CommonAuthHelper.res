@@ -2,7 +2,7 @@ open Typography
 
 module AuthCardLayout = {
   @react.component
-  let make = (~children, ~logoVariant, ~iconUrl, ~childrenStyle="") => {
+  let make = (~children, ~logoVariant, ~iconUrl, ~childrenStyle="", ~belowCard=React.null) => {
     open FramerMotion.Motion
     let {branding} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
 
@@ -23,6 +23,7 @@ module AuthCardLayout = {
                 className={`bg-white w-full text-black border border-nd_gray-150 shadow-sm rounded-2xl p-10 ${childrenStyle}`}>
                 children
               </Div>
+              belowCard
               <RenderIf condition={!branding}>
                 <CommonAuth.TermsAndCondition textClass={`${body.sm.regular} text-nd_gray-500`} />
               </RenderIf>
