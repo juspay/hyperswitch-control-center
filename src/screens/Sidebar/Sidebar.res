@@ -638,7 +638,8 @@ let make = (
   let {email} = useCommonAuthInfo()->Option.getOr(defaultAuthInfo)
   let isInternalUser = roleId->HyperSwitchUtils.checkIsInternalUser
   let (exploredModules, unexploredModules) = useGetSidebarProductModules()
-  let {devModularityV2, devTheme} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {devModularityV2, devTheme, devDarkMode} =
+    HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let merchantList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.merchantListAtom)
   let (openItem, setOpenItem) = React.useState(_ => "")
   let expandedSections = [activeProduct->getProductDisplayName]
@@ -999,16 +1000,18 @@ let make = (
                             }}
                             text="Profile"
                           />
-                          <MenuOption
-                            onClick={_ => {
-                              panelProps["close"]()
-                              themeSetter(theme === Dark ? Light : Dark)
-                            }}
-                            text={theme === Dark ? "Light mode" : "Dark mode"}>
-                            <RenderIf condition={theme === Light}>
-                              <Icon name="betaTag" size=26 className="ml-2 w-26 h-26" />
-                            </RenderIf>
-                          </MenuOption>
+                          <RenderIf condition=devDarkMode>
+                            <MenuOption
+                              onClick={_ => {
+                                panelProps["close"]()
+                                themeSetter(theme === Dark ? Light : Dark)
+                              }}
+                              text={theme === Dark ? "Light mode" : "Dark mode"}>
+                              <RenderIf condition={theme === Light}>
+                                <Icon name="betaTag" size=26 className="ml-2 w-26 h-26" />
+                              </RenderIf>
+                            </MenuOption>
+                          </RenderIf>
                           <MenuOption
                             onClick={_ => {
                               handleLogout()->ignore
