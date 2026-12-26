@@ -1,7 +1,7 @@
 @react.component
 let make = () => {
   open HeadlessUI
-  <>
+  <div className="flex flex-col h-screen">
     <Transition
       \"as"="span"
       enter={"transition ease-out duration-300"}
@@ -23,6 +23,8 @@ let make = () => {
     <NoDataFound
       message="Hyperswitch Control Center is under maintenance will be back in an hour"
       renderType=LoadError
+      customCssClass="flex-1 flex flex-col m-6"
+      customBorderClass="flex-1 flex items-center justify-center pb-56"
     />
-  </>
+  </div>
 }

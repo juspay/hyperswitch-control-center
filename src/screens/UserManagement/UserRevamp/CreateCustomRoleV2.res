@@ -253,7 +253,8 @@ let make = () => {
         path=[{title: "Team management", link: `/users`}] currentPageTitle="Create Custom Role"
       />
     </div>
-    <div className={`h-4/5 bg-white relative overflow-y-scroll flex flex-col gap-10 mt-6`}>
+    <div
+      className={`h-4/5 bg-white relative overflow-y-scroll flex flex-col gap-10 mt-6 p-6 rounded-lg`}>
       <PageLoaderWrapper screenState>
         <Form
           key={`create-user-role-${(currentEntityType :> string)}`}
@@ -269,7 +270,9 @@ let make = () => {
             <PermissionTableWrapper permissionModules />
           </div>
           <div className="flex justify-end">
-            <FormRenderer.SubmitButton text="Create role" loadingText="Loading..." />
+            <FormRenderer.SubmitButton
+              text="Create role" loadingText="Loading..." buttonSize=Button.Large
+            />
           </div>
         </Form>
       </PageLoaderWrapper>

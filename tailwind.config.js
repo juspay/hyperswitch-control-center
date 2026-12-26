@@ -23,6 +23,25 @@ const toRgb = (hex) => {
 };
 
 const darkPalette = {
+  yellow: {
+    200: "#42381A",
+    300: "#584717",
+  },
+  orange: {
+    50: "#33231D",
+    100: "#2E2A1C",
+  },
+  nd_orange: {
+    50: "#33231D",
+    100: "#3A2A1F",
+    150: "#2B211C",
+    200: "#5D3217",
+  },
+  nd_yellow: {
+    50: "#312C1D",
+    100: "#2E2A1C",
+    200: "#CFA15E",
+  },
   nd_gray: {
     0: "#171A21",
     25: "#1B1F27",
@@ -90,6 +109,7 @@ const darkPalette = {
     150: "#16223A",
     200: "#1B2C4D",
     800: "#141C2B",
+    900: "#8DB4FF",
     background_blue: "#16223A",
     info_blue_background: "#1B1F27",
   },
@@ -117,6 +137,11 @@ const darkThemeVariables = {
   "--sidebar-primary": toRgb("#13161D"),
   "--sidebar-text-color": toRgb("#B4BBC8"),
   "--sidebar-text-color-primary": toRgb("#66A0FF"),
+  "--sidebar-secondary": "rgb(var(--nd_gray-0))",
+  "--card-selected-shadow": "0px 2px 12px 0px rgba(18, 114, 249, 0.18)",
+  "--focus-box-shadow": "0px 0px 0px 3px #1D3864",
+  "--sidebar-hover-color": "rgb(var(--nd_gray-50))",
+  "--sidebar-border-color": "rgb(var(--nd_gray-150))",
   "--btn-secondary-background-color": toRgb("#252A34"),
   "--btn-secondary-text-color": toRgb("#D5DAE3"),
   "--btn-secondary-hover-background-color": toRgb("#2E3440"),
@@ -145,6 +170,8 @@ const darkSpriteIcons = [
   })
   .map(([, id]) => id);
 
+const primaryShade = (lightness, saturation = "s") =>
+  `hsl(from rgb(var(--btn-primary-background-color)) h ${saturation} calc(${lightness}))`;
 const surface = (variable) => `rgb(var(--${variable}))`;
 
 const darkClassOverrides = [
@@ -377,11 +404,12 @@ const config = {
           "2px -2px 24px 0px rgba(0, 0, 0, 0.04), -2px 2px 24px 0px rgba(0, 0, 0, 0.02)",
         homePageBoxShadow: "0px 2px 16px 2px rgba(51, 51, 51, 0.16)",
         focusBoxShadow:
-          "0px 1px 2px 0px rgba(0, 0, 0, 0.05), 0px 0px 0px 4px rgba(232, 243, 255, 1)",
+          "var(--focus-box-shadow, 0px 1px 2px 0px rgba(0, 0, 0, 0.05), 0px 0px 0px 4px rgba(232, 243, 255, 1))",
         cardShadow: "0px 2px 2px 0px rgba(0, 0, 0, 0.04)",
         rightDrawerShadow:
           "0px 4px 6px 0px rgba(0,0,0,0.05) , 0px 10px 15px -3px rgba(16,24,40,0.1)",
-        cardSelectedShadow: "0px 3px 16px 3px rgba(190, 219, 255, 0.6)",
+        cardSelectedShadow:
+          "var(--card-selected-shadow, 0px 3px 16px 3px rgba(190, 219, 255, 0.6))",
       },
       fontSize: {
         base: "var(--base-font-size)",
@@ -418,9 +446,9 @@ const config = {
           primary: withOpacity("--sidebar-primary"),
           textColor: withOpacity("--sidebar-text-color"),
           textColorPrimary: withOpacity("--sidebar-text-color-primary"),
-          secondary: `hsl(from rgb(var(--sidebar-primary)) h s calc(l + 10) / 1)`, //color for dropdowns in sidebar
-          hoverColor: `hsl(from rgb(var(--sidebar-primary)) h s calc(l - 4) / 0.5)`,
-          borderColor: `hsl(from rgb(var(--sidebar-primary)) h s calc(l - 8) / 1)`,
+          secondary: `var(--sidebar-secondary, hsl(from rgb(var(--sidebar-primary)) h s calc(l + 10) / 1))`, //color for dropdowns in sidebar
+          hoverColor: `var(--sidebar-hover-color, hsl(from rgb(var(--sidebar-primary)) h s calc(l - 4) / 0.5))`,
+          borderColor: `var(--sidebar-border-color, hsl(from rgb(var(--sidebar-primary)) h s calc(l - 8) / 1))`,
         },
 
         background: {
@@ -835,7 +863,9 @@ const darkVariables = {};
 Object.entries(darkPalette).forEach(([palette, shades]) =>
   Object.entries(shades).forEach(([shade, darkHex]) => {
     const name = `--${palette}-${shade}`;
-    lightVariables[name] = toRgb(colors[palette][shade]);
+    lightVariables[name] = toRgb(
+      colors[palette][shade] ?? defaultColors[palette][shade],
+    );
     darkVariables[name] = toRgb(darkHex);
     colors[palette][shade] = withOpacity(name);
   }),
@@ -858,6 +888,19 @@ config.plugins.push(
       },
       "html.theme-dark body": {
         backgroundColor: "rgb(var(--colors-background))",
+      },
+      "html.theme-dark .theme-light-scope": {
+        ...lightVariables,
+        "--sidebar-secondary": "initial",
+        "--sidebar-hover-color": "initial",
+        "--sidebar-border-color": "initial",
+        "--card-selected-shadow": "initial",
+        "--focus-box-shadow": "initial",
+        colorScheme: "light",
+        color: "rgb(var(--nd_gray-800))",
+      },
+      "html.theme-dark .theme-light-scope svg": {
+        filter: "none",
       },
       ":where(html.theme-dark) :where(input, textarea, select)": {
         backgroundColor: "rgb(var(--nd_gray-0))",
@@ -887,9 +930,116 @@ config.plugins.push(
         .join(", ")]: {
         filter: "invert(1) hue-rotate(180deg)",
       },
+      "html.theme-dark .loadedTable th:first-child, html.theme-dark .loadedTable .tableHeader:first-child":
+        {
+          backgroundColor: `${surface("nd_gray-25")} !important`,
+        },
+      "html.theme-dark .loadedTable td:first-child": {
+        backgroundColor: `${surface("nd_gray-0")} !important`,
+      },
+      "html.theme-dark .loadedTable th:first-child::after, html.theme-dark .loadedTable td:first-child::after":
+        {
+          background: surface("nd_gray-150"),
+        },
+      'html.theme-dark pre[style*="background: none"]:has(> code[class^="language-"])':
+        {
+          filter: "invert(1) hue-rotate(180deg)",
+        },
+      "html.theme-dark .h-8.w-8.rounded-full.bg-white": {
+        backgroundColor: surface("nd_gray-0"),
+      },
+      "html.theme-dark .h-8.w-8.rounded-full.bg-black": {
+        backgroundColor: surface("nd_gray-800"),
+        borderColor: surface("nd_gray-800"),
+      },
+      "html.theme-dark .h-8.w-8.rounded-full.bg-black .text-white": {
+        color: surface("nd_gray-0"),
+      },
+      "html.theme-dark .h-8.w-8.rounded-full.border-black": {
+        borderColor: surface("nd_gray-800"),
+      },
+      "html.theme-dark .highcharts-text-outline": {
+        stroke: "transparent !important",
+        fill: "transparent !important",
+      },
+      'html.theme-dark .highcharts-link[fill="#E4EFFF" i]': {
+        fill: "rgba(145, 183, 238, 0.35)",
+        fillOpacity: "1",
+      },
+      'html.theme-dark .highcharts-link[fill="#F7E0E0" i]': {
+        fill: "rgba(236, 98, 98, 0.3)",
+        fillOpacity: "1",
+      },
+      "html.theme-dark .highcharts-bar-series .highcharts-point, html.theme-dark .highcharts-column-series .highcharts-point, html.theme-dark .highcharts-pie-series .highcharts-point":
+        {
+          stroke: surface("nd_gray-0"),
+        },
+      "html.theme-dark .rounded-full.bg-white:has(> [data-icon])": {
+        backgroundColor: surface("nd_gray-0"),
+        borderColor: surface("nd_gray-200"),
+        color: surface("nd_gray-700"),
+      },
+      "html.theme-dark .secondary-gradient-button:disabled": {
+        backgroundImage: "none",
+        backgroundColor: surface("nd_gray-50"),
+        boxShadow: `0px 0px 0px 1px ${surface("nd_gray-150")}`,
+        color: surface("nd_gray-400"),
+      },
+      'html.theme-dark [data-radio="false"] rect:first-of-type': {
+        fill: surface("nd_gray-0"),
+      },
+      'html.theme-dark [data-radio="false"] rect + rect': {
+        stroke: surface("nd_gray-300"),
+      },
+      "html.theme-dark .group\\/inlineHover.bg-white": {
+        backgroundColor: "transparent",
+      },
+      "::view-transition-old(root), ::view-transition-new(root)": {
+        animation: "none",
+        mixBlendMode: "normal",
+      },
+      'html.theme-dark img[src$="/notfound.svg"]': {
+        filter: "invert(1)",
+      },
+      "html.theme-dark mark": {
+        backgroundColor: "#E6C229",
+        color: surface("nd_gray-0"),
+        opacity: "0.85",
+      },
       "html.theme-dark .highcharts-background": {
         fill: "transparent !important",
       },
+      'html.theme-dark input[class^="sc-"]:focus, html.theme-dark textarea[class^="sc-"]:focus':
+        {
+          backgroundColor: surface("nd_gray-0"),
+          boxShadow: "0px 0px 0px 3px #1D3864",
+        },
+      'html.theme-dark input[class^="sc-"]:-webkit-autofill:focus': {
+        boxShadow: `${surface("nd_gray-0")} 0px 0px 0px 1000px inset !important`,
+      },
+      "html.theme-dark .primary-gradient-button:not(:active)": {
+        boxShadow: "none",
+        backgroundImage: `linear-gradient(180deg, ${primaryShade("l - 7")} -5%, rgb(var(--btn-primary-background-color)) 107.5%), linear-gradient(${primaryShade("l - 7")}, ${primaryShade("l - 7")})`,
+      },
+      "html.theme-dark .primary-gradient-button:hover:not(:active)": {
+        boxShadow: "none",
+        backgroundImage: `linear-gradient(180deg, ${primaryShade("l - 7")} -5%, ${primaryShade("l - 7")} 107.5%), linear-gradient(${primaryShade("l - 3")}, ${primaryShade("l - 3")})`,
+      },
+      "html.theme-dark .primary-gradient-button:focus-visible": {
+        boxShadow: `0px 0px 0px 3px ${primaryShade("25%", "calc(s * 0.6)")}`,
+      },
+      "html.theme-dark .bg-button-primary-bg.opacity-60": {
+        opacity: "1",
+        backgroundColor:
+          "hsl(from rgb(var(--btn-primary-background-color)) h calc(s * 0.6) 25%)",
+        backgroundImage: "none",
+        boxShadow: "none",
+        color: "hsl(from rgb(var(--btn-primary-background-color)) h s 75%)",
+      },
+      'html.theme-dark img[src$="/juspayHyperswitchLogoIconWithText.svg"], html.theme-dark img[src$="/juspay-logo-light.svg"]':
+        {
+          filter: "invert(1) hue-rotate(180deg)",
+        },
     });
   }),
 );

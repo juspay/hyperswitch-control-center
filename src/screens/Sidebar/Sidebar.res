@@ -27,7 +27,7 @@ module MenuOption = {
       globalUIConfig: {sidebarColor: {backgroundColor, secondaryTextColor, hoverColor}},
     } = React.useContext(ThemeProvider.themeContext)
     <button
-      className={`px-4 py-3 flex ${body.md.regular} w-full ${secondaryTextColor} cursor-pointer ${backgroundColor.sidebarSecondary} ${hoverColor} bg-sidebar-hoverColor`}
+      className={`px-4 py-3 flex items-center ${body.md.regular} w-full ${secondaryTextColor} cursor-pointer ${backgroundColor.sidebarSecondary} ${hoverColor} bg-sidebar-hoverColor`}
       ?onClick>
       {switch text {
       | Some(str) => React.string(str)
@@ -1004,8 +1004,11 @@ let make = (
                               panelProps["close"]()
                               themeSetter(theme === Dark ? Light : Dark)
                             }}
-                            text={theme === Dark ? "Light mode" : "Dark mode (Beta)"}
-                          />
+                            text={theme === Dark ? "Light mode" : "Dark mode"}>
+                            <RenderIf condition={theme === Light}>
+                              <Icon name="betaTag" size=26 className="ml-2 w-26 h-26" />
+                            </RenderIf>
+                          </MenuOption>
                           <MenuOption
                             onClick={_ => {
                               handleLogout()->ignore

@@ -92,7 +92,7 @@ module Insights = {
         {"Crunching the latest data…"->React.string}
       </p>}>
       <RenderIf condition={data.queryData->Array.length > 0}>
-        <div className="mt-6 border rounded-lg p-4">
+        <div className="mt-6 border rounded-lg p-4 bg-white">
           <p className="text-base uppercase font-medium text-nd_gray-800">
             {"Insights"->React.string}
           </p>
@@ -115,7 +115,7 @@ module Insights = {
 
               <div
                 key={index->Int.toString}
-                className={`flex bg-white ${borderClass} items-center justify-between`}>
+                className={`flex ${borderClass} items-center justify-between`}>
                 <div
                   className="py-4 font-medium text-gray-900 whitespace-pre-wrap flex items-center">
                   <span

@@ -13,6 +13,11 @@ let make = (
 ) => {
   let prefix = LogicUtils.useUrlPrefix()
   let isMobileView = MatchMedia.useMobileChecker()
+  let {theme} = React.useContext(ThemeProvider.themeContext)
+  let loadErrorImage = switch theme {
+  | Dark => "/icons/LoadErrorDark.svg"
+  | Light => "/icons/LoadError.svg"
+  }
   let marginPaddingClass = {
     let marginPaddingClass = switch renderType {
     | Painting => "mt-16 p-16"
@@ -93,7 +98,7 @@ let make = (
         | LoadError =>
           <div className=containerClass>
             <div className="mb-8 mt-8 max-w-full h-auto">
-              <img alt="load-error" src={`/icons/LoadError.svg`} />
+              <img alt="load-error" src=loadErrorImage />
             </div>
             <div className="px-3 text-base"> {React.string(message)} </div>
             <div>

@@ -905,7 +905,6 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
         ~closeAccordionFn as _,
       ) =>
         <ShowOrderDetails
-          sectionTitle="Fraud & risk management (FRM)"
           data=orderData
           getHeading=OrderEntity.getHeadingForOtherDetails
           getCell=OrderEntity.getCellForOtherDetails

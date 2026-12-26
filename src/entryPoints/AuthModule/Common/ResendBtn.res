@@ -23,7 +23,7 @@ let make = (~callBackFun) => {
     {"Didn't receive the mail? "->React.string}
     <span
       className={isDisabled
-        ? `${body.md.semibold} text-nd_gray-400 cursor-not-allowed`
+        ? `${body.md.semibold} text-primary opacity-50 cursor-not-allowed`
         : `${body.md.semibold} text-primary cursor-pointer`}
       onClick={_ => {
         if !isDisabled {

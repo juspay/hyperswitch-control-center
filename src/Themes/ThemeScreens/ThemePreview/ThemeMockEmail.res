@@ -10,7 +10,8 @@ let make = (~emailLogoUrl: option<string>=?) => {
   let formValues = formState.values->LogicUtils.getDictFromJsonObject
   let emailConfig = getEmailFormValues(~formValues)
 
-  <div className="rounded-lg overflow-hidden w-full h-3/4 shadow-xl p-4 bg-nd_gray-50 ">
+  <div
+    className="theme-light-scope rounded-lg overflow-hidden w-full h-3/4 shadow-xl p-4 bg-nd_gray-50 ">
     <div
       className="flex flex-col items-center justify-center text-center h-full py-6"
       style={ReactDOM.Style.make(~backgroundColor=emailConfig.background_color, ())}>
