@@ -102,7 +102,16 @@ const darkPalette = {
     200: "#24406E",
   },
   green: {
+    50: "#16251E",
+    100: "#142F27",
     200: "#123D2B",
+  },
+  red: {
+    100: "#321C24",
+    200: "#451E25",
+  },
+  purple: {
+    100: "#291F3C",
   },
   blue: {
     100: "#1F232C",
@@ -182,6 +191,7 @@ const darkClassOverrides = [
     `${surface("nd_gray-0")} !important`,
   ],
   ["bg-[#F6F6F6]", "backgroundColor", surface("nd_gray-50")],
+  ["bg-jp-gray-test_credentials_bg", "backgroundColor", surface("nd_gray-25")],
   ["bg-grey-700", "backgroundColor", "rgba(0, 0, 0, var(--tw-bg-opacity, 1))"],
   ["text-black", "color", surface("nd_gray-800")],
   ["text-[#0E0E0E]", "color", surface("nd_gray-800")],
@@ -860,7 +870,8 @@ const colors = config.theme.extend.colors;
 colors.gray = { ...defaultColors.gray };
 const lightVariables = {};
 const darkVariables = {};
-Object.entries(darkPalette).forEach(([palette, shades]) =>
+Object.entries(darkPalette).forEach(([palette, shades]) => {
+  colors[palette] = colors[palette] ?? { ...defaultColors[palette] };
   Object.entries(shades).forEach(([shade, darkHex]) => {
     const name = `--${palette}-${shade}`;
     lightVariables[name] = toRgb(
@@ -868,8 +879,8 @@ Object.entries(darkPalette).forEach(([palette, shades]) =>
     );
     darkVariables[name] = toRgb(darkHex);
     colors[palette][shade] = withOpacity(name);
-  }),
-);
+  });
+});
 Object.entries(darkFlatColors).forEach(([color, darkHex]) => {
   const name = `--${color}`;
   lightVariables[name] = toRgb(colors[color]);
@@ -1000,6 +1011,14 @@ config.plugins.push(
       },
       'html.theme-dark img[src$="/notfound.svg"]': {
         filter: "invert(1)",
+      },
+      "html.theme-dark .rounded-l-xl.bg-nd_gray-700": {
+        backgroundColor: surface("nd_gray-150"),
+        border: `1px solid ${surface("nd_gray-200")}`,
+        borderRight: "none",
+      },
+      "html.theme-dark .rounded-l-xl.bg-nd_gray-700:hover": {
+        backgroundColor: surface("nd_gray-200"),
       },
       "html.theme-dark mark": {
         backgroundColor: "#E6C229",

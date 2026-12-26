@@ -144,7 +144,7 @@ module AttemptsHistory = {
     let nextAttemptLabel =
       totalAttempts == 0 ? "Initial Attempt" : `Retry ${totalAttempts->Int.toString}`
 
-    <div className="bg-white p-1">
+    <div className="bg-white px-4 pt-4 pb-6 rounded-lg">
       <div className={`${heading.md.semibold} text-nd_gray-900 mb-6`}>
         {"Attempts History"->React.string}
       </div>
