@@ -197,6 +197,27 @@ export const payoutConnectorConfig: Record<string, ConnectorConfig> = {
     },
   },
 
+  eron: {
+    label: "eron",
+    fields: {
+      default: "test_value",
+      overrides: {
+        "Enter Connector label": "eron_default",
+      },
+      fieldLabels: [
+        "Cashouts Login *",
+        "Cashouts Pass *",
+        "Payload Signature Secret *",
+      ],
+    },
+    paymentSections: {
+      BankTransfer: {
+        label: "Bank Transfer",
+        methods: ["tes"],
+      },
+    },
+  },
+
   envoy: {
     label: "envoy",
     fields: {
