@@ -590,3 +590,17 @@ module RuleMetricCard = {
     </Card>
   }
 }
+
+module RuleDetailsTabs = {
+  @react.component
+  let make = (~rule: alertRule) => {
+    let tabs: array<Tabs.tab> = [
+      {title: "Actions", renderContent: () => <AlertActions ruleId=rule.id />},
+      {title: "Occurrences", renderContent: () => <AlertOccurrences ruleId=rule.id />},
+    ]
+
+    <AlertsHelper.Card>
+      <Tabs tabs variant=Underline size=Md />
+    </AlertsHelper.Card>
+  }
+}
