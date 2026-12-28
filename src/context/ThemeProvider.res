@@ -6,6 +6,12 @@ let defaultSetter = _ => ()
 
 let themeStorageKey = "dashboard-theme"
 
+let themeToString = theme =>
+  switch theme {
+  | Dark => "dark"
+  | Light => "light"
+  }
+
 type themeType = LightTheme
 
 type x = {theme: string}
@@ -123,13 +129,10 @@ let make = (~children) => {
     }
   }
 
-  let startThemeTransition = ThemeUtils.useCircularThemeTransition()
+  let startThemeTransition = ThemeUtils.useThemeTransition()
 
   let setTheme = React.useCallback(value => {
-    let themeValue = switch value {
-    | Dark => "dark"
-    | Light => "light"
-    }
+    let themeValue = value->themeToString
     startThemeTransition(() => {
       CookieStorage.setCookieVal(`${themeStorageKey}=${themeValue};path=/;max-age=31536000`)
       setThemeBase(_ => value)

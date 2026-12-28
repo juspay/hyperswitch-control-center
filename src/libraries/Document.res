@@ -29,11 +29,9 @@ module Fullscreen = {
 }
 
 module ViewTransition = {
-  type t = {ready: promise<unit>}
-
   @get
   external getStart: Dom.document => Nullable.t<unit => unit> = "startViewTransition"
-  @send external start: (Dom.document, unit => unit) => t = "startViewTransition"
+  @send external start: (Dom.document, unit => unit) => unit = "startViewTransition"
 
   let isSupported = () => Webapi.Dom.document->getStart->Nullable.toOption->Option.isSome
 }

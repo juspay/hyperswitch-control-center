@@ -354,10 +354,6 @@ const withDarkTheme = (config, withOpacity) => {
         "html.theme-dark .group\\/inlineHover.bg-white": {
           backgroundColor: "transparent",
         },
-        "::view-transition-old(root), ::view-transition-new(root)": {
-          animation: "none",
-          mixBlendMode: "normal",
-        },
         'html.theme-dark img[src$="/notfound.svg"]': {
           filter: "invert(1)",
         },

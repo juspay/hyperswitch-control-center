@@ -57,6 +57,7 @@ let useSendEvent = () => {
   }
 
   let environment = GlobalVars.hostType->getEnvironment
+  let theme = ThemeProvider.useTheme()->ThemeProvider.themeToString
 
   let url = RescriptReactRouter.useUrl()
 
@@ -105,6 +106,7 @@ let useSendEvent = () => {
         "$browser_version": browserVersion,
         "$current_url": getSanitizedUrl(),
         "mp_country_code": country,
+        "theme": theme,
       },
     }
 
@@ -140,6 +142,7 @@ let usePageView = () => {
   ).getResolvedUserInfo()
 
   let environment = GlobalVars.hostType->getEnvironment
+  let theme = ThemeProvider.useTheme()->ThemeProvider.themeToString
   let {clientCountry, browserName, browserVersion} = HSwitchUtils.getBrowserDetails()
   let country = clientCountry.isoAlpha2->CountryUtils.getCountryCodeStringFromVariant
   let dashboardVersion = switch version {
@@ -173,6 +176,7 @@ let usePageView = () => {
         "$browser_version": browserVersion,
         "$current_url": getSanitizedUrl(),
         "mp_country_code": country,
+        "theme": theme,
         "page": path,
       },
     }

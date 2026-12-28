@@ -633,6 +633,7 @@ let make = (
   )
   let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
   let handleLogout = APIUtils.useHandleLogout(~eventName="user_signout_manual")
+  let mixpanelEvent = MixpanelHook.useSendEvent()
   let isMobileView = MatchMedia.useMobileChecker()
   let sideBarRef = React.useRef(Nullable.null)
   let {email} = useCommonAuthInfo()->Option.getOr(defaultAuthInfo)
@@ -1003,8 +1004,12 @@ let make = (
                           <RenderIf condition=devDarkMode>
                             <MenuOption
                               onClick={_ => {
+                                let nextTheme: ThemeProvider.theme = theme === Dark ? Light : Dark
                                 panelProps["close"]()
-                                themeSetter(theme === Dark ? Light : Dark)
+                                mixpanelEvent(
+                                  ~eventName=`switch_to_${nextTheme->ThemeProvider.themeToString}_mode`,
+                                )
+                                themeSetter(nextTheme)
                               }}
                               text={theme === Dark ? "Light mode" : "Dark mode"}>
                               <RenderIf condition={theme === Light}>
