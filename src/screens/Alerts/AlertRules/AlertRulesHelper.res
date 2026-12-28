@@ -34,7 +34,7 @@ let intervalField = FormRenderer.makeFieldInfo(
 let statusField = FormRenderer.makeFieldInfo(
   ~label="Active",
   ~name="is_active",
-  ~customInput=InputFields.switchInput(~isDisabled=false, ~boolCustomClass="rounded-lg"),
+  ~customInput=InputFields.switchInput(~isDisabled=false),
 )
 
 module DatasourceTabs = {

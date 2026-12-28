@@ -8,7 +8,7 @@ let isPickerOpeningClick = (ev: ReactEvent.Mouse.t) => {
   ->Identity.genericObjectToDomElement
   ->Element.closest(`[aria-haspopup="dialog"]`)
   ->Option.filter(trigger => container->Element.contains(~child=trigger))
-  ->Option.mapOr(false, trigger =>
+  ->LogicUtils.mapOptionOrDefault(false, trigger =>
     trigger->Element.getAttribute("aria-expanded") == Some("false") &&
       trigger->Element.getAttribute("aria-disabled") != Some("true")
   )
