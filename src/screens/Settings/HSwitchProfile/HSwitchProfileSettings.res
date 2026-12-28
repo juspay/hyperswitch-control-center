@@ -263,7 +263,7 @@ let make = () => {
     UserInfoProvider.defaultContext,
   ).getResolvedUserInfo()
 
-  <div className="flex flex-col overflow-scroll gap-8">
+  <div className="flex flex-col flex-1 overflow-scroll gap-8">
     <PageUtils.PageHeading title="Profile" subTitle="Manage your profile settings here" />
     <div className="flex flex-col flex-wrap  gap-12">
       <BasicDetailsSection />
@@ -271,5 +271,10 @@ let make = () => {
         <TwoFactorAuthenticationDetails />
       </RenderIf>
     </div>
+    <RenderIf condition={GlobalVars.appVersion->LogicUtils.isNonEmptyString}>
+      <p className={`mt-auto text-center ${Typography.body.sm.regular} text-nd_gray-400`}>
+        {`Version ${GlobalVars.appVersion}`->React.string}
+      </p>
+    </RenderIf>
   </div>
 }
