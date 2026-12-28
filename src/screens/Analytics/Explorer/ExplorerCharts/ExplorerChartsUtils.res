@@ -6,8 +6,6 @@ open ExplorerData
 open ExplorerDescriptions
 open NewAnalyticsUtils
 
-external nullablePoints: array<Nullable.t<float>> => array<float> = "%identity"
-
 let mutedColor = "#CACFD8"
 let previousPeriodName = "Previous period"
 
@@ -170,7 +168,7 @@ let mixTooltipFormatter = (
 let getLineSeries = (~name, ~points, ~color): LineGraphTypes.dataObj => {
   showInLegend: true,
   name,
-  data: points->nullablePoints,
+  data: points->Identity.arrayOfNullableFloatToArrayOfFloat,
   color,
 }
 

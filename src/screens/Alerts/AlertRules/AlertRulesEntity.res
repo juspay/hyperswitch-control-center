@@ -60,7 +60,7 @@ let getCell = (rule: alertRule, colType): Table.cell =>
       CustomCell(<div className="whitespace-nowrap"> {datasource->React.string} </div>, datasource)
     }
   | Region => Text(rule.region)
-  | Interval => Text(`${rule.intervalSeconds->Int.toString}s`)
+  | Interval => Text(rule.intervalSeconds->getSecondsText)
   | NextRunAt => rule.nextRunAt->dateCell
   | LastModifiedAt => rule.lastModifiedAt->dateCell
   }
@@ -72,4 +72,7 @@ let alertRulesEntity = EntityType.makeEntity(
   ~getHeading,
   ~getCell,
   ~dataKey="",
+  ~getShowLink={
+    rule => GlobalVars.appendDashboardPath(~url=rule.id->getRulePath)
+  },
 )

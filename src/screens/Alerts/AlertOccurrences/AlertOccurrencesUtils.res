@@ -97,8 +97,3 @@ let getOccurrencesListBody = (~ruleId, ~sortBy, ~direction) => {
     ("cursor_payload", cursorPayload->Identity.genericTypeToJson),
   ]->getJsonFromArrayOfJson
 }
-
-let formatMetricValue = value =>
-  value->mapOptionOrDefault("-", value =>
-    value->Float.toFixedWithPrecision(~digits=2)->removeTrailingZero
-  )
