@@ -6,15 +6,6 @@ let defaultSetter = _ => ()
 
 let themeStorageKey = "dashboard-theme"
 
-@module("react-dom") external flushSync: (unit => unit) => unit = "flushSync"
-@get
-external getStartViewTransition: Dom.document => Nullable.t<unit => unit> = "startViewTransition"
-type viewTransition = {ready: promise<unit>}
-type pointerPosition = {clientX: float, clientY: float}
-@send
-external startViewTransition: (Dom.document, unit => unit) => viewTransition = "startViewTransition"
-@send external animate: (Dom.element, JSON.t, JSON.t) => unit = "animate"
-
 type themeType = LightTheme
 
 type x = {theme: string}
@@ -132,58 +123,18 @@ let make = (~children) => {
     }
   }
 
-  let lastPointer = React.useRef({clientX: 0., clientY: 0.})
-
-  React.useEffect(() => {
-    let handler = (ev: pointerPosition) =>
-      lastPointer.current = {clientX: ev.clientX, clientY: ev.clientY}
-    Window.addEventListener("pointerdown", handler)
-    Some(() => Window.removeEventListener("pointerdown", handler))
-  }, [])
+  let startThemeTransition = ThemeUtils.useCircularThemeTransition()
 
   let setTheme = React.useCallback(value => {
     let themeValue = switch value {
     | Dark => "dark"
     | Light => "light"
     }
-    let applyTheme = () => {
+    startThemeTransition(() => {
       CookieStorage.setCookieVal(`${themeStorageKey}=${themeValue};path=/;max-age=31536000`)
-      flushSync(() => setThemeBase(_ => value))
-    }
-    switch Webapi.Dom.document->getStartViewTransition->Nullable.toOption {
-    | Some(_) => {
-        let {clientX, clientY} = lastPointer.current
-        let width = Webapi.Dom.window->Webapi.Dom.Window.innerWidth->Int.toFloat
-        let height = Webapi.Dom.window->Webapi.Dom.Window.innerHeight->Int.toFloat
-        let radius = Math.hypot(
-          Math.max(clientX, width -. clientX),
-          Math.max(clientY, height -. clientY),
-        )
-        let origin = `at ${clientX->Float.toString}px ${clientY->Float.toString}px`
-        let transition = Webapi.Dom.document->startViewTransition(applyTheme)
-        transition.ready
-        ->Promise.thenResolve(() =>
-          Webapi.Dom.document
-          ->Webapi.Dom.Document.documentElement
-          ->animate(
-            {
-              "clipPath": [
-                `circle(0px ${origin})`,
-                `circle(${radius->Float.toString}px ${origin})`,
-              ],
-            }->Identity.genericObjectOrRecordToJson,
-            {
-              "duration": 450,
-              "easing": "ease-in-out",
-              "pseudoElement": "::view-transition-new(root)",
-            }->Identity.genericObjectOrRecordToJson,
-          )
-        )
-        ->ignore
-      }
-    | None => applyTheme()
-    }
-  }, [setThemeBase])
+      setThemeBase(_ => value)
+    })
+  }, (setThemeBase, startThemeTransition))
 
   React.useLayoutEffect(() => {
     Webapi.Dom.document

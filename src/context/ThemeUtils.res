@@ -142,3 +142,50 @@ let parseThemeJson = (
     },
   }
 }
+
+@module("react-dom") external flushSync: (unit => unit) => unit = "flushSync"
+
+type pointerPosition = {clientX: float, clientY: float}
+
+let useCircularThemeTransition = () => {
+  let lastPointer = React.useRef({clientX: 0., clientY: 0.})
+
+  React.useEffect(() => {
+    let handler = (ev: pointerPosition) =>
+      lastPointer.current = {clientX: ev.clientX, clientY: ev.clientY}
+    Window.addEventListener("pointerdown", handler)
+    Some(() => Window.removeEventListener("pointerdown", handler))
+  }, [])
+
+  React.useCallback(applyTheme => {
+    let apply = () => flushSync(applyTheme)
+    if Document.ViewTransition.isSupported() {
+      let {clientX, clientY} = lastPointer.current
+      let width = Window.innerWidth->Int.toFloat
+      let height = Window.innerHeight->Int.toFloat
+      let radius = Math.hypot(
+        Math.max(clientX, width -. clientX),
+        Math.max(clientY, height -. clientY),
+      )
+      let origin = `at ${clientX->Float.toString}px ${clientY->Float.toString}px`
+      let transition = Webapi.Dom.document->Document.ViewTransition.start(apply)
+      transition.ready
+      ->Promise.thenResolve(() =>
+        Webapi.Dom.document
+        ->Webapi.Dom.Document.documentElement
+        ->Webapi.Dom.Element.animate(
+          {"clipPath": [`circle(0px ${origin})`, `circle(${radius->Float.toString}px ${origin})`]},
+          {
+            "duration": 450,
+            "easing": "ease-in-out",
+            "pseudoElement": "::view-transition-new(root)",
+          },
+        )
+        ->ignore
+      )
+      ->ignore
+    } else {
+      apply()
+    }
+  }, [])
+}
