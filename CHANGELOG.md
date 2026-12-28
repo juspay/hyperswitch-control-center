@@ -3,6 +3,55 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.25.0
+
+### Features
+
+- **alerts:** Add create alert rule form ([#5870](https://github.com/juspay/hyperswitch-control-center/pull/5870)) ([`93c0b7c`](https://github.com/juspay/hyperswitch-control-center/commit/93c0b7c801b406e5b69433a9c70af4fbaaef6096))
+
+**Full Changelog:** [`2026.12.24.0...2026.12.25.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.24.0...2026.12.25.0)
+
+- - -
+
+## 2026.12.24.0
+
+### Bug Fixes
+
+- Validate deep link redirect path and theme asset URLs ([#5890](https://github.com/juspay/hyperswitch-control-center/pull/5890)) ([`8436ff0`](https://github.com/juspay/hyperswitch-control-center/commit/8436ff086d75a9dbd949c3c471a27bab62d204c4))
+
+### Miscellaneous Tasks
+
+- **auth:** Remove unused playground login flow ([#5885](https://github.com/juspay/hyperswitch-control-center/pull/5885)) ([`69a2b34`](https://github.com/juspay/hyperswitch-control-center/commit/69a2b34d50d801aef10bf3409c1f915430a70ea8))
+
+**Full Changelog:** [`2026.12.23.1...2026.12.24.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.23.1...2026.12.24.0)
+
+- - -
+
+## 2026.12.23.1
+
+### Miscellaneous Tasks
+
+- **deps:** Bump papaparse to 5.7.2 ([#5888](https://github.com/juspay/hyperswitch-control-center/pull/5888)) ([`acfbcad`](https://github.com/juspay/hyperswitch-control-center/commit/acfbcada0ab002ebfd50619f3e2ae435ff8bedea))
+
+**Full Changelog:** [`2026.12.23.0...2026.12.23.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.23.0...2026.12.23.1)
+
+- - -
+
+## 2026.12.23.0
+
+### Bug Fixes
+
+- **date-picker:** Validate typed dates and times in the blend date range picker ([#5874](https://github.com/juspay/hyperswitch-control-center/pull/5874)) ([`fbf29e8`](https://github.com/juspay/hyperswitch-control-center/commit/fbf29e8e315b1bf77b5386eb098d21cf5b580f27))
+- **payments:** Hide expand date range button on advanced search with no results ([#5882](https://github.com/juspay/hyperswitch-control-center/pull/5882)) ([`fe443aa`](https://github.com/juspay/hyperswitch-control-center/commit/fe443aa91db78081f0f3c6e84381502bea140315))
+
+### Refactors
+
+- **connectors:** Retire verification, automatic PayPal onboarding and sample data controls ([#5876](https://github.com/juspay/hyperswitch-control-center/pull/5876)) ([`914fcd1`](https://github.com/juspay/hyperswitch-control-center/commit/914fcd14a58304d6ada27d09dfa582bc3e5f5031))
+
+**Full Changelog:** [`2026.12.21.0...2026.12.23.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.21.0...2026.12.23.0)
+
+- - -
+
 ## 2026.12.21.0
 
 ### Features

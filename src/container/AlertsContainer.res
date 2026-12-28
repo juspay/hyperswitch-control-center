@@ -18,9 +18,26 @@ let make = () => {
         />
       </FilterContext>
     </AccessControl>
-  | list{"alerts-rules"} =>
+  | list{"alerts-rules", ...remainingPath} =>
     <AccessControl isEnabled={devAlerts && devAlertRules} authorization=alertsViewAccess>
-      <AlertRules />
+      <EntityScaffold
+        entityName="AlertRules"
+        remainingPath
+        access=alertsViewAccess
+        renderList={() => <AlertRules />}
+        renderNewForm={() => <CreateAlertRule />}
+        renderShow={(_, _) => <NotFoundPage />}
+      />
+    </AccessControl>
+  | list{"alerts-occurrences", ...remainingPath} =>
+    <AccessControl isEnabled={devAlerts && devAlertRules} authorization=alertsViewAccess>
+      <EntityScaffold
+        entityName="AlertOccurrences"
+        remainingPath
+        access=alertsViewAccess
+        renderList={() => <AlertOccurrences />}
+        renderShow={(_, _) => <NotFoundPage />}
+      />
     </AccessControl>
   | list{"unauthorized"} => <UnauthorizedPage />
   | _ => <NotFoundPage />

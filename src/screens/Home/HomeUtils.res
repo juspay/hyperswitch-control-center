@@ -69,35 +69,16 @@ module MerchantAuthInfo = {
 module CheckoutCard = {
   @react.component
   let make = () => {
-    let showPopUp = PopUpState.useShowPopUp()
     let mixpanelEvent = MixpanelHook.useSendEvent()
-    let handleLogout = APIUtils.useHandleLogout()
     let {userHasAccess, hasAllGroupsAccess} = GroupACLHooks.useUserGroupACLHook()
-    let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
 
     let connectorList = ConnectorListInterface.useFilteredConnectorList()
 
     let isConfigureConnector = connectorList->Array.length > 0
 
     let handleOnClick = _ => {
-      if isPlayground {
-        showPopUp({
-          popUpType: (Warning, WithIcon),
-          heading: "Sign Up to Access All Features!",
-          description: {
-            "To unlock the full potential and experience the complete range of capabilities, simply sign up today. Join our community of explorers and gain access to an enhanced world of possibilities."->React.string
-          },
-          handleConfirm: {
-            text: "Sign up Now",
-            onClick: {
-              _ => handleLogout()->ignore
-            },
-          },
-        })
-      } else {
-        mixpanelEvent(~eventName=`try_test_payment`)
-        RescriptReactRouter.push(GlobalVars.appendDashboardPath(~url="/sdk"))
-      }
+      mixpanelEvent(~eventName=`try_test_payment`)
+      RescriptReactRouter.push(GlobalVars.appendDashboardPath(~url="/sdk"))
     }
 
     let (title, description) = isConfigureConnector
