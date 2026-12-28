@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.25.0
+
+### Features
+
+- **alerts:** Add create alert rule form ([#5870](https://github.com/juspay/hyperswitch-control-center/pull/5870)) ([`93c0b7c`](https://github.com/juspay/hyperswitch-control-center/commit/93c0b7c801b406e5b69433a9c70af4fbaaef6096))
+
+**Full Changelog:** [`2026.12.24.0...2026.12.25.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.24.0...2026.12.25.0)
+
+- - -
+
 ## 2026.12.24.0
 
 ### Bug Fixes
