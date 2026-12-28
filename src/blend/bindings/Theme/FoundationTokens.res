@@ -44,9 +44,11 @@ let darkFoundationTokens: foundationThemeType = {
     colors->Dict.set(family, palette->JSON.Encode.object)
   })
   tokens->Dict.set("colors", colors->JSON.Encode.object)
+  let focusRing = family =>
+    `0px 0px 0px 3px ${colors->getDictfromDict(family)->getString("200", "")}`->JSON.Encode.string
   let shadows = tokens->getDictfromDict("shadows")->Dict.copy
-  shadows->Dict.set("focusPrimary", "0px 0px 0px 3px #1D3864"->JSON.Encode.string)
-  shadows->Dict.set("focusError", "0px 0px 0px 3px #5B1F27"->JSON.Encode.string)
+  shadows->Dict.set("focusPrimary", focusRing("primary"))
+  shadows->Dict.set("focusError", focusRing("red"))
   tokens->Dict.set("shadows", shadows->JSON.Encode.object)
   tokens->JSON.Encode.object->Identity.jsonToAnyType
 }

@@ -128,18 +128,28 @@ const darkFlatColors = {
 };
 
 const darkThemeVariables = {
-  "--colors-background": toRgb("#0F1117"),
+  "--colors-background": toRgb(darkFlatColors.hyperswitch_background),
   "--sidebar-primary": toRgb("#13161D"),
   "--sidebar-text-color": toRgb("#B4BBC8"),
   "--sidebar-text-color-primary": toRgb("#66A0FF"),
-  "--sidebar-secondary": "rgb(var(--nd_gray-0))",
-  "--card-selected-shadow": "0px 2px 12px 0px rgba(18, 114, 249, 0.18)",
-  "--focus-box-shadow": "0px 0px 0px 3px #1D3864",
-  "--sidebar-hover-color": "rgb(var(--nd_gray-50))",
-  "--sidebar-border-color": "rgb(var(--nd_gray-150))",
   "--btn-secondary-background-color": toRgb("#252A34"),
   "--btn-secondary-text-color": toRgb("#D5DAE3"),
   "--btn-secondary-hover-background-color": toRgb("#2E3440"),
+};
+
+const darkFallbackTokens = {
+  boxShadow: {
+    focusBoxShadow: ["--focus-box-shadow", "0px 0px 0px 3px #1D3864"],
+    cardSelectedShadow: [
+      "--card-selected-shadow",
+      "0px 2px 12px 0px rgba(18, 114, 249, 0.18)",
+    ],
+  },
+  "colors.sidebar": {
+    secondary: ["--sidebar-secondary", "rgb(var(--nd_gray-0))"],
+    hoverColor: ["--sidebar-hover-color", "rgb(var(--nd_gray-50))"],
+    borderColor: ["--sidebar-border-color", "rgb(var(--nd_gray-150))"],
+  },
 };
 
 const luminance = (hex) => {
@@ -191,15 +201,18 @@ const darkClassOverrides = [
 ];
 
 const withDarkTheme = (config, withOpacity) => {
-  const { boxShadow, colors } = config.theme.extend;
-  boxShadow.focusBoxShadow = `var(--focus-box-shadow, ${boxShadow.focusBoxShadow})`;
-  boxShadow.cardSelectedShadow = `var(--card-selected-shadow, ${boxShadow.cardSelectedShadow})`;
-  const { sidebar } = colors;
-  sidebar.secondary = `var(--sidebar-secondary, ${sidebar.secondary})`;
-  sidebar.hoverColor = `var(--sidebar-hover-color, ${sidebar.hoverColor})`;
-  sidebar.borderColor = `var(--sidebar-border-color, ${sidebar.borderColor})`;
+  const { colors } = config.theme.extend;
+  const fallbackVariables = {};
+  Object.entries(darkFallbackTokens).forEach(([groupPath, tokens]) => {
+    const group = groupPath
+      .split(".")
+      .reduce((parent, key) => parent[key], config.theme.extend);
+    Object.entries(tokens).forEach(([key, [variable, darkValue]]) => {
+      group[key] = `var(${variable}, ${group[key]})`;
+      fallbackVariables[variable] = darkValue;
+    });
+  });
 
-  colors.gray = { ...defaultColors.gray };
   const lightVariables = {};
   const darkVariables = {};
   Object.entries(darkPalette).forEach(([palette, shades]) => {
@@ -227,6 +240,7 @@ const withDarkTheme = (config, withOpacity) => {
         "html.theme-dark": {
           ...darkVariables,
           ...darkThemeVariables,
+          ...fallbackVariables,
           colorScheme: "dark",
         },
         "html.theme-dark body": {
@@ -234,11 +248,12 @@ const withDarkTheme = (config, withOpacity) => {
         },
         "html.theme-dark .theme-light-scope": {
           ...lightVariables,
-          "--sidebar-secondary": "initial",
-          "--sidebar-hover-color": "initial",
-          "--sidebar-border-color": "initial",
-          "--card-selected-shadow": "initial",
-          "--focus-box-shadow": "initial",
+          ...Object.fromEntries(
+            Object.keys(fallbackVariables).map((variable) => [
+              variable,
+              "initial",
+            ]),
+          ),
           colorScheme: "light",
           color: "rgb(var(--nd_gray-800))",
         },
@@ -365,7 +380,7 @@ const withDarkTheme = (config, withOpacity) => {
         'html.theme-dark input[class^="sc-"]:focus, html.theme-dark textarea[class^="sc-"]:focus':
           {
             backgroundColor: surface("nd_gray-0"),
-            boxShadow: "0px 0px 0px 3px #1D3864",
+            boxShadow: "var(--focus-box-shadow)",
           },
         'html.theme-dark input[class^="sc-"]:-webkit-autofill:focus': {
           boxShadow: `${surface("nd_gray-0")} 0px 0px 0px 1000px inset !important`,
