@@ -272,7 +272,7 @@ let make = () => {
       </RenderIf>
     </div>
     <RenderIf condition={GlobalVars.appVersion->LogicUtils.isNonEmptyString}>
-      <p className="mt-auto text-center text-xs text-nd_gray-400">
+      <p className={`mt-auto text-center ${Typography.body.sm.regular} text-nd_gray-400`}>
         {`Version ${GlobalVars.appVersion}`->React.string}
       </p>
     </RenderIf>
