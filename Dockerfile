@@ -5,7 +5,6 @@ ENV NODE_OPTIONS="--max-old-space-size=4096"
 
 ARG BUILD_TYPE=prod
 ARG APP_VERSION=""
-ENV APP_VERSION=$APP_VERSION
 
 RUN npm i
 RUN if [ "$BUILD_TYPE" = "embeddedapp" ]; then npm run build:embeddedapp; else npm run build:prod; fi
