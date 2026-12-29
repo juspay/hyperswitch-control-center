@@ -40,7 +40,7 @@ let make = () => {
         remainingPath
         access=alertsViewAccess
         renderList={() => <AlertOccurrences />}
-        renderShow={(_, _) => <NotFoundPage />}
+        renderShow={(id, _) => <ShowAlertOccurrence id={id->decodeURIComponent} />}
       />
     </AccessControl>
   | list{"unauthorized"} => <UnauthorizedPage />
