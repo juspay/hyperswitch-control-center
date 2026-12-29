@@ -11,6 +11,9 @@ open NewAnalyticsHelper
 let make = () => {
   let {filterValueJson, updateExistingKeys} = React.useContext(FilterContext.filterContext)
   let profileList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.profileListAtom)
+  let merchantList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.merchantListAtom)
+  let {getResolvedUserInfo} = React.useContext(UserInfoProvider.defaultContext)
+  let {analyticsEntity} = getResolvedUserInfo()
   let fetchMetrics = ExplorerHooks.useFetchExplorerMetrics()
   let fetchBackendDimensions = ExplorerHooks.useFetchBackendDimensions()
   let getSignal = AbortControllerHook.useAbortController()
@@ -82,9 +85,9 @@ let make = () => {
       getExplorerData()->ignore
     }
     None
-  }, (selection->requestKey, dimensionsReady))
+  }, (selection->requestKey, dimensionsReady, analyticsEntity))
 
-  let labelFor = (key, value) => getDimensionValueLabel(key, value, ~profileList)
+  let labelFor = (key, value) => getDimensionValueLabel(key, value, ~profileList, ~merchantList)
   let setSource = source =>
     if source != selection.source {
       setEditing(_ => None)
@@ -109,6 +112,7 @@ let make = () => {
     </div>
     <SourceTabs selection onSource=setSource />
     <ExplorerQueryBar
+      key={(analyticsEntity :> string)}
       selection
       dataset
       labelFor

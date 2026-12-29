@@ -87,6 +87,19 @@ let getAuthNameDisplayText = (name: authNameTypes) =>
   | _ => (name :> string)
   }
 
+let getSsoButtonIcon = (name: authNameTypes): Button.iconType =>
+  switch name {
+  | #Google | #Okta | #Microsoft_Entra_Id =>
+    CustomIcon(
+      <img
+        alt={name->getAuthNameDisplayText}
+        src={`/assets/sso/${(name :> string)}.svg`}
+        className="w-4 h-4"
+      />,
+    )
+  | _ => NoIcon
+  }
+
 let getAuthSelectV2Body = (method: authMethodResponseType, ~authId) => {
   let authType = switch (method.auth_method.\"type", method.id) {
   | (OPEN_ID_CONNECT, Some(ssoType)) => [

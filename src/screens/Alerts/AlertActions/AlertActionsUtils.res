@@ -5,16 +5,18 @@ let actionPriorityStep = 10
 
 let actionTypeFromString = actionType =>
   switch actionType {
+  | "notification" => Notification
   | "silence" => Silence
   | "grouping" => Grouping
-  | _ => Notification
+  | _ => UnknownActionType
   }
 
 let actionStatusFromString = status =>
   switch status {
+  | "active" => Active
   | "inactive" => Inactive
   | "archived" => Archived
-  | _ => Active
+  | _ => UnknownActionStatus
   }
 
 let matchOperatorFromString = op =>
@@ -27,7 +29,7 @@ let matchOperatorFromString = op =>
 let getActionStatusLabel = status =>
   switch status {
   | Archived => "Deleted"
-  | Active | Inactive => (status :> string)->snakeToTitle
+  | Active | Inactive | UnknownActionStatus => (status :> string)->snakeToTitle
   }
 
 let matchOperatorSymbol = op =>
@@ -42,12 +44,13 @@ let getStatusUpdateMessage = status =>
   | Active => "Action resumed"
   | Inactive => "Action paused"
   | Archived => "Action deleted"
+  | UnknownActionStatus => "Action updated"
   }
 
 let getActionStatusLabelColor = (status): TableUtils.labelColor =>
   switch status {
   | Active => LabelGreen
-  | Inactive => LabelGray
+  | Inactive | UnknownActionStatus => LabelGray
   | Archived => LabelLightGray
   }
 
@@ -94,6 +97,7 @@ let getActionSummary = (action: alertAction) =>
   | Notification => `${action.provider->capitalizeString} · ${action.channel}`
   | Grouping => `By ${action.groupBy->Array.joinWith(", ")}`
   | Silence => action.description
+  | UnknownActionType => ""
   }
 
 let getLiveActions = (actions: array<alertAction>) =>
@@ -142,6 +146,7 @@ let getActionTypeDescription = actionType =>
   | Notification => "Send matching occurrences to a chat channel"
   | Silence => "Mute matching occurrences for a time window"
   | Grouping => "Thread occurrences that share label values"
+  | UnknownActionType => ""
   }
 
 let chatProviderOptions: array<SelectBox.dropdownOption> = [Slack, Xyne]->Array.map((
@@ -206,6 +211,7 @@ let getActionConfig = dict => {
       ("grouping_config_version", "v1"->JSON.Encode.string),
       ("group_by", dict->getStrArrayFromDict("group_by", [])->getJsonFromArrayOfString),
     ]
+  | UnknownActionType => []
   }
   [
     ("alert_action_type", (actionType :> string)->JSON.Encode.string),
@@ -234,6 +240,18 @@ let getActionCreateBody = (values, ~ruleId, ~userId, ~priority) =>
     ("config", values->getDictFromJsonObject->getActionConfig),
   ]->getJsonFromArrayOfJson
 
+let getMatchRuleErrors = ruleDict => {
+  let rowErrors = Dict.make()
+  let hasKey = ruleDict->getString("key", "")->String.trim->isNonEmptyString
+  let hasValue = ruleDict->getString("value", "")->String.trim->isNonEmptyString
+  if !hasKey && hasValue {
+    rowErrors->Dict.set("value", "Add a label for this value"->JSON.Encode.string)
+  } else if hasKey && !hasValue {
+    rowErrors->Dict.set("key", "Add a value for this label"->JSON.Encode.string)
+  }
+  rowErrors->JSON.Encode.object
+}
+
 let validateActionForm = values => {
   let dict = values->getDictFromJsonObject
   let isEmptyField = field => dict->getString(field, "")->String.trim->isEmptyString
@@ -241,8 +259,14 @@ let validateActionForm = values => {
   | Notification => ["provider", "channel"]->Array.filter(isEmptyField)
   | Silence => ["starts_at", "ends_at", "description"]->Array.filter(isEmptyField)
   | Grouping => dict->getStrArrayFromDict("group_by", [])->isEmptyArray ? ["group_by"] : []
+  | UnknownActionType => []
   }
-  missingFields
-  ->Array.map(field => (field, "Required"->JSON.Encode.string))
-  ->getJsonFromArrayOfJson
+  let errors =
+    missingFields->Array.map(field => (field, "Required"->JSON.Encode.string))->Dict.fromArray
+  let matchRuleErrors =
+    dict->getJsonObjectFromDict("match_rules")->getArrayDataFromJson(getMatchRuleErrors)
+  if matchRuleErrors->Array.some(rowErrors => !(rowErrors->getDictFromJsonObject->isEmptyDict)) {
+    errors->Dict.set("match_rules", matchRuleErrors->JSON.Encode.array)
+  }
+  errors->JSON.Encode.object
 }

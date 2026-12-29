@@ -110,7 +110,6 @@ module ResetPassword = {
     let getURL = useGetURL()
     let (isLoading, setIsLoading) = React.useState(_ => false)
     let {email} = useCommonAuthInfo()->Option.getOr(defaultAuthInfo)
-    let isPlayground = HSLocalStorage.getIsPlaygroundFromLocalStorage()
     let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
     let themeId = HyperSwitchEntryUtils.getThemeIdfromStore()->Option.getOr("")
     let domain = HSLocalStorage.getDomainfromStore()->Option.getOr("")
@@ -148,16 +147,14 @@ module ResetPassword = {
         <p className="text-hyperswitch_black opacity-50 text-base font-semibold break-all">
           {"********"->React.string}
         </p>
-        <RenderIf condition={!isPlayground}>
-          <Button
-            text={"Reset Password"}
-            loadingText="Sending mail..."
-            buttonState={isLoading ? Loading : Normal}
-            buttonType=Secondary
-            buttonSize={Small}
-            onClick={_ => setPassword()}
-          />
-        </RenderIf>
+        <Button
+          text={"Reset Password"}
+          loadingText="Sending mail..."
+          buttonState={isLoading ? Loading : Normal}
+          buttonType=Secondary
+          buttonSize={Small}
+          onClick={_ => setPassword()}
+        />
       </div>
     </div>
   }
@@ -266,7 +263,7 @@ let make = () => {
     UserInfoProvider.defaultContext,
   ).getResolvedUserInfo()
 
-  <div className="flex flex-col overflow-scroll gap-8">
+  <div className="flex flex-col flex-1 overflow-scroll gap-8">
     <PageUtils.PageHeading title="Profile" subTitle="Manage your profile settings here" />
     <div className="flex flex-col flex-wrap  gap-12">
       <BasicDetailsSection />
@@ -274,5 +271,10 @@ let make = () => {
         <TwoFactorAuthenticationDetails />
       </RenderIf>
     </div>
+    <RenderIf condition={GlobalVars.appVersion->LogicUtils.isNonEmptyString}>
+      <p className={`mt-auto text-center ${Typography.body.sm.regular} text-nd_gray-400`}>
+        {`Version ${GlobalVars.appVersion}`->React.string}
+      </p>
+    </RenderIf>
   </div>
 }

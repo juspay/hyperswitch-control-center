@@ -190,6 +190,8 @@ let mapDictToConnectorPayload = (dict): connectorPayload => {
     additional_merchant_data: dict
     ->getObj("additional_merchant_data", Dict.make())
     ->JSON.Encode.object,
+    secure_webhook_url: ?dict->getOptionString("secure_webhook_url"),
+    retiring_webhook_url: ?dict->getOptionString("retiring_webhook_url"),
   }
 }
 

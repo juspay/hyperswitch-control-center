@@ -73,7 +73,7 @@ module BlendDateRangeField = {
       disableFutureDates
       disablePastDates
       customPresets
-      maxRangeDays=?{dateRangeLimit->toMaxRangeDays}
+      maxRangeDays=?dateRangeLimit
       ?minDate
       ?maxDate
       ?formatConfig

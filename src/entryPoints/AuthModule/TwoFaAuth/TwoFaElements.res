@@ -62,6 +62,66 @@ module TotpScanQR = {
   }
 }
 
+module AuthCardHeader = {
+  @react.component
+  let make = (~title, ~description, ~onBack=?) => {
+    <div className="flex flex-col gap-6">
+      {switch onBack {
+      | Some(goBack) =>
+        <div
+          className={`${body.md.semibold} text-primary flex items-center gap-1.5 cursor-pointer w-fit`}
+          onClick={_ => goBack()}>
+          <Icon name="nd-arrow-left" size=14 />
+          {"Go Back"->React.string}
+        </div>
+      | None => React.null
+      }}
+      <div className="flex flex-col gap-2">
+        <AddDataAttributes attributes=[("data-testid", "card-header")]>
+          <p className={`${heading.md.semibold} text-nd_gray-800`}> {title->React.string} </p>
+        </AddDataAttributes>
+        <p className={`${body.md.regular} text-nd_gray-500`}> {description->React.string} </p>
+      </div>
+    </div>
+  }
+}
+
+module SkipLink = {
+  @react.component
+  let make = (~onClick) => {
+    <AddDataAttributes attributes=[("data-testid", "skip-now")]>
+      <p
+        className={`${body.md.semibold} text-nd_gray-500 text-center cursor-pointer hover:text-nd_gray-700`}
+        onClick={_ => onClick()}>
+        {"Skip for now"->React.string}
+      </p>
+    </AddDataAttributes>
+  }
+}
+
+module SetupQrCode = {
+  @react.component
+  let make = (~totpUrl, ~isQrReady) => {
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-48 h-48 flex items-center justify-center">
+        {if isQrReady {
+          <ReactQRCode value=totpUrl size=192 />
+        } else {
+          <Icon
+            name="spinner"
+            size=20
+            className="animate-spin"
+            parentClass="w-full h-full flex justify-center items-center"
+          />
+        }}
+      </div>
+      <p className={`${body.sm.regular} text-nd_gray-500 text-center`}>
+        {"Scanned a Hyperswitch QR code before? Delete that entry from your authenticator app, then scan this one. A new code is generated each time this page reloads."->React.string}
+      </p>
+    </div>
+  }
+}
+
 module TotpInput = {
   @react.component
   let make = (~otp, ~setOtp, ~hasError=false, ~isLoginFlow=false) => {
@@ -104,7 +164,7 @@ module ShowRecoveryCodes = {
 
 module RecoveryCodesInput = {
   @react.component
-  let make = (~recoveryCode, ~setRecoveryCode) => {
+  let make = (~recoveryCode, ~setRecoveryCode, ~showLabel=true) => {
     let recoveryCodeInput: ReactFinalForm.fieldRenderPropsInput = {
       name: "recovery_code_input",
       onBlur: _ => (),
@@ -118,7 +178,9 @@ module RecoveryCodesInput = {
     }
 
     <div className="flex flex-col gap-4 items-center">
-      <p> {"Enter an 8-digit recovery code provided during signup."->React.string} </p>
+      <RenderIf condition={showLabel}>
+        <p> {"Enter an 8-digit recovery code provided during signup."->React.string} </p>
+      </RenderIf>
       <TextInputAdapter
         input=recoveryCodeInput
         placeholder="XXXX-XXXX"

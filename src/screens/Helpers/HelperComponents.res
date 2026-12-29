@@ -125,28 +125,6 @@ module EllipsisText = {
   }
 }
 
-module KeyAndCopyArea = {
-  @react.component
-  let make = (~copyValue, ~shadowClass="") => {
-    let showToast = ToastAdapter.useShowToast()
-
-    <div className={`flex gap-4 border rounded-md py-2 px-4 items-center bg-white ${shadowClass}`}>
-      <p className="text-base text-grey-700 opacity-70 col-span-2 truncate">
-        {copyValue->React.string}
-      </p>
-      <div
-        className="px-2 py-1 border rounded-md flex gap-2 items-center cursor-pointer"
-        onClick={_ => {
-          Clipboard.writeText(copyValue)
-          showToast(~message="Copied to Clipboard!", ~toastType=ToastSuccess)
-        }}>
-        <Icon name="nd-copy" customIconColor="rgb(156 163 175)" />
-        <p className="text-grey-700 opacity-50"> {"Copy"->React.string} </p>
-      </div>
-    </div>
-  }
-}
-
 module ConnectorCustomCell = {
   @react.component
   let make = (

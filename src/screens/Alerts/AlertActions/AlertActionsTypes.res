@@ -2,6 +2,7 @@ type alertActionType =
   | @as("notification") Notification
   | @as("silence") Silence
   | @as("grouping") Grouping
+  | @as("unknown") UnknownActionType
 
 type chatProvider =
   | @as("slack") Slack
@@ -11,6 +12,7 @@ type alertActionStatus =
   | @as("active") Active
   | @as("inactive") Inactive
   | @as("archived") Archived
+  | @as("unknown") UnknownActionStatus
 
 type matchOperator =
   | @as("eq") Equals

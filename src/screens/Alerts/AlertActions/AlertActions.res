@@ -72,10 +72,11 @@ let make = (~ruleId) => {
       ->Promise.all
   }
 
-  let runUpdates = async (save, ~successMessage, ~errorMessage) => {
+  let saveUpdates = async (~temporaryUpdates=[], ~updates, ~successMessage, ~errorMessage) => {
     setIsSaving(_ => true)
     try {
-      await save()
+      await applyUpdates(temporaryUpdates)
+      await applyUpdates(updates)
       showToast(~message=successMessage, ~toastType=ToastSuccess)
     } catch {
     | Exn.Error(e) =>
@@ -87,15 +88,17 @@ let make = (~ruleId) => {
 
   let saveOrder = () => {
     let (temporaryUpdates, finalUpdates) = orderedActions->getReorderPriorities
-    runUpdates(async () => {
-      await applyUpdates(temporaryUpdates->getPriorityUpdates)
-      await applyUpdates(finalUpdates->getPriorityUpdates)
-    }, ~successMessage="Action order saved", ~errorMessage="Failed to save the action order")
+    saveUpdates(
+      ~temporaryUpdates=temporaryUpdates->getPriorityUpdates,
+      ~updates=finalUpdates->getPriorityUpdates,
+      ~successMessage="Action order saved",
+      ~errorMessage="Failed to save the action order",
+    )
   }
 
   let setStatus = (action, status) =>
-    runUpdates(
-      () => action->getStatusUpdates(status)->applyUpdates,
+    saveUpdates(
+      ~updates=action->getStatusUpdates(status),
       ~successMessage=status->getStatusUpdateMessage,
       ~errorMessage="Failed to update the alert action",
     )->ignore
@@ -128,7 +131,7 @@ let make = (~ruleId) => {
           text="Edit"
           buttonType=Secondary
           buttonSize=Small
-          buttonState=rowButtonState
+          buttonState={action.actionType === UnknownActionType ? Disabled : rowButtonState}
           onClick={_ => openActionModal(Some(action))}
         />
         <ACLButton
@@ -136,7 +139,7 @@ let make = (~ruleId) => {
           text={action.status === Active ? "Pause" : "Resume"}
           buttonType=Secondary
           buttonSize=Small
-          buttonState=rowButtonState
+          buttonState={action.status === UnknownActionStatus ? Disabled : rowButtonState}
           onClick={_ => action->setStatus(action.status === Active ? Inactive : Active)}
         />
         <ACLButton

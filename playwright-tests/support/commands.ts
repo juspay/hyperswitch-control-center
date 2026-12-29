@@ -2162,7 +2162,7 @@ export async function assertPaymentMethodTypes(
   >,
 ): Promise<void> {
   for (const section of Object.values(sections)) {
-    // D24 uses "Card Redirect" for both the heading and its method label.
+    // Eron uses "Card Redirect" for both the heading and its method label.
     const sectionHeader = page
       .getByText(section.label, { exact: true })
       .first();
@@ -2620,11 +2620,13 @@ export async function safeScrollIntoView(
 export async function setFeatureFlags(
   page: Page,
   flags: Record<string, boolean>,
+  config: Record<string, unknown> = {},
 ): Promise<void> {
   await page.route("**/dashboard/config/feature*", async (route) => {
     const response = await route.fetch();
     const json = await response.json();
     json.features = { ...(json.features ?? {}), ...flags };
+    Object.assign(json, config);
     await route.fulfill({ response, json });
   });
 }

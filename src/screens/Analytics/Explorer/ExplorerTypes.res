@@ -50,6 +50,7 @@ type dimension = [
   | #error_reason
   | #currency
   | #profile_id
+  | #merchant_id
   | #routing_approach
   | #client_source
   | #client_version
@@ -212,7 +213,6 @@ type dataset = {
   groups: array<group>,
   topByVolume: array<group>,
   topMeasured: array<group>,
-  unmeasured: array<(array<string>, counts)>,
   currentDaily: Dict.t<dailyPoint>,
   previousDaily: Dict.t<dailyPoint>,
   flowCounts: Dict.t<float>,
@@ -244,7 +244,8 @@ type outcomeColumn =
 type groupRow = {
   group: group,
   labels: array<(dimension, string)>,
-  value: string,
+  displayValue: string,
+  measureValue: float,
   change: string,
   impact: changeImpact,
   volume: float,

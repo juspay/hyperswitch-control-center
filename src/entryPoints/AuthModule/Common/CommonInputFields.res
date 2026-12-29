@@ -1,7 +1,7 @@
 let emailField = FormRenderer.makeFieldInfo(
   ~label="Email",
   ~name="email",
-  ~placeholder="Enter your Email",
+  ~placeholder="you@company.com",
   ~isRequired=false,
   ~customInput=(~input, ~placeholder as _) =>
     InputFields.textInput(~autoComplete="off")(
@@ -13,7 +13,7 @@ let emailField = FormRenderer.makeFieldInfo(
           ->Identity.stringToFormReactEvent
           ->input.onChange,
       },
-      ~placeholder="Enter your Email",
+      ~placeholder="you@company.com",
     ),
 )
 
