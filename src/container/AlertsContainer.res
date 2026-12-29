@@ -26,7 +26,11 @@ let make = () => {
         access=alertsViewAccess
         renderList={() => <AlertRules />}
         renderNewForm={() => <CreateAlertRule />}
-        renderShow={(_, _) => <NotFoundPage />}
+        renderShow={(id, key) =>
+          switch key {
+          | Some("edit") => <EditAlertRule id={id->decodeURIComponent} />
+          | _ => <ShowAlertRule id={id->decodeURIComponent} />
+          }}
       />
     </AccessControl>
   | list{"alerts-occurrences", ...remainingPath} =>
@@ -36,7 +40,7 @@ let make = () => {
         remainingPath
         access=alertsViewAccess
         renderList={() => <AlertOccurrences />}
-        renderShow={(_, _) => <NotFoundPage />}
+        renderShow={(id, _) => <ShowAlertOccurrence id={id->decodeURIComponent} />}
       />
     </AccessControl>
   | list{"unauthorized"} => <UnauthorizedPage />

@@ -42,8 +42,8 @@ let getCell = (occurrence: alertOccurrence, colType): Table.cell =>
       color: occurrence.severity->severityToLabelColor,
     })
   | Reason => Text((occurrence.reason :> string)->LogicUtils.snakeToTitle)
-  | Value => Text(occurrence.current->formatMetricValue)
-  | Threshold => Text(occurrence.threshold->formatMetricValue)
+  | Value => Text(occurrence.current->AlertRulesUtils.formatMetricValue)
+  | Threshold => Text(occurrence.threshold->AlertRulesUtils.formatMetricValue)
   | Description =>
     CustomCell(
       <HelperComponents.EllipsisText
@@ -69,4 +69,7 @@ let alertOccurrencesEntity = EntityType.makeEntity(
   ~getHeading,
   ~getCell,
   ~dataKey="",
+  ~getShowLink={
+    occurrence => GlobalVars.appendDashboardPath(~url=occurrence.id->getOccurrencePath)
+  },
 )
