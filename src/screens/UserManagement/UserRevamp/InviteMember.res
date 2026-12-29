@@ -143,7 +143,7 @@ let make = (~isInviteUserFlow=true, ~setNewRoleSelected=_ => ()) => {
   }
 
   let onSubmit = (values, _) => {
-    mixpanelEvent(~eventName="send_invite", ~metadata=values)
+    mixpanelEvent(~eventName="send_invite")
     sendBulkInvites(values)
   }
 

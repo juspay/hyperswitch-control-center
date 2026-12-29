@@ -1,3 +1,5 @@
+open LogicUtils
+
 type userInfo = {
   getUserInfo: unit => promise<UserInfoTypes.userInfo>,
   updateTransactionEntity: UserInfoTypes.entity => unit,
@@ -5,7 +7,6 @@ type userInfo = {
 }
 
 let useUserInfo = () => {
-  open LogicUtils
   let fetchApi = AuthHooks.useApiFetcher()
   let {
     getCommonSessionDetails,
@@ -76,7 +77,10 @@ let useOrgSwitch = (~setActiveProductValue) => {
         let url = getURL(~entityName=V1(USERS), ~userType=#SWITCH_ORG, ~methodType=Post)
         let body =
           [("org_id", expectedOrgId->JSON.Encode.string)]->LogicUtils.getJsonFromArrayOfJson
-        mixpanelEvent(~eventName=`switch_org`, ~metadata=expectedOrgId->JSON.Encode.string)
+        mixpanelEvent(
+          ~eventName=`switch_org`,
+          ~metadata=expectedOrgId->sha256String->JSON.Encode.string,
+        )
         let responseDict = await updateDetails(url, body, Post, ~version)
         setAuthStatus(LoggedIn(Auth(AuthUtils.getAuthInfo(responseDict))))
         let userInfoRes = await getUserInfo()
@@ -138,7 +142,7 @@ let useMerchantSwitch = (~setActiveProductValue) => {
         }
         mixpanelEvent(
           ~eventName=`switch_merchant`,
-          ~metadata=expectedMerchantId->JSON.Encode.string,
+          ~metadata=expectedMerchantId->sha256String->JSON.Encode.string,
         )
         setAuthStatus(LoggedIn(Auth(AuthUtils.getAuthInfo(responseDict))))
         let userInfoRes = await getUserInfo()
@@ -175,7 +179,10 @@ let useProfileSwitch = () => {
         }
         let body =
           [("profile_id", expectedProfileId->JSON.Encode.string)]->LogicUtils.getJsonFromArrayOfJson
-        mixpanelEvent(~eventName=`switch_profile`, ~metadata=expectedProfileId->JSON.Encode.string)
+        mixpanelEvent(
+          ~eventName=`switch_profile`,
+          ~metadata=expectedProfileId->sha256String->JSON.Encode.string,
+        )
         let responseDict = await updateDetails(url, body, Post, ~version)
         setAuthStatus(LoggedIn(Auth(AuthUtils.getAuthInfo(responseDict))))
         let userInfoRes = await getUserInfo()

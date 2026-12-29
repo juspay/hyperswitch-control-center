@@ -5,6 +5,8 @@ let isEmptyString = str => str->String.length === 0
 
 let isNonEmptyString = str => str->String.length > 0
 
+let sha256String = value => value->isNonEmptyString ? value->Sha256.hash : ""
+
 let getErrorMessage = (~message, ~error, ~fallback="Something went wrong") => {
   message->isNonEmptyString ? message : error->isNonEmptyString ? error : fallback
 }

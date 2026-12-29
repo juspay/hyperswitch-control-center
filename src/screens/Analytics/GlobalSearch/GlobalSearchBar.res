@@ -70,7 +70,7 @@ let make = () => {
       let url = getURL(~entityName=V1(GLOBAL_SEARCH), ~methodType=Post)
       let body = searchText->generateQuery
 
-      mixpanelEvent(~eventName="global_search", ~metadata=body->JSON.Encode.object)
+      mixpanelEvent(~eventName="global_search")
 
       let response = await fetchDetails(url, body->JSON.Encode.object, Post)
 

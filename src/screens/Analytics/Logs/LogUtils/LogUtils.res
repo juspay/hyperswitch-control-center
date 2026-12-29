@@ -119,7 +119,6 @@ let detailsSectionFilterKeys = [
   "error",
 ]
 
-@module("js-sha256") external sha256: string => string = "sha256"
 let parseSdkResponse = arr => {
   let sourceMapper = source => {
     switch source {
@@ -138,7 +137,7 @@ let parseSdkResponse = arr => {
     let updatedEventName =
       logType === "INFO" ? eventName->String.replace("Call", "Response") : eventName
     eventDict->Dict.set("event_name", updatedEventName->JSON.Encode.string)
-    eventDict->Dict.set("event_id", sha256(updatedEventName ++ timestamp)->JSON.Encode.string)
+    eventDict->Dict.set("event_id", Sha256.hash(updatedEventName ++ timestamp)->JSON.Encode.string)
     eventDict->Dict.set(
       "source",
       eventDict->getString("source", "")->sourceMapper->JSON.Encode.string,
