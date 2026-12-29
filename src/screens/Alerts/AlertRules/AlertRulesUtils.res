@@ -573,13 +573,15 @@ let getRelativeMinutes = (~presets: array<metricTimePreset>, ~selectedAt, (start
 let getRefreshedWindow = (~relativeMinutes, (startTime, endTime)) =>
   relativeMinutes->mapOptionOrDefault((startTime, endTime), getMetricWindow)
 
+let getPeriodMinutes = period => period->Int.toFloat /. 60.0
+
 let getRuleTimePresets = (rule: alertRule) => {
   let presets = switch rule.datasource {
   | GrafanaLoki => lokiTimePresets
   | GrafanaCloudwatch | UnknownDatasource => cloudwatchTimePresets
   }
   presets->Array.filter(preset => {
-    let periods = preset.minutes *. 60.0 /. rule.periodSeconds->Int.toFloat
+    let periods = preset.minutes /. rule.periodSeconds->getPeriodMinutes
     periods >= 1.0 && periods <= maxDatapointsPerSeries
   })
 }
@@ -587,8 +589,8 @@ let getRuleTimePresets = (rule: alertRule) => {
 let getDefaultMetricMinutes = (rule: alertRule) =>
   rule
   ->getRuleTimePresets
-  ->Array.get(0)
-  ->mapOptionOrDefault(rule.periodSeconds->Int.toFloat /. 60.0, preset => preset.minutes)
+  ->Array.map(preset => preset.minutes)
+  ->getValueFromArray(0, rule.periodSeconds->getPeriodMinutes)
 
 let getMetricMaxRangeDays = (rule: alertRule) =>
   switch rule.datasource {
