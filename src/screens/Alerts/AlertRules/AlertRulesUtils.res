@@ -537,6 +537,8 @@ let lokiTimePresets: array<metricTimePreset> = [
 
 let cloudwatchRetentionDays = 455
 
+let maxDatapointsPerSeries = 10000.0
+
 let defaultMetricChartData: metricChartData = {
   startTime: 0.0,
   endTime: 0.0,
@@ -550,23 +552,9 @@ let severityChartColor = (severity: severity) =>
   | Sev3 => "#606B85A6"
   }
 
-let getMetricGranularity = (~startTime, ~endTime): metricGranularity => {
-  let rangeHours = (endTime -. startTime) /. 3600000.0
-  if rangeHours > 72.0 {
-    #one_hour
-  } else if rangeHours > 24.0 {
-    #five_minutes
-  } else {
-    #one_minute
-  }
-}
-
 let getDatapointsQueryParams = (~startTime, ~endTime) => {
   let toIsoString = time => time->Date.fromTime->Date.toISOString
-  `start_time=${startTime->toIsoString}&end_time=${endTime->toIsoString}&granularity=${(getMetricGranularity(
-      ~startTime,
-      ~endTime,
-    ) :> string)}`
+  `start_time=${startTime->toIsoString}&end_time=${endTime->toIsoString}`
 }
 
 let getMetricWindow = minutes => {
@@ -585,14 +573,22 @@ let getRelativeMinutes = (~presets: array<metricTimePreset>, ~selectedAt, (start
 let getRefreshedWindow = (~relativeMinutes, (startTime, endTime)) =>
   relativeMinutes->mapOptionOrDefault((startTime, endTime), getMetricWindow)
 
-let getRuleTimePresets = (rule: alertRule) =>
-  switch rule.datasource {
+let getRuleTimePresets = (rule: alertRule) => {
+  let presets = switch rule.datasource {
   | GrafanaLoki => lokiTimePresets
   | GrafanaCloudwatch | UnknownDatasource => cloudwatchTimePresets
   }
+  presets->Array.filter(preset => {
+    let periods = preset.minutes *. 60.0 /. rule.periodSeconds->Int.toFloat
+    periods >= 1.0 && periods <= maxDatapointsPerSeries
+  })
+}
 
 let getDefaultMetricMinutes = (rule: alertRule) =>
-  rule->getRuleTimePresets->Array.get(0)->mapOptionOrDefault(1.0, preset => preset.minutes)
+  rule
+  ->getRuleTimePresets
+  ->Array.get(0)
+  ->mapOptionOrDefault(rule.periodSeconds->Int.toFloat /. 60.0, preset => preset.minutes)
 
 let getMetricMaxRangeDays = (rule: alertRule) =>
   switch rule.datasource {

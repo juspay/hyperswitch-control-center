@@ -124,8 +124,6 @@ type metricTimePreset = {
   minutes: float,
 }
 
-type metricGranularity = [#one_minute | #five_minutes | #one_hour]
-
 type metricChartData = {
   startTime: float,
   endTime: float,
