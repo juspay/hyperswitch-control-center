@@ -27,7 +27,7 @@ module NewProfileCreationModal = {
 
     let createNewProfile = async values => {
       try {
-        mixpanelEvent(~eventName="create_new_profile", ~metadata=values)
+        mixpanelEvent(~eventName="create_new_profile")
         switch version {
         | V1 => await createNewProfileV1(~values)
         | V2 => await createNewProfileV2(~values)

@@ -1985,28 +1985,21 @@ let useHandleLogout = (~eventName="user_sign_out") => {
 let sessionExpired = ref(false)
 
 let getApiErrorMetaData = (
-  ~url,
   ~methodType: Fetch.requestMethod,
   ~statusClass,
   ~status,
   ~xRequestId,
   ~errorCode,
-  ~errorMessage,
-  ~response,
 ) =>
   [
-    ("url", url->JSON.Encode.string),
     ("status", status->JSON.Encode.int),
     ("statusClass", statusClass->JSON.Encode.string),
     ("method", methodType->methodStr->JSON.Encode.string),
     ("x-request-id", xRequestId->JSON.Encode.string),
     ("errorCode", errorCode->JSON.Encode.string),
-    ("errorMessage", errorMessage->JSON.Encode.string),
-    ("response", response),
   ]->getJsonFromArrayOfJson
 
 let responseHandler = async (
-  ~url,
   ~res,
   ~showToast: ToastState.showToastFn,
   ~showErrorToast: bool,
@@ -2052,7 +2045,6 @@ let responseHandler = async (
           ~eventName=is4xx ? "API Error 4xx" : "API Error",
           ~description=Some(responseStatus),
           ~metadata=getApiErrorMetaData(
-            ~url,
             ~methodType,
             ~statusClass=is4xx ? "4xx" : "5xx",
             ~status=responseStatus,
@@ -2061,8 +2053,6 @@ let responseHandler = async (
             ->Fetch.Headers.get("x-request-id")
             ->Option.getOr(""),
             ~errorCode=errorDict->getString("code", ""),
-            ~errorMessage=errorDict->getString("message", ""),
-            ~response=json,
           ),
         )
       }
@@ -2170,7 +2160,6 @@ let useGetMethod = (~showErrorToast=true) => {
         ~signal?,
       )
       await responseHandler(
-        ~url,
         ~res,
         ~showErrorToast,
         ~showToast,
@@ -2232,7 +2221,6 @@ let useUpdateMethod = (~showErrorToast=true) => {
       )
       onRawResponse->Option.forEach(fn => fn(res))
       await responseHandler(
-        ~url,
         ~res,
         ~showErrorToast,
         ~showToast,

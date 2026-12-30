@@ -42,7 +42,7 @@ let make = (~showModal, ~setShowModal, ~initialValues=Dict.make(), ~getProdVerif
     values
     ->LogicUtils.getDictFromJsonObject
     ->Dict.set("product_type", activeProduct->ProductUtils.getProductStringName->JSON.Encode.string)
-    mixpanelEvent(~eventName="create_get_production_access_request", ~metadata=values)
+    mixpanelEvent(~eventName="create_get_production_access_request")
     setScreenState(_ => PageLoaderWrapper.Loading)
     updateProdDetails(values)
   }

@@ -44,9 +44,8 @@ let make = (~reportModal, ~setReportModal, ~entityName) => {
   }
 
   let onSubmit = (values, _) => {
-    let metadata = values->Identity.genericTypeToJson
-    mixpanelEvent(~eventName="generate_reports_download", ~metadata)
-    let bodyDict = metadata->getDictFromJsonObject
+    mixpanelEvent(~eventName="generate_reports_download")
+    let bodyDict = values->Identity.genericTypeToJson->getDictFromJsonObject
     report_type->Option.mapOr((), value =>
       bodyDict->Dict.set("reportType", value->JSON.Encode.string)
     )

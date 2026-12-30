@@ -204,7 +204,7 @@ module NewOrgCreationModal = {
     let createNewOrg = async values => {
       try {
         let url = getURL(~entityName=V1(USERS), ~userType=#CREATE_ORG, ~methodType=Post)
-        mixpanelEvent(~eventName="create_new_org", ~metadata=values)
+        mixpanelEvent(~eventName="create_new_org")
         let _ = await updateDetails(url, values, Post)
         fetchOrganizationList()->ignore
         showToast(

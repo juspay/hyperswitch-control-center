@@ -1,9 +1,13 @@
+open LogicUtils
+
+let hashEmail = email => email->String.toLowerCase->sha256String
+
 type functionType = (~eventName: string=?, ~email: string=?, ~description: option<string>=?) => unit
 
 let getMixpanelBody = body =>
   `data=${body->JSON.stringifyAny->Option.getOr("")->encodeURIComponent}`
 
-let getSanitizedUrl = () => `${Window.Location.origin}${Window.Location.pathName}`
+let getSanitizedUrl = () => `${Window.Location.origin}${Window.Location.pathName}`->sha256String
 
 let useMixpanelRequest = () => {
   open GlobalVars
@@ -35,17 +39,17 @@ let useSendEvent = () => {
   let {orgId, profileId, merchantId} = React.useContext(
     UserInfoProvider.defaultContext,
   ).getCommonSessionDetails()
-  let {name, email: authInfoEmail, roleId, version} = React.useContext(
+  let {email: authInfoEmail, roleId, version} = React.useContext(
     UserInfoProvider.defaultContext,
   ).getResolvedUserInfo()
 
   let deviceId = switch LocalStorage.getItem("deviceId")->Nullable.toOption {
   | Some(id) => id
-  | None => authInfoEmail
+  | None => authInfoEmail->hashEmail
   }
 
   let parseEmail = email => {
-    email->String.length == 0 ? authInfoEmail : email
+    email->isNonEmptyString ? email : authInfoEmail
   }
 
   let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
@@ -80,21 +84,19 @@ let useSendEvent = () => {
     let body = {
       "event": event,
       "properties": {
-        "section": section,
+        "section": section->sha256String,
         "metadata": metadata,
         "token": mixpanel_token,
         "distinct_id": deviceId,
         "$device_id": deviceId->String.split(":")->Array.get(1),
         "$screen_height": Screen.screenHeight,
         "$screen_width": Screen.screenWidth,
-        "name": email,
-        "merchantName": name,
-        "email": email,
+        "email_hash": email->hashEmail,
         "mp_lib": "restapi",
-        "merchantId": merchantId,
-        "orgId": orgId,
-        "profileId": profileId,
-        "roleId": roleId,
+        "merchantId": merchantId->sha256String,
+        "orgId": orgId->sha256String,
+        "profileId": profileId->sha256String,
+        "roleId": roleId->sha256String,
         "dashboardVersion": dashboardVersion,
         "appVersion": GlobalVars.appVersion,
         "environment": environment,
@@ -112,7 +114,7 @@ let useSendEvent = () => {
   }
 
   (~eventName, ~email="", ~description=None, ~section="", ~metadata=JSON.Encode.null) => {
-    let section = section->LogicUtils.isNonEmptyString ? section : getUrlEndpoint()
+    let section = section->isNonEmptyString ? section : getUrlEndpoint()
     let eventName = eventName->String.toLowerCase
 
     if featureFlagDetails.mixpanel {
@@ -135,7 +137,7 @@ let usePageView = () => {
   let {orgId, profileId, merchantId} = React.useContext(
     UserInfoProvider.defaultContext,
   ).getCommonSessionDetails()
-  let {name, email, roleId, version} = React.useContext(
+  let {email, roleId, version} = React.useContext(
     UserInfoProvider.defaultContext,
   ).getResolvedUserInfo()
 
@@ -147,23 +149,21 @@ let usePageView = () => {
   | V2 => "v2"
   }
   async (~path) => {
+    let emailHash = email->hashEmail
     let mixpanel_token = Window.env.mixpanelToken
     let body = {
       "event": "page_view",
       "properties": {
         "token": mixpanel_token,
-        "distinct_id": email,
-        "$device_id": email->String.split(":")->Array.get(1),
+        "distinct_id": emailHash,
         "$screen_height": Screen.screenHeight,
         "$screen_width": Screen.screenWidth,
-        "name": email,
-        "merchantName": name,
-        "email": email,
+        "email_hash": emailHash,
         "mp_lib": "restapi",
-        "merchantId": merchantId,
-        "orgId": orgId,
-        "profileId": profileId,
-        "roleId": roleId,
+        "merchantId": merchantId->sha256String,
+        "orgId": orgId->sha256String,
+        "profileId": profileId->sha256String,
+        "roleId": roleId->sha256String,
         "dashboardVersion": dashboardVersion,
         "appVersion": GlobalVars.appVersion,
         "environment": environment,
@@ -173,7 +173,7 @@ let usePageView = () => {
         "$browser_version": browserVersion,
         "$current_url": getSanitizedUrl(),
         "mp_country_code": country,
-        "page": path,
+        "page": path->sha256String,
       },
     }
 
@@ -186,20 +186,19 @@ let useSetIdentity = () => {
   let mixpanel_token = Window.env.mixpanelToken
 
   async (~distinctId) => {
-    let name = distinctId->LogicUtils.getNameFromEmail
+    let emailHash = distinctId->hashEmail
     let body = {
       "event": `$identify`,
       "properties": {
-        "distinct_id": distinctId,
+        "distinct_id": emailHash,
         "token": mixpanel_token,
       },
     }
     let peopleProperties = {
       "$token": mixpanel_token,
-      "$distinct_id": distinctId,
+      "$distinct_id": emailHash,
       "$set": {
-        "$email": distinctId,
-        "$first_name": name,
+        "email_hash": emailHash,
       },
     }
 

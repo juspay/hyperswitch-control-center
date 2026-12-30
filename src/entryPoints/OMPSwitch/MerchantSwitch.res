@@ -38,7 +38,7 @@ module NewMerchantCreationModal = {
             let _ = await updateDetails(url, values, Post, ~version=V2)
           }
         }
-        mixpanelEvent(~eventName="create_new_merchant", ~metadata=values)
+        mixpanelEvent(~eventName="create_new_merchant")
         getMerchantList()->ignore
         showToast(
           ~toastType=ToastSuccess,
