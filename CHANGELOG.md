@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.30.0
+
+### Bug Fixes
+
+- **alerts:** Send only the time range the datapoints API accepts ([#5897](https://github.com/juspay/hyperswitch-control-center/pull/5897)) ([`ac90243`](https://github.com/juspay/hyperswitch-control-center/commit/ac90243e047f4a4e4a8f35add2b7812c73ad7369))
+
+**Full Changelog:** [`2026.12.29.1...2026.12.30.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.29.1...2026.12.30.0)
+
+- - -
+
 ## 2026.12.29.1
 
 ### Features
