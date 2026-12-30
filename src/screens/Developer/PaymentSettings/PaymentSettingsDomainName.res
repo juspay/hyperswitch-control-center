@@ -9,13 +9,17 @@ module PaymentLinkDomainFields = {
     let (showModal, setShowModal) = React.useState(_ => false)
     let (isDisabled, setDisabled) = React.useState(_ => true)
     let formState: ReactFinalForm.formState = ReactFinalForm.useFormState(
-      ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
+      ReactFinalForm.useFormSubscription(["initialValues"])->Nullable.make,
     )
 
     let paymentLinkConfigDict =
-      formState.values
+      formState.initialValues
       ->getDictFromJsonObject
       ->getDictfromDict("payment_link_config")
+
+    let hasDomainConfig =
+      paymentLinkConfigDict->getString("domain_name", "")->String.trim->isNonEmptyString ||
+        paymentLinkConfigDict->getString("allowed_domains", "")->String.trim->isNonEmptyString
 
     let allowEditConfiguration = () => {
       setDisabled(_ => false)
@@ -24,18 +28,17 @@ module PaymentLinkDomainFields = {
     }
 
     React.useEffect(() => {
-      let isEmpty = paymentLinkConfigDict->isEmptyDict
-      setDisabled(_ => !isEmpty)
-      setAllowEdit(_ => isEmpty)
+      setDisabled(_ => hasDomainConfig)
+      setAllowEdit(_ => !hasDomainConfig)
       None
-    }, [])
+    }, [hasDomainConfig])
 
     <>
       <div className="flex flex-row justify-between items-center gap-6">
         <p className={`!text-nd_gray-700 !${heading.sm.semibold}`}>
           {"Payment Link Domain"->React.string}
         </p>
-        <RenderIf condition={!(paymentLinkConfigDict->isEmptyDict) && isDisabled && !allowEdit}>
+        <RenderIf condition={hasDomainConfig && isDisabled && !allowEdit}>
           <div
             className="flex gap-2 items-center cursor-pointer"
             onClick={_ => setShowModal(_ => true)}>
@@ -115,7 +118,7 @@ let make = () => {
       let url = getURL(~entityName=V1(BUSINESS_PROFILE), ~methodType=Post, ~id=Some(profileId))
       let body = values->getPaymentLinkDomainPayload->JSON.Encode.object
       let _ = await updateDetails(url, body, Post)
-      fetchBusinessProfileFromId(~profileId=Some(profileId))->ignore
+      let _ = await fetchBusinessProfileFromId(~profileId=Some(profileId))
       mixpanelEvent(~eventName="payment_settings_payment_link_domain")
       showToast(~message=`Details updated`, ~toastType=ToastState.ToastSuccess)
       setScreenState(_ => PageLoaderWrapper.Success)
