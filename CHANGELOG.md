@@ -3,6 +3,51 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## 2026.12.30.0
+
+### Bug Fixes
+
+- **alerts:** Send only the time range the datapoints API accepts ([#5897](https://github.com/juspay/hyperswitch-control-center/pull/5897)) ([`ac90243`](https://github.com/juspay/hyperswitch-control-center/commit/ac90243e047f4a4e4a8f35add2b7812c73ad7369))
+
+**Full Changelog:** [`2026.12.29.1...2026.12.30.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.29.1...2026.12.30.0)
+
+- - -
+
+## 2026.12.29.1
+
+### Features
+
+- **alerts:** Add the alert occurrence details page ([#5892](https://github.com/juspay/hyperswitch-control-center/pull/5892)) ([`194ff67`](https://github.com/juspay/hyperswitch-control-center/commit/194ff67add1c80fd58efe8da00a5a1d78010801c))
+
+**Full Changelog:** [`2026.12.29.0...2026.12.29.1`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.29.0...2026.12.29.1)
+
+- - -
+
+## 2026.12.29.0
+
+### Features
+
+- **alerts:**
+  - Add alert occurrences list ([#5873](https://github.com/juspay/hyperswitch-control-center/pull/5873)) ([`979c34a`](https://github.com/juspay/hyperswitch-control-center/commit/979c34a97d11194e443f13694016972fb03abd7e))
+  - Add alert rule details page with metric graph and edit ([#5887](https://github.com/juspay/hyperswitch-control-center/pull/5887)) ([`2d6f334`](https://github.com/juspay/hyperswitch-control-center/commit/2d6f3344406bf517fb021bfeddd52b493cf8ba06))
+  - Add actions to the rule details page ([#5889](https://github.com/juspay/hyperswitch-control-center/pull/5889)) ([`746a54b`](https://github.com/juspay/hyperswitch-control-center/commit/746a54bb136bee467e00dfc998091106e16d2e29))
+- **connector:** Add Eron payout connector ([#5884](https://github.com/juspay/hyperswitch-control-center/pull/5884)) ([`aad08a3`](https://github.com/juspay/hyperswitch-control-center/commit/aad08a3afad763a370bf521f2bc8e1fa83051459))
+- **profile:** Show app version footnote on profile page ([#5895](https://github.com/juspay/hyperswitch-control-center/pull/5895)) ([`54a642f`](https://github.com/juspay/hyperswitch-control-center/commit/54a642fc7e8015484fa87075aab5043cfc442c88))
+
+**Full Changelog:** [`2026.12.25.0...2026.12.29.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.25.0...2026.12.29.0)
+
+- - -
+
+## 2026.12.25.0
+
+### Features
+
+- **alerts:** Add create alert rule form ([#5870](https://github.com/juspay/hyperswitch-control-center/pull/5870)) ([`93c0b7c`](https://github.com/juspay/hyperswitch-control-center/commit/93c0b7c801b406e5b69433a9c70af4fbaaef6096))
+
+**Full Changelog:** [`2026.12.24.0...2026.12.25.0`](https://github.com/juspay/hyperswitch-control-center/compare/2026.12.24.0...2026.12.25.0)
+
+- - -
+
 ## 2026.12.24.0
 
 ### Bug Fixes
