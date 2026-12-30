@@ -121,14 +121,7 @@ let formatSuccessRateSummary = (alert: alert): string =>
       ~digits=1,
     )}%), ${alert.failed->Float.toString} of ${alert.total->Float.toString} payments failed`
 
-let buildListBody = (
-  ~limit,
-  ~offset,
-  ~startTime,
-  ~endTime,
-  ~filterValueJson: Dict.t<JSON.t>,
-  ~isResolved,
-) => {
+let getAlertsFilterFields = (~startTime, ~endTime, ~filterValueJson: Dict.t<JSON.t>) => {
   let excludedKeys = [HSAnalyticsUtils.startTimeFilterKey, HSAnalyticsUtils.endTimeFilterKey]
 
   let extraFilters =
@@ -137,8 +130,6 @@ let buildListBody = (
     ->Array.filter(((key, _)) => !(excludedKeys->Array.includes(key)))
 
   [
-    ("limit", limit->Int.toFloat->JSON.Encode.float),
-    ("offset", offset->Int.toFloat->JSON.Encode.float),
     (
       "ts_alert",
       [
@@ -146,10 +137,72 @@ let buildListBody = (
         ("end", endTime->JSON.Encode.string),
       ]->getJsonFromArrayOfJson,
     ),
+  ]->Array.concat(extraFilters)
+}
+
+let buildListBody = (
+  ~limit,
+  ~offset,
+  ~startTime,
+  ~endTime,
+  ~filterValueJson: Dict.t<JSON.t>,
+  ~isResolved,
+) =>
+  [
+    ("limit", limit->Int.toFloat->JSON.Encode.float),
+    ("offset", offset->Int.toFloat->JSON.Encode.float),
     ("is_resolved", isResolved->JSON.Encode.bool),
   ]
-  ->Array.concat(extraFilters)
+  ->Array.concat(getAlertsFilterFields(~startTime, ~endTime, ~filterValueJson))
   ->getJsonFromArrayOfJson
+
+let buildExportBody = (~startTime, ~endTime, ~filterValueJson: Dict.t<JSON.t>) =>
+  [("export", true->JSON.Encode.bool)]
+  ->Array.concat(getAlertsFilterFields(~startTime, ~endTime, ~filterValueJson))
+  ->getJsonFromArrayOfJson
+
+let getAlertsCsvHeaders = (~timeZone) => [
+  ("date", `Date (${timeZone})`),
+  ("type", "Type"),
+  ("product", "Product"),
+  ("priority", "Priority"),
+  ("status", "Status"),
+  ("resolved", "Resolved"),
+  ("start", `Start (${timeZone})`),
+  ("end", `End (${timeZone})`),
+  ("duration_minutes", "Duration (minutes)"),
+  ("merchant_id", "Merchant ID"),
+  ("profile_id", "Profile ID"),
+  ("connector", "Connector"),
+  ("failed", "Failed"),
+  ("total", "Total"),
+  ("success_rate", "Success Rate (%)"),
+  ("blacklisted", "Blacklisted"),
+  ("snoozed", "Snoozed"),
+  ("thread_url", "Communication Channel"),
+]
+
+let convertAlertCsvTimes = (alert, ~isoStringToCustomTimeZone) =>
+  alert
+  ->Dict.toArray
+  ->Array.concat(
+    ["date", "start", "end"]->Array.map(key => {
+      let time = alert->getString(key, "")
+      let localTime =
+        time->isNonEmptyString
+          ? `${time->String.replace(" ", "T")}Z`->DateRangeUtils.convertTimeStamp(
+              ~isoStringToCustomTimeZone,
+              "YYYY-MM-DD HH:mm:ss",
+            )
+          : ""
+      (key, localTime->JSON.Encode.string)
+    }),
+  )
+  ->getJsonFromArrayOfJson
+
+let getAlertsCsvFileName = (~startTime, ~endTime) => {
+  let formatDate = time => (time->DayJs.getDayJsForString).format("YYYY-MM-DD")
+  `alerts_${startTime->formatDate}_${endTime->formatDate}.csv`
 }
 
 let priorityToLabelColor = (priority: priority): TableUtils.labelColor =>

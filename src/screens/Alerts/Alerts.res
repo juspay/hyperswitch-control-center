@@ -1,5 +1,6 @@
 open LogicUtils
 open Typography
+open AlertsUtils
 
 @react.component
 let make = () => {
@@ -11,12 +12,17 @@ let make = () => {
     FilterContext.filterContext,
   )
   let showToast = ToastAdapter.useShowToast()
+  let getURL = APIUtils.useGetURL()
+  let updateDetails = APIUtils.useUpdateMethod(~showErrorToast=false)
+  let isoStringToCustomTimeZone = TimeZoneHook.useIsoStringToCustomTimeZone()
+  let (zone, _) = React.useContext(UserTimeZoneProvider.userTimeContext)
 
   let (alertsDictionary, setAlertsDictionary) = React.useState(_ =>
-    Dict.make()->JSON.Encode.object->AlertsUtils.alertsDictionaryResponseMapper
+    Dict.make()->JSON.Encode.object->alertsDictionaryResponseMapper
   )
   let (alertsRefetch, setAlertsRefetch) = React.useState(() => () => ())
   let (resolvedRefetch, setResolvedRefetch) = React.useState(() => () => ())
+  let (downloadButtonState, setDownloadButtonState) = React.useState(_ => Button.Normal)
 
   let defaultDate = HSwitchRemoteFilter.getDateFilteredObject(
     ~range=HSwitchRemoteFilter.last7DaysRange,
@@ -45,6 +51,31 @@ let make = () => {
     getAlertsDictionary()->ignore
   }
 
+  let downloadAlerts = async () => {
+    try {
+      setDownloadButtonState(_ => Button.Loading)
+      let url = getURL(~entityName=V1(ALERTS), ~methodType=Post, ~alertsType=#ALERTS_LIST)
+      let body = buildExportBody(~startTime, ~endTime, ~filterValueJson)
+      let response = await updateDetails(url, body, Post)
+      let alerts = response->getArrayFromJson([])
+      if alerts->isNonEmptyArray {
+        DownloadUtils.downloadTableAsCsv(
+          ~csvHeaders=getAlertsCsvHeaders(~timeZone=TimeZoneData.getTimeZoneData(zone).title),
+          ~rawData=alerts,
+          ~tableItemToObjMapper=dict => dict,
+          ~itemToCSVMapping=alert => alert->convertAlertCsvTimes(~isoStringToCustomTimeZone),
+          ~fileName=getAlertsCsvFileName(~startTime, ~endTime),
+          ~toast=(~message, ~toastType) => showToast(~message, ~toastType),
+        )
+      } else {
+        showToast(~message="No alerts to download for this time range", ~toastType=ToastInfo)
+      }
+    } catch {
+    | _ => showToast(~message="Failed to download alerts", ~toastType=ToastError)
+    }
+    setDownloadButtonState(_ => Button.Normal)
+  }
+
   let filters = AlertsFilters.initialFilters(~dictionary=alertsDictionary)
 
   <div className="flex flex-col gap-4">
@@ -52,12 +83,21 @@ let make = () => {
       <PageUtils.PageHeading
         title="Alerts" customHeadingStyle="mb-2" subTitle="Monitoring & Merchant Success alerts"
       />
-      <Button
-        text="Refresh"
-        buttonType=Secondary
-        leftIcon={CustomIcon(<Icon name="sync" size=14 />)}
-        onClick={_ => refresh()}
-      />
+      <div className="flex items-center gap-2">
+        <Button
+          text="Download"
+          buttonType=Secondary
+          buttonState=downloadButtonState
+          leftIcon={CustomIcon(<Icon name="nd-download-down" size=14 />)}
+          onClick={_ => downloadAlerts()->ignore}
+        />
+        <Button
+          text="Refresh"
+          buttonType=Secondary
+          leftIcon={CustomIcon(<Icon name="sync" size=14 />)}
+          onClick={_ => refresh()}
+        />
+      </div>
     </div>
     <Filter
       key="AlertsFilters"
