@@ -5,7 +5,7 @@ let make = (~setSelectedAuthId) => {
   open AuthProviderTypes
   open APIUtils
 
-  let getAuthSelectRequest = AuthModuleHooks.useAuthSelectRequest()
+  let getAuthSelectRequest = SSOHooks.useAuthSelectRequest()
 
   let {setAuthStatus, authMethods} = React.useContext(AuthInfoProvider.authStatusContext)
   let {fetchAuthMethods} = AuthModuleHooks.useAuthMethods()

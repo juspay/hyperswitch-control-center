@@ -85,7 +85,7 @@ module Header = {
     let {email: isMagicLinkEnabled, signupDisabled} =
       HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
-    let workspaceSignInText = AuthModuleHooks.useWorkspaceSignInText()
+    let workspaceSignInText = SSOHooks.useWorkspaceSignInText()
 
     let headerStyle = switch authType {
     | ForgetPassword => "flex flex-col justify-center items-center"
