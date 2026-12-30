@@ -3,12 +3,37 @@ module AuthHeaderWrapper = {
   let make = (~children, ~childrenStyle="") => {
     open FramerMotion.Motion
 
-    let {branding, newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+    let {branding, newAuthDesign, isLiveMode} =
+      HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let (logoVariant, iconUrl) = AuthModuleHooks.useAuthLogo()
+    let url = RescriptReactRouter.useUrl()
+    let isLoginPage = switch url.path->HSwitchUtils.urlPath {
+    | list{"login"} => true
+    | _ => false
+    }
+
+    let selfHostingMessage = (~textClass) =>
+      <RenderIf condition={isLoginPage && !isLiveMode}>
+        <div className={`text-center ${textClass}`}>
+          {"For learning and experimentation, "->React.string}
+          <a
+            href="https://docs.hyperswitch.io/#try-hyperswitch-deployment-quickly"
+            className="underline cursor-pointer">
+            {"run Hyperswitch locally"->React.string}
+          </a>
+          {"."->React.string}
+        </div>
+      </RenderIf>
 
     <>
       <RenderIf condition={newAuthDesign}>
-        <CommonAuthHelper.AuthCardLayout logoVariant iconUrl childrenStyle>
+        <CommonAuthHelper.AuthCardLayout
+          logoVariant
+          iconUrl
+          childrenStyle
+          belowCard={selfHostingMessage(
+            ~textClass=`${Typography.body.sm.regular} text-nd_gray-500`,
+          )}>
           children
         </CommonAuthHelper.AuthCardLayout>
       </RenderIf>
@@ -27,6 +52,7 @@ module AuthHeaderWrapper = {
                 <Div layoutId="border" className="border-b w-full" />
                 <div className={`p-7 ${childrenStyle}`}> {children} </div>
               </Div>
+              {selfHostingMessage(~textClass="text-sm text-gray-300")}
               <RenderIf condition={!branding}>
                 <Div
                   layoutId="footer-links"
@@ -60,7 +86,9 @@ let make = (~children) => {
     AuthInfoProvider.authStatusContext,
   )
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Success)
-  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {authV2, isLiveMode, newAuthDesign} =
+    HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {globalUIConfig: {font: {textColor}}} = React.useContext(ThemeProvider.themeContext)
   let workspaceSignInText = AuthModuleHooks.useWorkspaceSignInText()
   let isWorkspaceLogin = workspaceSignInText->Option.isSome
   let (isLoginStep, setIsLoginStep) = React.useState(_ => true)
@@ -209,6 +237,25 @@ let make = (~children) => {
           </RenderIf>
           <RenderIf condition={isWorkspaceLogin && isLoginStep}>
             <WorkspaceLogin.UseDifferentWorkspace />
+          </RenderIf>
+          <RenderIf
+            condition={!isLiveMode &&
+            isLoginStep &&
+            switch url.path->HSwitchUtils.urlPath {
+            | list{"login"} => true
+            | _ => false
+            }}>
+            <div
+              className={newAuthDesign
+                ? `${Typography.body.md.regular} text-center text-nd_gray-500`
+                : "text-sm text-center text-grey-650"}>
+              {"Evaluating Hyperswitch for your business? "->React.string}
+              <a
+                href="https://hyperswitch.io/contact-us?country=us"
+                className={`font-semibold ${textColor.primaryNormal} hover:underline`}>
+                {"Talk to our team"->React.string}
+              </a>
+            </div>
           </RenderIf>
         </AuthHeaderWrapper>
       </PageLoaderWrapper>
