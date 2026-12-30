@@ -61,7 +61,7 @@ let tooltipFormatter = (
         ->Array.map(point => {
           let pointData = point->Identity.genericTypeToJson->getDictFromJsonObject
           let iconColor = pointData->getString("color", "#000000")
-          let date = pointData->getString("x", "")
+          let date = pointData->getString("category", "")
           let series = pointData->getDictfromDict("series")
           let name = series->getString("name", "")
           let value = pointData->getFloat("y", 0.0)
@@ -461,7 +461,6 @@ let fillMissingDataPointsForConnectors = (
   ~timeKey,
   ~granularity,
   ~isoStringToCustomTimeZone,
-  ~granularityEnabled,
   ~connectorKey="authentication_connector",
 ) => {
   // Extract unique connector names from the data using a dictionary
@@ -501,7 +500,6 @@ let fillMissingDataPointsForConnectors = (
       ~defaultValue,
       ~granularity,
       ~isoStringToCustomTimeZone,
-      ~granularityEnabled,
     )
   })
 

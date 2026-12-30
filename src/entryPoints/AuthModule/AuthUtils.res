@@ -1,3 +1,5 @@
+let userInfoStorageKey = "USER_INFO"
+
 let getAuthInfo = json => {
   open LogicUtils
   open AuthProviderTypes
@@ -48,7 +50,7 @@ let getPreLoginDetailsFromLocalStorage = () => {
 
 let getUserInfoDetailsFromLocalStorage = () => {
   open LogicUtils
-  let json = LocalStorage.getItem("USER_INFO")->getValFromNullableValue("")->safeParse
+  let json = LocalStorage.getItem(userInfoStorageKey)->getValFromNullableValue("")->safeParse
   json->getAuthInfo
 }
 
@@ -72,6 +74,10 @@ let defaultListOfAuth: array<SSOTypes.authMethodResponseType> = [
     allow_signup: true,
   },
 ]
+
+let getWorkspaceSignInText = authId => `Sign in to ${authId->LogicUtils.capitalizeString}`
+
+let workspaceNotFoundText = "Workspace not found"
 
 let redirectToLogin = () => {
   open HyperSwitchEntryUtils
@@ -101,4 +107,25 @@ let redirectToLogin = () => {
   }
 
   RescriptReactRouter.replace(appendDashboardPath(~url=urlToRedirect))
+}
+
+let goBackFromAuthStep = (~authType: CommonAuthTypes.authFlow, ~setAuthType) => {
+  open CommonAuthTypes
+  let authId = HyperSwitchEntryUtils.getSessionData(~key="auth_id")
+  switch authType {
+  | MagicLinkFallback | MagicLinkFallbackEmailSent => setAuthType(_ => LoginWithPassword)
+  | _ =>
+    let backState = switch authType {
+    | ForgetPasswordEmailSent => ForgetPassword
+    | ResendVerifyEmailSent => ResendVerifyEmail
+    | _ => LoginWithEmail
+    }
+    let backUrl = switch authType {
+    | ForgetPasswordEmailSent => "/forget-password"
+    | ResendVerifyEmailSent => "/resend-mail"
+    | _ => `/login?auth_id=${authId}`
+    }
+    setAuthType(_ => backState)
+    GlobalVars.appendDashboardPath(~url=backUrl)->RescriptReactRouter.push
+  }
 }

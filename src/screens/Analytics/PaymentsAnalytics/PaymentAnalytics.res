@@ -168,13 +168,11 @@ let make = () => {
   )
 
   let filterBody = React.useMemo(() => {
-    let filterBodyEntity: AnalyticsUtils.filterBodyEntity = {
-      startTime: startTimeVal,
-      endTime: endTimeVal,
-      groupByNames: tabKeys,
-      source: "BATCH",
-    }
-    AnalyticsUtils.filterBody(filterBodyEntity)
+    AnalyticsUtils.getFilterRequestBody(
+      ~startDateTime=startTimeVal,
+      ~endDateTime=endTimeVal,
+      ~groupByNames=Some(tabKeys),
+    )
   }, (startTimeVal, endTimeVal, tabKeys->Array.joinWith(",")))
 
   let body = filterBody->JSON.Encode.object

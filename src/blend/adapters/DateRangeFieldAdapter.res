@@ -41,10 +41,24 @@ module BlendDateRangeField = {
       endInput.onChange(formatIsoToFormat(endDate, format)->Identity.stringToFormReactEvent)
     }, (startInput.onChange, endInput.onChange, format))
 
+    let handlePresetSelection = React.useCallback(
+      (data: DateRangePickerBinding.presetSelectionData) => {
+        let {startDate, endDate} = data.dateRange
+        DateRangePresetUtils.savePresetSelection({
+          startKey,
+          endKey,
+          preset: data.preset,
+          startTime: formatIsoToFormat(startDate, format),
+          endTime: formatIsoToFormat(endDate->Option.getOr(startDate), format),
+        })
+      },
+      (startKey, endKey, format),
+    )
+
     let customPresets =
       predefinedDays
       ->filterPresetsByLimit(dateRangeLimit)
-      ->Array.map(day => toBlendPreset(day, ~disableFutureDates))
+      ->Array.map(day => toBlendPreset(day, ~disableFutureDates, ~disablePastDates))
 
     let (minDate, maxDate) = allowedRangeBounds(allowedDateRange)
 
@@ -53,12 +67,13 @@ module BlendDateRangeField = {
     <DateRangePickerBinding
       value=?blendValue
       onChange=handleChange
+      onPresetSelection=handlePresetSelection
       showDateTimePicker=showTime
       isDisabled=disable
       disableFutureDates
       disablePastDates
       customPresets
-      maxRangeDays=?{dateRangeLimit->toMaxRangeDays}
+      maxRangeDays=?dateRangeLimit
       ?minDate
       ?maxDate
       ?formatConfig

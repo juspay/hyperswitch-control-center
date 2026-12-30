@@ -1,0 +1,615 @@
+diff --git a/node_modules/@juspay/blend-design-system/dist/main.js b/node_modules/@juspay/blend-design-system/dist/main.js
+index bab4f40..561f53c 100644
+--- a/node_modules/@juspay/blend-design-system/dist/main.js
++++ b/node_modules/@juspay/blend-design-system/dist/main.js
+@@ -18883,7 +18883,7 @@ function sno() {
+       implementation: h
+     };
+   }
+-  var q = o.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
++  var q = o.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE || o.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+   function t(U, r) {
+     if (U === "font") return "";
+     if (typeof r == "string")
+@@ -19050,7 +19050,7 @@ See https://react.dev/link/invalid-hook-call for tips about how to debug and fix
+       },
+       p: 0,
+       findDOMNode: null
+-    }, r = Symbol.for("react.portal"), h = t.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
++    }, r = Symbol.for("react.portal"), h = t.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE || t.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+     typeof Map == "function" && Map.prototype != null && typeof Map.prototype.forEach == "function" && typeof Set == "function" && Set.prototype != null && typeof Set.prototype.clear == "function" && typeof Set.prototype.forEach == "function" || console.error(
+       "React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills"
+     ), aK.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = U, aK.createPortal = function(a, n) {
+@@ -85354,7 +85354,7 @@ const hC = 1440 * 60, ZU = (o) => o.toString().padStart(2, "0"), wm = (o, e, l)
+   return e && !l && !V && !i;
+ }, P5 = (o, e, l = !1, V = !1, i) => {
+   if (!o || o.length === 0)
+-    return { isValid: !0, error: "none" };
++    return { isValid: false, error: "format", message: "Enter a date" };
+   if (e === "dd/MM/yyyy") {
+     const K = /^(\d{2})\/(\d{2})\/(\d{4})$/, q = o.match(K);
+     if (!q)
+@@ -85383,6 +85383,8 @@ const hC = 1440 * 60, ZU = (o) => o.toString().padStart(2, "0"), wm = (o, e, l)
+         message: "Invalid date"
+       };
+     const h = new Date(r, U - 1, t), a = Rd(i);
++    if (h.getMonth() !== U - 1 || h.getDate() !== t)
++      return { isValid: false, error: "invalid-date", message: "Invalid date" };
+     return a.setHours(0, 0, 0, 0), h.setHours(0, 0, 0, 0), l && h > a ? {
+       isValid: !1,
+       error: "out-of-range",
+@@ -85439,7 +85441,7 @@ const hC = 1440 * 60, ZU = (o) => o.toString().padStart(2, "0"), wm = (o, e, l)
+     K
+   );
+   return `${q}, ${t} - ${U}, ${r}`;
+-}, M1 = (o, e, l, V, i = !0, K = !1, q = !1, t) => {
++}, M1 = (o, e, l, i = !0, K = !1, q = !1, t) => {
+   const U = zbo(o, e), r = P5(
+     U,
+     e,
+@@ -85448,8 +85450,9 @@ const hC = 1440 * 60, ZU = (o) => o.toString().padStart(2, "0"), wm = (o, e, l)
+     t
+   );
+   let h;
+-  if (r.isValid && Obo(U, e)) {
+-    const a = Rd(t), [n, p, u] = "18/02/2026".split("/"), d = new Date(+u, +p - 1, +n), y = K && a && tr(d, a), X = q && a && tr(d, a), [C, S] = [
++  const typedDate = r.isValid && Obo(U, e) ? wbo(U, e, 0, 0) : null;
++  if (typedDate) {
++    const a = Rd(t), y = K && tr(typedDate, a), X = q && tr(typedDate, a), [C, S] = [
+       X ? a.getHours() : 0,
+       X ? a.getMinutes() : 0
+     ], [Q, g] = [
+@@ -85464,12 +85467,12 @@ const hC = 1440 * 60, ZU = (o) => o.toString().padStart(2, "0"), wm = (o, e, l)
+     ] : [
+       z > Q ? Q : z,
+       z >= Q && B > g ? g : B
+-    ], k = wbo(U, e, Z, b);
+-    V && k !== null && qr(k) && (h = i ? l ? { ...l, startDate: k } : { startDate: k } : l ? { ...l, endDate: k } : void 0);
++    ], k = RV(t, typedDate.getFullYear(), typedDate.getMonth(), typedDate.getDate(), Z, b);
++    h = i ? { ...l, startDate: k } : l ? { ...l, endDate: k } : undefined;
+   }
+   return {
+     formattedValue: U,
+-    validation: r,
++    validation: !typedDate && r.isValid ? { isValid: false, error: "format", message: "Invalid date" } : r,
+     updatedRange: h
+   };
+ }, D1 = (o, e, l, V = !0) => {
+@@ -85493,80 +85496,13 @@ const hC = 1440 * 60, ZU = (o) => o.toString().padStart(2, "0"), wm = (o, e, l)
+     return V ? { ...e, startDate: t } : { ...e, endDate: t };
+   }
+   return e;
+-}, bbo = (o, e, l, V, i) => {
+-  const K = o.startDate && o.endDate && Ia(o.startDate, o.endDate);
+-  if (o.startDate) {
+-    const [q, t] = e.split(":").map(Number);
+-    if (K) {
+-      if (q !== 0 || t !== 0)
+-        if (V) {
+-          const U = pi(
+-            o.startDate,
+-            V
+-          );
+-          o.startDate = RV(
+-            V,
+-            U.year,
+-            U.month,
+-            U.day,
+-            q,
+-            t,
+-            U.seconds
+-          );
+-        } else
+-          o.startDate.setHours(q, t);
+-    } else if (V) {
+-      const U = pi(o.startDate, V);
+-      o.startDate = RV(
+-        V,
+-        U.year,
+-        U.month,
+-        U.day,
+-        q,
+-        t,
+-        U.seconds
+-      );
+-    } else
+-      o.startDate.setHours(q, t);
+-  }
+-  if (o.endDate && i) {
+-    const [q, t] = i ? i.split(":").map(Number) : [];
+-    if (K) {
+-      if (q !== 23 || t !== 59)
+-        if (V) {
+-          const U = pi(
+-            o.endDate,
+-            V
+-          );
+-          o.endDate = RV(
+-            V,
+-            U.year,
+-            U.month,
+-            U.day,
+-            q,
+-            t,
+-            U.seconds
+-          );
+-        } else
+-          o.endDate.setHours(q, t);
+-    } else if (V) {
+-      const U = pi(o.endDate, V);
+-      o.endDate = RV(
+-        V,
+-        U.year,
+-        U.month,
+-        U.day,
+-        q,
+-        t,
+-        U.seconds
+-      );
+-    } else
+-      o.endDate.setHours(q, t);
+-  }
++}, bbo = (range, startTime, dateFormat, timezone, endTime) => {
++  const rangeWithStartTime = D1(startTime, range, timezone);
++  const updatedRange = endTime ? D1(endTime, rangeWithStartTime, timezone, false) : rangeWithStartTime;
+   return {
+-    updatedRange: o,
+-    formattedStartDate: Tl(o.startDate, l, V),
+-    formattedEndDate: o.endDate && Tl(o.endDate, l, V)
++    updatedRange,
++    formattedStartDate: Tl(updatedRange.startDate, dateFormat, timezone),
++    formattedEndDate: updatedRange.endDate && Tl(updatedRange.endDate, dateFormat, timezone)
+   };
+ }, Abo = (o, e, l) => {
+   const V = mbo(o, l);
+@@ -86181,7 +86117,7 @@ const _i = {
+     0,
+     0,
+     0
+-  ), i = Math.abs(o.startDate.getTime() - V.getTime()) <= _K.TIMEZONE_TOLERANCE_HOURS * 60 * 60 * 1e3, K = o.endDate.getFullYear() === e.getFullYear() && o.endDate.getMonth() === e.getMonth();
++  ), i = Math.abs(o.startDate.getTime() - V.getTime()) <= _K.PRESET_DETECTION_TOLERANCE_MS, K = o.endDate.getFullYear() === e.getFullYear() && o.endDate.getMonth() === e.getMonth();
+   return i && K;
+ }, U1o = (o) => {
+   if (!o.endDate) return !1;
+@@ -86201,7 +86137,7 @@ const _i = {
+     59,
+     59,
+     999
+-  ), q = Math.abs(o.startDate.getTime() - i.getTime()) <= _K.TIMEZONE_TOLERANCE_HOURS * 60 * 60 * 1e3, t = Math.abs(o.endDate.getTime() - K.getTime()) <= _K.TIMEZONE_TOLERANCE_HOURS * 60 * 60 * 1e3;
++  ), q = Math.abs(o.startDate.getTime() - i.getTime()) <= _K.PRESET_DETECTION_TOLERANCE_MS, t = Math.abs(o.endDate.getTime() - K.getTime()) <= _K.PRESET_DETECTION_TOLERANCE_MS;
+   return q && t;
+ }, r1o = (o, e, l) => {
+   if (!o.startDate || !o.endDate)
+@@ -86228,6 +86164,22 @@ const _i = {
+     if (Math.abs(n - y) <= q)
+       return je.LAST_24_HOURS;
+   }
++  if (l && l.length > 0) {
++    const n = _K.PRESET_DETECTION_TOLERANCE_MS;
++    for (const p of l) {
++      const u = MW(
++        p.preset
++      );
++      if (!u) continue;
++      const d = u.getDateRange();
++      if (d.startDate && d.endDate && Math.abs(
++        o.startDate.getTime() - d.startDate.getTime()
++      ) <= n && Math.abs(
++        o.endDate.getTime() - d.endDate.getTime()
++      ) <= n)
++        return p.preset;
++    }
++  }
+   if (t1o(V))
+     return je.THIS_MONTH;
+   if (U1o(V))
+@@ -86280,22 +86232,6 @@ const _i = {
+     if (p.setFullYear(p.getFullYear() + 1), p.setHours(23, 59, 59, 999), Math.abs(o.endDate.getTime() - p.getTime()) <= r)
+       return je.NEXT_12_MONTHS;
+   }
+-  if (l && l.length > 0) {
+-    const n = _K.PRESET_DETECTION_TOLERANCE_MS;
+-    for (const p of l) {
+-      const u = MW(
+-        p.preset
+-      );
+-      if (!u) continue;
+-      const d = u.getDateRange();
+-      if (d.startDate && d.endDate && Math.abs(
+-        o.startDate.getTime() - d.startDate.getTime()
+-      ) <= n && Math.abs(
+-        o.endDate.getTime() - d.endDate.getTime()
+-      ) <= n)
+-        return p.preset;
+-    }
+-  }
+   return je.CUSTOM;
+ }, h1o = [
+   je.LAST_30_MINUTES,
+@@ -93550,6 +93486,7 @@ const LIo = 15, DF = (o) => {
+   ({
+     value: o,
+     onChange: e,
++    onDraftTimeChange,
+     disablePastDates: l,
+     disableFutureDates: V,
+     today: i,
+@@ -93560,7 +93497,7 @@ const LIo = 15, DF = (o) => {
+     id: r,
+     "aria-label": h
+   }, a) => {
+-    const [n, p] = wo(!1), [u, d] = wo(""), [y, X] = wo(!0), [C, S] = wo(!1), Q = q && (t ? pi(q.startDate, t) : {
++    const [n, p] = wo(!1), [u, d] = wo(() => DF(o)), [y, X] = wo(!0), [C, S] = wo(!1), Q = q && (t ? pi(q.startDate, t) : {
+       year: q.startDate.getFullYear(),
+       month: q.startDate.getMonth(),
+       day: q.startDate.getDate(),
+@@ -93609,13 +93546,31 @@ const LIo = 15, DF = (o) => {
+         d(Vo), X(!0);
+       }
+     }, [o]);
++    // Undefined means the displayed time is committed. Null means the edit is invalid.
++    qK(() => {
++      if (!onDraftTimeChange) return;
++      const parsed = u === DF(o) ? undefined : J(u);
++      onDraftTimeChange(parsed == null ? parsed : Hd(parsed));
++    }, [u, o, J, onDraftTimeChange]);
++    const Ko = vo(null);
++    const cancelPendingBlur = Yo(() => {
++      if (Ko.current !== null) {
++        clearTimeout(Ko.current);
++        Ko.current = null;
++      }
++    }, []);
++    Po(() => () => {
++      cancelPendingBlur();
++      onDraftTimeChange?.(undefined);
++    }, [cancelPendingBlur, onDraftTimeChange]);
+     const O = Yo(
+       (Vo) => {
++        cancelPendingBlur();
+         S(!0), d(DF(Vo)), X(!0), e(Vo), p(!1), setTimeout(() => {
+           S(!1);
+         }, 100);
+       },
+-      [e]
++      [e, cancelPendingBlur]
+     ), N = xo(
+       () => MIo(O, b, k),
+       [O, b, k]
+@@ -93628,23 +93583,15 @@ const LIo = 15, DF = (o) => {
+     ), E = Yo(
+       (Vo) => {
+         const lo = Vo.target.value;
++        cancelPendingBlur();
+         d(lo);
+-        const so = J(lo);
+-        X(so !== null || lo.trim() === "");
++        X(J(lo) !== null);
+       },
+-      [J]
++      [J, cancelPendingBlur]
+     ), $ = Yo(() => {
+-    }, []), Ko = vo(null), ho = Yo(() => {
+-      const Vo = u.trim();
+-      if (!Vo) {
+-        d(DF(o)), X(!0);
+-        return;
+-      }
+-      const lo = J(Vo);
+-      if (!lo) {
+-        d(DF(o)), X(!0);
+-        return;
+-      }
++    }, []), ho = Yo(() => {
++      const lo = J(u);
++      if (!lo) return;
+       const so = Hd(lo);
+       if (d(DF(so)), X(!0), so !== o)
+         return e(so), so;
+@@ -93652,15 +93599,18 @@ const LIo = 15, DF = (o) => {
+       C || (Ko.current = setTimeout(() => {
+         Ko.current = null, !n && !C && ho();
+       }, 150));
+-    }, [n, C, ho]), ao = Yo(() => (Ko.current && (clearTimeout(Ko.current), Ko.current = null), ho()), [ho]);
+-    jL(a, () => ({ commitPendingInput: ao }), [
+-      ao
+-    ]);
++    }, [n, C, ho]);
++    const resetDraftTime = Yo(() => {
++      cancelPendingBlur();
++      d(DF(o));
++      X(true);
++    }, [o, cancelPendingBlur]);
++    jL(a, () => ({ resetDraftTime }), [resetDraftTime]);
+     const po = Yo(
+       (Vo) => {
+-        Vo.key === "Enter" ? (Vo.preventDefault(), n ? (p(!1), Vo.currentTarget.blur()) : p(!0)) : Vo.key === "Escape" ? (Vo.preventDefault(), d(DF(o)), X(!0), p(!1), Vo.currentTarget.blur()) : Vo.key === "ArrowDown" && (Vo.preventDefault(), n || p(!0));
++        Vo.key === "Enter" ? (Vo.preventDefault(), n ? (p(!1), Vo.currentTarget.blur()) : p(!0)) : Vo.key === "Escape" ? (Vo.preventDefault(), resetDraftTime(), p(!1), Vo.currentTarget.blur(), cancelPendingBlur()) : Vo.key === "ArrowDown" && (Vo.preventDefault(), n || p(!0));
+       },
+-      [o, n]
++      [n, resetDraftTime, cancelPendingBlur]
+     ), ro = Yo(() => {
+       !C && !n && p(!0);
+     }, [C, n]), Uo = /* @__PURE__ */ F(
+@@ -97471,7 +97421,9 @@ const sko = ({
+   today: X,
+   timezone: C,
+   startTimeSelectorRef: S,
+-  endTimeSelectorRef: Q
++  endTimeSelectorRef: Q,
++  onStartTimeDraftChange,
++  onEndTimeDraftChange
+ }) => {
+   var W, z, B, Z, b, k, J, O, N, io, E, $, Ko, ho, eo, ao, po, ro, Uo, Vo, lo, so, co, oo, go, fo, So, Ho, Mo, bo, Do, $o, ce, Go, Qo, Eo, Lo, Zo, No, oe, he, ko, ee, fe, Jo, ve;
+   const g = qo.useId(), R = qo.useId(), v = qo.useId(), H = qo.useId();
+@@ -97537,6 +97489,7 @@ const sko = ({
+                             id: v,
+                             value: l || "",
+                             onChange: n,
++                            onDraftTimeChange: onStartTimeDraftChange,
+                             autoFocus: !1,
+                             disablePastDates: d,
+                             disableFutureDates: y,
+@@ -97613,6 +97566,7 @@ const sko = ({
+                             id: H,
+                             value: V || "",
+                             onChange: p,
++                            onDraftTimeChange: onEndTimeDraftChange,
+                             autoFocus: !1,
+                             disablePastDates: d,
+                             disableFutureDates: y,
+@@ -97750,6 +97704,12 @@ const sko = ({
+       ] })
+     }
+   );
++}, datePickerCalendarDay = (date, timezone) => {
++  if (timezone) {
++    const { year, month, day } = pi(date, timezone);
++    return Date.UTC(year, month, day);
++  }
++  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+ }, X3 = Ue(
+   ({
+     value: o,
+@@ -97787,6 +97747,8 @@ const sko = ({
+     renderDay: O,
+     onVisibleMonthsChange: N
+   }, io) => {
++    const [startTimeDraft, setStartTimeDraft] = wo(undefined);
++    const [endTimeDraft, setEndTimeDraft] = wo(undefined);
+     const [E, $] = wo(!1), [Ko, ho] = wo(0), [eo, ao] = wo(!1), [po, ro] = wo(!1), Uo = To("CALENDAR"), { foundationTokens: Vo } = PV(), { innerWidth: lo } = ml(), so = lo < 1024, co = r === "month", oo = K && !a && !co, go = V && !co, fo = R && !co, [So, Ho] = wo(() => Rm(o) ? o : void 0), Mo = qo.useRef(null), bo = qo.useRef(null), Do = qo.useRef(null), [$o, ce] = wo(
+       je.CUSTOM
+     ), [Go, Qo] = wo(
+@@ -97825,23 +97787,50 @@ const sko = ({
+           isDisabled: !0,
+           message: "Please select both start and end dates"
+         };
+-      const Xe = e1o(
+-        So,
+-        a
+-      );
+-      return {
+-        isDisabled: !Xe.isValid,
+-        message: Xe.message || "Invalid date/time range"
+-      };
++      const startDraft = go && i ? startTimeDraft : undefined;
++      const endDraft = go && i && !a ? endTimeDraft : undefined;
++      const startTime = startDraft ?? Go;
++      const endTime = endDraft ?? Eo;
++      if (startDraft === null || !startTime)
++        return { isDisabled: true, message: "Invalid start time" };
++      if (!a && (endDraft === null || !endTime))
++        return { isDisabled: true, message: "Invalid end time" };
++      const result = bbo(So, startTime, U, k, endTime);
++      const range = result.updatedRange;
++      const validation = e1o(range, a);
++      if (!validation.isValid)
++        return { isDisabled: true, message: validation.message };
++      const startDay = datePickerCalendarDay(range.startDate, k);
++      const endDay = range.endDate ? datePickerCalendarDay(range.endDate, k) : startDay;
++      if (C && startDay < datePickerCalendarDay(C, k) || S && endDay > datePickerCalendarDay(S, k))
++        return { isDisabled: true, message: "Date not in range" };
++      // Count both endpoints in calendar days, including across DST changes.
++      if (Q != null && range.endDate && (endDay - startDay) / 86400000 >= Q)
++        return { isDisabled: true, message: `Date range cannot exceed ${Q} days` };
++      return { isDisabled: false, result, startTime, endTime };
+     }, [
+       So,
+       ko,
+       fe,
+-      h,
+-      a
+-    ]), ae = ne.isDisabled, Bo = Yo(
++      a,
++      go,
++      i,
++      startTimeDraft,
++      endTimeDraft,
++      Go,
++      Eo,
++      U,
++      k,
++      C,
++      S,
++      Q
++    ]), ae = ne.isDisabled, resetTimeDrafts = Yo(() => {
++      bo.current?.resetDraftTime();
++      Do.current?.resetDraftTime();
++    }, []), Bo = Yo(
+       (Xe) => {
+         const Pe = Rm(Xe) ? Xe : void 0;
++        resetTimeDrafts();
+         Ho(Pe), ce(
+           Pe ? r1o(
+             Pe,
+@@ -97869,7 +97858,7 @@ const sko = ({
+           error: "none"
+         });
+       },
+-      [k, U, we]
++      [k, U, we, resetTimeDrafts]
+     );
+     Po(() => {
+       if (!Rm(o)) {
+@@ -97885,6 +97874,7 @@ const sko = ({
+     }, [o, E, U, k, Bo]);
+     const se = Yo(
+       (Xe) => {
++        resetTimeDrafts();
+         Ho(Xe), Qo(Tl(Xe.startDate, "HH:mm", k)), a || Lo(
+           Xe.endDate && Tl(Xe.endDate, "HH:mm", k)
+         ), No(Tl(Xe.startDate, U, k));
+@@ -97895,7 +97885,7 @@ const sko = ({
+           p,
+           k
+         );
+-        Jo(Pe), a || he(
++        ee(Pe), a || he(
+           Xe.endDate && Tl(Xe.endDate, U, k)
+         );
+         const ll = Xe.endDate && P5(
+@@ -97907,7 +97897,7 @@ const sko = ({
+         );
+         ll && Jo(ll);
+       },
+-      [U, k]
++      [U, k, n, p, a, resetTimeDrafts]
+     );
+     Po(() => {
+       if (X) {
+@@ -97927,6 +97917,9 @@ const sko = ({
+           k
+         );
+         if (Pe) {
++          resetTimeDrafts();
++          ee({ isValid: true, error: "none" });
++          Jo({ isValid: true, error: "none" });
+           if (Ho(Pe.updatedRange), ce(Xe), No(Pe.formattedStartDate), he(Pe.formattedEndDate), Qo(Pe.formattedStartTime), Lo(Pe.formattedEndTime), l && Xe !== je.CUSTOM) {
+             const ll = {
+               preset: Xe,
+@@ -97948,7 +97941,9 @@ const sko = ({
+         b,
+         l,
+         we,
+-        k
++        k,
++        a,
++        resetTimeDrafts
+       ]
+     ), mo = Yo(
+       (Xe) => {
+@@ -97956,19 +97951,17 @@ const sko = ({
+           Xe,
+           U,
+           So,
+-          Go,
+           !0,
+           n || u,
+           p || d,
+           k
+         );
+         No(Pe.formattedValue), ee(Pe.validation), Pe.updatedRange && (Ho(Pe.updatedRange), Qo(
+-          Tl(Pe.updatedRange.startDate, "HH:mm")
++          Tl(Pe.updatedRange.startDate, "HH:mm", k)
+         ));
+       },
+       [
+         So,
+-        Go,
+         U,
+         n,
+         p,
+@@ -97983,17 +97976,15 @@ const sko = ({
+           Xe,
+           U,
+           So,
+-          Eo,
+           !1,
+           n || u,
+           p || d,
+           k
+         );
+-        he(Pe.formattedValue), Jo(Pe.validation), Pe.updatedRange && Pe.updatedRange.endDate && (Ho(Pe.updatedRange), Lo(Tl(Pe.updatedRange.endDate, "HH:mm")));
++        he(Pe.formattedValue), Jo(Pe.validation), Pe.updatedRange && Pe.updatedRange.endDate && (Ho(Pe.updatedRange), Lo(Tl(Pe.updatedRange.endDate, "HH:mm", k)));
+       },
+       [
+         So,
+-        Eo,
+         U,
+         n,
+         p,
+@@ -98005,49 +97996,29 @@ const sko = ({
+       (Xe) => {
+         if (!So) return;
+         Qo(Xe);
+-        const Pe = D1(
+-          Xe,
+-          So,
+-          k,
+-          !0
+-        );
+-        Ho(Pe);
++        Ho(range => range && D1(Xe, range, k, true));
+       },
+       [So, k]
+     ), _o = Yo(
+       (Xe) => {
+         if (a || !So) return;
+         Lo(Xe);
+-        const Pe = D1(
+-          Xe,
+-          So,
+-          k,
+-          !1
+-        );
+-        Ho(Pe);
++        Ho(range => range && D1(Xe, range, k, false));
+       },
+       [So, k]
+     ), te = Yo(() => {
+-      var Xl, qV;
+-      const Xe = (Xl = bo.current) == null ? void 0 : Xl.commitPendingInput(), Pe = (qV = Do.current) == null ? void 0 : qV.commitPendingInput(), ll = Xe ?? Go, Al = Pe ?? Eo;
+-      if (!ll || !So || !a && (!Al || !So.endDate))
+-        return;
+-      const Ol = bbo(
+-        So,
+-        ll,
+-        U,
+-        k,
+-        Al
+-      );
+-      No(Ol.formattedStartDate), a || he(Ol.formattedEndDate), e == null || e(Ol.updatedRange), $(!1), ro(!1), ho((tV) => tV + 1);
+-    }, [
+-      So,
+-      Go,
+-      Eo,
+-      a,
+-      U,
+-      e,
+-      k
++      if (ne.isDisabled) return;
++      const { result, startTime, endTime } = ne;
++      Ho(result.updatedRange);
++      Qo(startTime);
++      Lo(endTime);
++      No(result.formattedStartDate);
++      if (!a) he(result.formattedEndDate);
++      e?.(result.updatedRange);
++      $(false);
++      ro(false);
++      ho(key => key + 1);
++    }, [ne, a, e
+     ]), ue = Yo(() => {
+       Bo(o), $(!1), ro(!1), ho((Xe) => Xe + 1);
+     }, [o, k, Bo]);
+@@ -98258,7 +98229,9 @@ const sko = ({
+                         today: ve,
+                         timezone: k,
+                         startTimeSelectorRef: bo,
+-                        endTimeSelectorRef: Do
++                        endTimeSelectorRef: Do,
++                        onStartTimeDraftChange: setStartTimeDraft,
++                        onEndTimeDraftChange: setEndTimeDraft
+                       }
+                     ),
+                     /* @__PURE__ */ F(

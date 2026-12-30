@@ -50,7 +50,6 @@ let make = (~setCurrentStep, ~connector, ~setInitialValues, ~initialValues, ~isU
         ~message=!isUpdateFlow ? "Connector Created Successfully!" : "Details Updated!",
         ~toastType=ToastSuccess,
       )
-      setInitialValues(_ => values)
     } catch {
     | Exn.Error(e) => {
         let err = Exn.message(e)->Option.getOr("Something went wrong")
@@ -76,6 +75,7 @@ let make = (~setCurrentStep, ~connector, ~setInitialValues, ~initialValues, ~isU
     ConnectorMetaDataUtils.validateMetadataRequiredFields(
       ~connector=connector->getConnectorNameTypeFromString,
       ~values,
+      ~connectorMetaDataFields,
     )->JSON.Encode.object
   }
   <PageLoaderWrapper screenState>
@@ -94,6 +94,7 @@ let make = (~setCurrentStep, ~connector, ~setInitialValues, ~initialValues, ~isU
         </div>
         {switch connector->getConnectorNameTypeFromString {
         | Processors(PAYSAFE) => <PaySafe connectorMetaDataFields />
+        | Processors(JPMORGAN) => <JPMorgan connectorMetaDataFields />
         | _ => React.null
         }}
       </Form>

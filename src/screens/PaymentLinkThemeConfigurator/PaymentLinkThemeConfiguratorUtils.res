@@ -5,6 +5,7 @@ let defaultStyleId = (Default: PaymentLinkThemeConfiguratorTypes.styleType :> st
 let defaultPaymentLinkTheme = "#006DF9"
 let styleIdMaxLength = 32
 let styleIdRegex = RegExp.fromString("^([a-zA-Z0-9_\\s-]+)$")
+let errorTextClass = `text-nd_red-500 ${Typography.body.sm.medium}`
 
 let showCardTermsOptions: array<SelectBox.dropdownOption> = [
   Always,
@@ -58,6 +59,21 @@ let previewContentConfig = mode =>
   | Web => {iframeScale: "0.78", iframeWidth: "128.2%", iframeHeight: "128.2%"}
   }
 
+let sandboxToProductionSteps = [
+  SelectStyleIdInSandbox,
+  ConfigureAndSaveTheme,
+  CopyThemeConfigJson,
+  ApplyToProduction,
+]
+
+let getSandboxToProductionStepDescription = step =>
+  switch step {
+  | SelectStyleIdInSandbox => "In Sandbox, open Payment Link Theme, click Configure Payment Link, then create a new Payment Link Style ID or select an existing one."
+  | ConfigureAndSaveTheme => "Configure your theme properties, verify the result in Theme Preview, and click Save Payment Link Theme."
+  | CopyThemeConfigJson => "With the desired Payment Link Style ID selected, click Copy Theme Config JSON next to Payment Link Settings."
+  | ApplyToProduction => "Below, select or create the Payment Link Style ID, paste the JSON, and click Apply to Production."
+  }
+
 let allowedDomainsToArray = allowedDomainsOpt => {
   let domainsStr =
     allowedDomainsOpt->Option.getOr(JSON.Encode.null)->JSON.Decode.string->Option.getOr("")
@@ -68,6 +84,12 @@ let allowedDomainsToArray = allowedDomainsOpt => {
     ->Array.filter(isNonEmptyString)
   allowedDomains->isEmptyArray ? None : Some(allowedDomains->getJsonFromArrayOfString)
 }
+
+let getValueFromInputChange = (ev: ReactEvent.Form.t): string =>
+  switch ev->Identity.genericTypeToJson->JSON.Decode.string {
+  | Some(sanitizedValue) => sanitizedValue
+  | None => ReactEvent.Form.target(ev)["value"]
+  }
 
 let cssRulesKeyToString = (rulesKey: cssRulesKey) => (rulesKey :> string)
 
@@ -645,6 +667,36 @@ let constructBusinessProfileBodyFromJson = (~json, ~paymentLinkConfig, ~styleID)
   }
 }
 
+let getBusinessSpecificConfigsDict = (
+  paymentLinkConfig: option<BusinessProfileInterfaceTypes.paymentLinkConfig>,
+) =>
+  paymentLinkConfig
+  ->Option.flatMap(config => config.business_specific_configs)
+  ->Option.getOr(JSON.Encode.null)
+  ->getDictFromJsonObject
+
+let getExistingStyleIds = paymentLinkConfig =>
+  paymentLinkConfig->getBusinessSpecificConfigsDict->Dict.keysToArray
+
+let getStyleConfigJsonString = (paymentLinkConfig, ~styleId) =>
+  paymentLinkConfig
+  ->getBusinessSpecificConfigsDict
+  ->getOptionValFromDict(styleId)
+  ->Option.map(json => json->JSON.stringifyWithIndent(2))
+
+let getPaymentLinkConfigWithStyle = (profileJson, ~styleId, ~styleConfigJson) => {
+  let paymentLinkConfigDict =
+    profileJson->getDictFromJsonObject->getDictfromDict("payment_link_config")->Dict.copy
+  let businessSpecificConfigs =
+    paymentLinkConfigDict->getDictfromDict("business_specific_configs")->Dict.copy
+  businessSpecificConfigs->Dict.set(styleId, styleConfigJson)
+  paymentLinkConfigDict->Dict.set(
+    "business_specific_configs",
+    businessSpecificConfigs->JSON.Encode.object,
+  )
+  paymentLinkConfigDict->JSON.Encode.object
+}
+
 let generateWasmPayload = (
   ~paymentDetails,
   ~publishableKey,
@@ -717,27 +769,40 @@ let generateWasmPayload = (
   }
 }
 
+let getStyleIdFormatError = styleId =>
+  if styleId->isEmptyString {
+    "Payment Link Style ID name cannot be empty"
+  } else if styleId->String.length > styleIdMaxLength {
+    `Payment Link Style ID name cannot exceed ${styleIdMaxLength->Int.toString} characters`
+  } else if !RegExp.test(styleIdRegex, styleId) {
+    "Payment Link Style ID name should not contain special characters"
+  } else {
+    ""
+  }
+
 let validateStyleIdForm = (values: JSON.t) => {
   let errors = Dict.make()
 
   let styleId = values->getDictFromJsonObject->getString("payment_link_config_id", "")->String.trim
 
-  let isDefault = styleId == defaultStyleId
-  let errorMessage = if styleId->isEmptyString {
-    "Payment Link Config ID name cannot be empty"
-  } else if styleId->String.length > styleIdMaxLength {
-    "Payment Link Config ID name cannot exceed 32 characters"
-  } else if !RegExp.test(styleIdRegex, styleId) {
-    "Payment Link Config ID name should not contain special characters"
-  } else if isDefault {
-    "Payment Link Config ID with this name already exists in this organization"
-  } else {
-    ""
-  }
+  let formatError = getStyleIdFormatError(styleId)
+  let errorMessage =
+    formatError->isEmptyString && styleId == defaultStyleId
+      ? "Payment Link Style ID with this name already exists in this organization"
+      : formatError
 
   if errorMessage->isNonEmptyString {
     Dict.set(errors, "payment_link_config_id", errorMessage->JSON.Encode.string)
   }
 
   errors->JSON.Encode.object
+}
+
+let validateNewProductionConfigId = (~configId, ~existingIds) => {
+  let trimmedId = configId->String.trim
+  let formatError = getStyleIdFormatError(trimmedId)
+
+  formatError->isEmptyString && existingIds->Array.includes(trimmedId)
+    ? `"${trimmedId}" already exists.`
+    : formatError
 }

@@ -1,8 +1,34 @@
 import * as Fs from "fs";
 import toml from "@iarna/toml";
 
+const MAX_REQUEST_BODY_BYTES = 16 * 1024;
+const DEFAULT_DOMAIN = "default";
+const DOMAIN_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+
+const getValidDomain = (domain) =>
+  typeof domain === "string" && DOMAIN_PATTERN.test(domain)
+    ? domain
+    : DEFAULT_DOMAIN;
+
+const getDomainSection = (config, domain) =>
+  Object.prototype.hasOwnProperty.call(config, domain)
+    ? config[domain]
+    : undefined;
+
+const isDomainConfiguredInEnv = (domain) => {
+  const isEnabled = process.env[`${domain}__enabled`] || process.env[domain];
+  const envPrefix = `${domain}__`;
+  return (
+    Boolean(isEnabled) &&
+    Object.keys(process.env).some(
+      (key) => key.startsWith(envPrefix) && key !== `${domain}__enabled`,
+    )
+  );
+};
+
 // Helper function for error handling
 const errorHandler = (res, errorMessage = "something went wrong") => {
+  if (res.headersSent) return;
   res.writeHead(500, { "Content-Type": "text/plain" });
   console.error(errorMessage);
   res.end("Internal Server Error");
@@ -151,19 +177,19 @@ const configHandler = async (
   req,
   res,
   isDeployed = false,
-  domain = "default",
+  requestedDomain = DEFAULT_DOMAIN,
   configPath = "dist/server/config/config.toml",
 ) => {
   const filePath = isDeployed ? configPath : "config/config.toml";
+  const domain = getValidDomain(requestedDomain);
   try {
     const config = await readTomlConfig(filePath, res);
     let merchantConfig = config.default;
-    let isDomainExitsInEnv =
-      process.env[`${domain}__enabled`] || process.env[`${domain}`];
+    const domainSection = getDomainSection(config, domain);
 
-    if (config[domain] && Object.keys(config[domain]).length > 0) {
-      merchantConfig = updateConfigWithEnv(config[domain], domain, "theme");
-    } else if (domain.length > 0 && isDomainExitsInEnv) {
+    if (domainSection && Object.keys(domainSection).length > 0) {
+      merchantConfig = updateConfigWithEnv(domainSection, domain, "theme");
+    } else if (domain !== DEFAULT_DOMAIN && isDomainConfiguredInEnv(domain)) {
       merchantConfig = updateConfigWithEnv(config.default, domain, "theme");
     } else {
       merchantConfig = updateConfigWithEnv(merchantConfig, "default", "");
@@ -199,7 +225,7 @@ const configHandler = async (
       "Access-Control-Allow-Origin": "*",
     });
     res.end(JSON.stringify(merchantConfig));
-  } catch (error) {
+  } catch {
     errorHandler(res, "Server Error");
   }
 };
@@ -211,12 +237,35 @@ To Parse the request body
  
 */
 
+const getRequestBodyTooLargeError = () => {
+  const error = new Error("Request body too large");
+  error.statusCode = 413;
+  return error;
+};
+
 // Get request body
 const getRequestBody = (req) => {
   return new Promise((resolve, reject) => {
+    if (Number(req.headers["content-length"]) > MAX_REQUEST_BODY_BYTES) {
+      return reject(getRequestBodyTooLargeError());
+    }
     let body = "";
-    req.on("data", (chunk) => (body += chunk.toString()));
-    req.on("end", () => resolve(JSON.parse(body)));
+    let receivedBytes = 0;
+    req.on("data", (chunk) => {
+      receivedBytes += chunk.length;
+      if (receivedBytes > MAX_REQUEST_BODY_BYTES) {
+        req.removeAllListeners("data");
+        return reject(getRequestBodyTooLargeError());
+      }
+      body += chunk.toString();
+    });
+    req.on("end", () => {
+      try {
+        resolve(JSON.parse(body));
+      } catch (err) {
+        reject(err);
+      }
+    });
     req.on("error", reject);
   });
 };
@@ -226,15 +275,17 @@ const merchantConfigHandler = async (
   req,
   res,
   isDeployed = false,
-  domain = "default",
+  requestedDomain = DEFAULT_DOMAIN,
   configPath = "dist/server/config/config.toml",
 ) => {
   const filePath = isDeployed ? configPath : "config/config.toml";
+  const domain = getValidDomain(requestedDomain);
   try {
     const body = await getRequestBody(req);
     const config = await readTomlConfig(filePath, res);
     const merchantConfig =
-      config[domain]?.merchant_config || config.default.merchant_config;
+      getDomainSection(config, domain)?.merchant_config ||
+      config.default.merchant_config;
     const data = updateMerchantConfigWithEnv(merchantConfig, body, domain);
 
     res.writeHead(200, {
@@ -243,6 +294,12 @@ const merchantConfigHandler = async (
     });
     res.end(JSON.stringify(data));
   } catch (error) {
+    if (error.statusCode === 413) {
+      console.error(error.message);
+      res.writeHead(413, { "Content-Type": "text/plain", Connection: "close" });
+      res.end("Payload Too Large");
+      return;
+    }
     if (process.env.NODE_ENV === "development") {
       console.log(error);
     }

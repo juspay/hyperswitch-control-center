@@ -1,6 +1,7 @@
 @react.component
 let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
   open GPayFlowTypes
+  open ConnectorUtils
   open LogicUtils
   open GPayFlowHelper
   open GPayFlowUtils
@@ -20,7 +21,10 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
       ->getDictfromDict("connector_wallets_details")
     let googlePayDict = connectorWalletDict->getDictfromDict("google_pay")
     if (
-      connector->ConnectorUtils.getConnectorNameTypeFromString == Processors(TESOURO) &&
+      (connector->getConnectorNameTypeFromString == Processors(TESOURO) ||
+      connector->getConnectorNameTypeFromString == Processors(FISERVCOMMERCEHUB) ||
+      connector->getConnectorNameTypeFromString == Processors(MONERIS) ||
+      connector->getConnectorNameTypeFromString == Processors(WORLDPAYRAFT)) &&
         googlePayDict->Dict.keysToArray->Array.length <= 0
     ) {
       "DIRECT"
@@ -52,6 +56,13 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
         []
       }
     }
+  }, [connector])
+
+  let isPayViaSingleUseTokenSupported = React.useMemo(() => {
+    connector->isNonEmptyString &&
+      Window.getConnectorConfig(connector)
+      ->getDictFromJsonObject
+      ->isPayViaSingleUseTokenInDecryptFlow(~paymentMethodType=#google_pay)
   }, [connector])
 
   let setIntegrationType = () => {
@@ -88,6 +99,7 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
         connector
         update
         closeAccordionFn
+        isPayViaSingleUseTokenSupported
       />
     | Configure =>
       switch googlePayIntegrationType {
@@ -106,7 +118,16 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
           closeAccordionFn
           update
         />
-      | #predecrypt => React.null
+      | #predecrypt =>
+        <CommonConnectorHelper.PreDecryptedTokenConfirm
+          description="Enable Google Pay by securely decrypting the Google Pay payment token on your end."
+          onCancel=closeModal
+          onProceed={() => {
+            let _ = update(predecryptMetadata)
+            closeAccordionFn()
+          }}>
+          <PayViaSingleUseTokenField connector fieldWrapperClass="flex flex-col" />
+        </CommonConnectorHelper.PreDecryptedTokenConfirm>
       }
     }}
   </PageLoaderWrapper>

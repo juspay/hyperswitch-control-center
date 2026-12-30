@@ -459,6 +459,7 @@ let commonTypeJsonToV1ForRequest: JSON.t => profileEntityRequestType_v1 = json =
     return_url: dict
     ->getOptionString("return_url")
     ->BusinessProfileInterfaceUtils.convertOptionalStringToOptionalJson,
+    payment_response_hash_key: dict->getPaymentResponseHashKeyForRequest,
     webhook_details: !{webhookDetails->isEmptyDict}
       ? Some(
           webhookDetails

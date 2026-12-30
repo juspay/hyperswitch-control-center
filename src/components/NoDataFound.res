@@ -104,28 +104,36 @@ let make = (
             </div>
           </div>
         | ExtendDateUI =>
+          let hasExtendDateButton = handleClick->Option.isSome
           <div className=containerClass>
             <div className="items-center text-2xl text-black font-bold mb-4">
               {message->React.string}
             </div>
-            {switch handleClick {
-            | Some(fn) =>
-              <div>
+            <div>
+              {switch handleClick {
+              | Some(fn) =>
                 <ACLButton
                   buttonType=Primary onClick=fn text="Expand the search to the previous 90 days"
                 />
-                <div className="flex justify-center">
-                  <div className="mt-6">
-                    {"Or try the following:"->React.string}
-                    <ul className="list-disc">
-                      <li> {"Try a different search parameter"->React.string} </li>
-                      <li> {"Adjust or remove filters and search once more"->React.string} </li>
-                    </ul>
+              | None => React.null
+              }}
+              <div className="flex justify-center">
+                <div className={hasExtendDateButton ? "mt-6" : "mt-6 text-center"}>
+                  <div>
+                    {(
+                      hasExtendDateButton ? "Or try the following:" : "Try the following:"
+                    )->React.string}
                   </div>
+                  <ul
+                    className={hasExtendDateButton
+                      ? "list-disc"
+                      : "list-disc list-inside inline-block text-left"}>
+                    <li> {"Try a different search parameter"->React.string} </li>
+                    <li> {"Adjust or remove filters and search once more"->React.string} </li>
+                  </ul>
                 </div>
               </div>
-            | None => React.null
-            }}
+            </div>
           </div>
         }}
       </div>

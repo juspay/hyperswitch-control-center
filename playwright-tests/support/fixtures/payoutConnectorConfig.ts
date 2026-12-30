@@ -94,6 +94,29 @@ export const payoutConnectorConfig: Record<string, ConnectorConfig> = {
     },
   },
 
+  checkout: {
+    label: "checkout",
+    fields: {
+      default: "test_value",
+      overrides: {
+        "Enter Connector label": "checkout_default",
+      },
+      fieldLabels: [
+        "Checkout Public Key *",
+        "Processing Channel ID *",
+        "Checkout API Secret Key *",
+        "Checkout Client ID",
+        "Checkout Currency Account ID *",
+      ],
+    },
+    paymentSections: {
+      Wallet: {
+        label: "Wallet",
+        methods: ["apple_pay"],
+      },
+    },
+  },
+
   cybersource: {
     label: "cybersource",
     fields: {
@@ -174,6 +197,27 @@ export const payoutConnectorConfig: Record<string, ConnectorConfig> = {
     },
   },
 
+  eron: {
+    label: "eron",
+    fields: {
+      default: "test_value",
+      overrides: {
+        "Enter Connector label": "eron_default",
+      },
+      fieldLabels: [
+        "Cashouts Login *",
+        "Cashouts Pass *",
+        "Payload Signature Secret *",
+      ],
+    },
+    paymentSections: {
+      BankTransfer: {
+        label: "Bank Transfer",
+        methods: ["tes"],
+      },
+    },
+  },
+
   envoy: {
     label: "envoy",
     fields: {
@@ -215,7 +259,7 @@ export const payoutConnectorConfig: Record<string, ConnectorConfig> = {
       overrides: {
         "Enter Connector label": "gotyme_sanlam_default",
       },
-      fieldLabels: ["API Key *", "Profile Id *", "Source verification key"],
+      fieldLabels: ["API Key *"],
     },
     paymentSections: {
       BankTransfer: {
@@ -238,6 +282,27 @@ export const payoutConnectorConfig: Record<string, ConnectorConfig> = {
       BankRedirect: {
         label: "Bank Redirect",
         methods: ["interac"],
+      },
+    },
+  },
+
+  mifinity: {
+    label: "mifinity",
+    fields: {
+      default: "test_value",
+      overrides: {
+        "Enter Connector label": "mifinity_default",
+      },
+      fieldLabels: ["key *"],
+    },
+    paymentSections: {
+      Wallet: {
+        label: "Wallet",
+        methods: ["mifinity"],
+      },
+      BankTransfer: {
+        label: "Bank Transfer",
+        methods: ["sepa_bank_transfer"],
       },
     },
   },

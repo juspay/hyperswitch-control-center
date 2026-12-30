@@ -14,9 +14,6 @@ let updateScope = (scopes, action, targetScope: groupScopeType) => {
 // that cannot bootstrap. It has to be paired with at least one other module.
 let configurationsParentGroup = "Configurations"
 
-let configurationsGroups =
-  [ConfigurationsView, ConfigurationsManage]->Array.map(GroupACLMapper.mapGroupAccessTypeToString)
-
 let configurationsOnlyRoleError = "Configurations cannot be the only module in a role. Select at least one more module."
 
 let getInitialValuesForForm = (entityType: UserInfoTypes.entity) =>
@@ -26,7 +23,7 @@ let getInitialValuesForForm = (entityType: UserInfoTypes.entity) =>
     ("entity_type", (entityType :> string)->String.toLowerCase->JSON.Encode.string),
   ]->Dict.fromArray
 
-let validateCustomRoleForm = (values, ~permissionModules=[], ~isV2=false) => {
+let validateCustomRoleForm = (values, ~permissionModules=[]) => {
   let errors = Dict.make()
   let valuesDict = values->getDictFromJsonObject
   if valuesDict->getString("role_scope", "")->isEmptyString {
@@ -39,7 +36,7 @@ let validateCustomRoleForm = (values, ~permissionModules=[], ~isV2=false) => {
     Dict.set(errors, "role_name", "Role name should be less than 64 characters"->JSON.Encode.string)
   }
 
-  if isV2 && permissionModules->Array.length > 0 {
+  if permissionModules->isNonEmptyArray {
     let selectedParentGroups =
       valuesDict
       ->getArrayFromDict("parent_groups", [])
@@ -57,14 +54,6 @@ let validateCustomRoleForm = (values, ~permissionModules=[], ~isV2=false) => {
       )
     } else if selectedParentGroups->Array.every(name => name === configurationsParentGroup) {
       Dict.set(errors, "permissions", configurationsOnlyRoleError->JSON.Encode.string)
-    }
-  } else if !isV2 {
-    let selectedGroups = valuesDict->getArrayFromDict("groups", [])->getStrArrayFromJsonArray
-
-    if selectedGroups->Array.length === 0 {
-      Dict.set(errors, "groups", "Roles required"->JSON.Encode.string)
-    } else if selectedGroups->Array.every(group => configurationsGroups->Array.includes(group)) {
-      Dict.set(errors, "groups", configurationsOnlyRoleError->JSON.Encode.string)
     }
   }
 

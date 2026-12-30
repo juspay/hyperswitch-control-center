@@ -14,7 +14,6 @@ let getStepName = step => {
   | SummaryAndTest => "Summary"
   | Preview => "Preview"
   | CustomMetadata => "Metadata"
-  | AutomaticFlow => "AutomaticFlow"
   | WebhookRegistration => "Register Webhook"
   }
 }
@@ -26,6 +25,7 @@ let getStepName = step => {
 let payoutConnectorList: array<connectorTypes> = [
   PayoutProcessor(ADYEN),
   PayoutProcessor(ADYENPLATFORM),
+  PayoutProcessor(CHECKOUT),
   PayoutProcessor(CYBERSOURCE),
   PayoutProcessor(EBANX),
   PayoutProcessor(ITAUBANK),
@@ -44,6 +44,8 @@ let payoutConnectorList: array<connectorTypes> = [
   PayoutProcessor(SANTANDER),
   PayoutProcessor(DEUTSCHEBANK),
   PayoutProcessor(GOTYME),
+  PayoutProcessor(MIFINITY),
+  PayoutProcessor(ERON),
 ]
 
 let payoutConnectorListForLive: array<connectorTypes> = [
@@ -83,9 +85,24 @@ let taxProcessorList: array<connectorTypes> = [TaxProcessor(TAXJAR)]
 
 let billingProcessorList: array<connectorTypes> = [BillingProcessor(CHARGEBEE)]
 
-let vaultProcessorList: array<connectorTypes> = [VaultProcessor(VGS)]
+let vaultProcessorList: array<connectorTypes> = [
+  VaultProcessor(VGS),
+  VaultProcessor(HYPERSWITCH_VAULT),
+]
 
 let surchargeProcessorList: array<connectorTypes> = [SurchargeProcessor(INTERPAYMENTS)]
+
+// Connectors whose outgoing endpoints must be whitelisted before configuring them
+let urlWhitelistingRequiredConnectorList: array<connectorTypes> = [
+  Processors(ADYEN),
+  Processors(KLARNA),
+  Processors(NOON),
+  PayoutProcessor(ADYEN),
+  PayoutProcessor(ADYENPLATFORM),
+  ThreeDsAuthenticator(NETCETERA),
+  BillingProcessor(CHARGEBEE),
+  VaultProcessor(VGS),
+]
 
 let connectorList: array<connectorTypes> = [
   Processors(STRIPE),
@@ -205,11 +222,13 @@ let connectorList: array<connectorTypes> = [
   Processors(MERCHANTE),
   Processors(SAFERPAY),
   Processors(JPMORGAN_ORBITAL),
-  Processors(D24),
+  Processors(ERON),
   Processors(PAYNEARME),
   Processors(PAYDOTCOM),
   Processors(ELAVON_PG),
   Processors(GLOBALPAYMENTS_HEARTLAND),
+  Processors(PAYHOUND),
+  Processors(IPAY),
 ]
 
 let connectorListForLive: array<connectorTypes> = [
@@ -258,8 +277,6 @@ let connectorListForLive: array<connectorTypes> = [
   Processors(PAYJUSTNOW),
   Processors(PAYJUSTNOWINSTORE),
 ]
-
-let connectorListWithAutomaticFlow = [PAYPAL]
 
 let getPaymentMethodFromString = paymentMethod => {
   switch paymentMethod->String.toLowerCase {
@@ -368,6 +385,29 @@ let checkoutInfo = {
       testValidationRegex: "^sk(_sbox)?_(.+)$",
       liveExpectedFormat: "API secret key should begin with sk_ and not begin with sk_sbox_",
       testExpectedFormat: "API secret key should begin with sk_",
+    },
+    {
+      name: "connector_account_details.key1",
+      liveValidationRegex: "^pc_(.+)$",
+      testValidationRegex: "^pc_(.+)$",
+      liveExpectedFormat: "Processing Channel ID should have the prefix pc_",
+      testExpectedFormat: "Processing Channel ID should have the prefix pc_",
+    },
+    {
+      name: "metadata.connector_client_id",
+      liveValidationRegex: "^cli_(.+)$",
+      testValidationRegex: "^cli_(.+)$",
+      liveExpectedFormat: "Checkout Client ID should have the prefix cli_",
+      testExpectedFormat: "Checkout Client ID should have the prefix cli_",
+      isRequired: false,
+    },
+    {
+      name: "metadata.connector_currency_account_id",
+      liveValidationRegex: "^ca_(.+)$",
+      testValidationRegex: "^ca_(.+)$",
+      liveExpectedFormat: "Connector Currency Account ID should have the prefix ca_",
+      testExpectedFormat: "Connector Currency Account ID should have the prefix ca_",
+      isRequired: false,
     },
   ],
 }
@@ -798,8 +838,8 @@ let jpmorganOrbitalInfo = {
   description: "J.P. Morgan Orbital is a payment gateway for securely processing online card payments.",
 }
 
-let d24Info = {
-  description: "D24 is a payment platform for accepting deposits and issuing cashouts through local payment methods.",
+let eronInfo = {
+  description: "Eron (formerly D24): a Latin America payments provider offering local pay-ins and payouts, including bank transfers, WebPay and other local payment methods across the region.",
 }
 
 let paynearmeInfo = {
@@ -816,6 +856,14 @@ let elavonPgInfo = {
 
 let globalpaymentsHeartlandInfo = {
   description: "Global Payments Heartland uses the Portico gateway API to process card and other payment transactions.",
+}
+
+let payhoundInfo = {
+  description: "Crypto payment processor offering secure, compliant crypto payment acceptance for modern businesses.",
+}
+
+let ipayInfo = {
+  description: "iPay is the official online payment gateway and e-commerce acquiring division of Banca Transilvania, Romania's largest financial group.",
 }
 
 let signifydInfo = {
@@ -954,6 +1002,10 @@ let ziftInfo = {
 
 let vgsInfo = {
   description: "Very Good Security (VGS) is a data security platform that helps businesses protect sensitive information such as payment card data, personally identifiable information (PII), and other confidential data. VGS provides solutions for data tokenization, encryption, and secure data storage, allowing businesses to reduce their compliance scope and mitigate the risks associated with handling sensitive data.",
+}
+
+let hyperswitchVaultInfo = {
+  description: "Juspay Hosted Vault enables self-hosted Hyperswitch merchants to securely store and tokenize payment card data in Juspay's hosted vault. It keeps sensitive card data out of your infrastructure, helping defer PCI DSS compliance to Juspay's hosted vault.",
 }
 
 let interPaymentsInfo = {
@@ -1128,17 +1180,20 @@ let getConnectorNameString = (connector: processorTypes) =>
   | MERCHANTE => "merchante"
   | SAFERPAY => "saferpay"
   | JPMORGAN_ORBITAL => "jpmorgan_orbital"
-  | D24 => "d24"
+  | ERON => "eron"
   | PAYNEARME => "paynearme"
   | PAYDOTCOM => "paydotcom"
   | ELAVON_PG => "elavon_pg"
   | GLOBALPAYMENTS_HEARTLAND => "globalpayments_heartland"
+  | PAYHOUND => "payhound"
+  | IPAY => "ipay"
   }
 
 let getPayoutProcessorNameString = (payoutProcessor: payoutProcessorTypes) =>
   switch payoutProcessor {
   | ADYEN => "adyen"
   | ADYENPLATFORM => "adyenplatform"
+  | CHECKOUT => "checkout"
   | CYBERSOURCE => "cybersource"
   | EBANX => "ebanx"
   | ITAUBANK => "itaubank"
@@ -1157,6 +1212,8 @@ let getPayoutProcessorNameString = (payoutProcessor: payoutProcessorTypes) =>
   | SANTANDER => "santander"
   | DEUTSCHEBANK => "deutschebank"
   | GOTYME => "gotyme_sanlam"
+  | MIFINITY => "mifinity"
+  | ERON => "eron"
   }
 
 let getThreeDsAuthenticatorNameString = (threeDsAuthenticator: threeDsAuthenticatorTypes) =>
@@ -1204,6 +1261,7 @@ let getBillingProcessorNameString = (billingProcessor: billingProcessorTypes) =>
 let getVaultProcessorNameString = (vaultProcessor: vaultProcessorTypes) => {
   switch vaultProcessor {
   | VGS => "vgs"
+  | HYPERSWITCH_VAULT => "hyperswitch_vault"
   }
 }
 
@@ -1357,17 +1415,20 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
     | "merchante" => Processors(MERCHANTE)
     | "saferpay" => Processors(SAFERPAY)
     | "jpmorgan_orbital" => Processors(JPMORGAN_ORBITAL)
-    | "d24" => Processors(D24)
+    | "eron" => Processors(ERON)
     | "paynearme" => Processors(PAYNEARME)
     | "paydotcom" => Processors(PAYDOTCOM)
     | "elavon_pg" => Processors(ELAVON_PG)
     | "globalpayments_heartland" => Processors(GLOBALPAYMENTS_HEARTLAND)
+    | "payhound" => Processors(PAYHOUND)
+    | "ipay" => Processors(IPAY)
     | _ => UnknownConnector("Not known")
     }
   | PayoutProcessor =>
     switch connector {
     | "adyen" => PayoutProcessor(ADYEN)
     | "adyenplatform" => PayoutProcessor(ADYENPLATFORM)
+    | "checkout" => PayoutProcessor(CHECKOUT)
     | "cybersource" => PayoutProcessor(CYBERSOURCE)
     | "ebanx" => PayoutProcessor(EBANX)
     | "itaubank" => PayoutProcessor(ITAUBANK)
@@ -1386,6 +1447,8 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
     | "santander" => PayoutProcessor(SANTANDER)
     | "deutschebank" => PayoutProcessor(DEUTSCHEBANK)
     | "gotyme_sanlam" => PayoutProcessor(GOTYME)
+    | "mifinity" => PayoutProcessor(MIFINITY)
+    | "eron" => PayoutProcessor(ERON)
     | _ => UnknownConnector("Not known")
     }
   | ThreeDsAuthenticator =>
@@ -1427,6 +1490,7 @@ let getConnectorNameTypeFromString = (connector, ~connectorType=ConnectorTypes.P
   | VaultProcessor =>
     switch connector {
     | "vgs" => VaultProcessor(VGS)
+    | "hyperswitch_vault" => VaultProcessor(HYPERSWITCH_VAULT)
     | _ => UnknownConnector("Not known")
     }
   | SurchargeProcessor =>
@@ -1562,11 +1626,13 @@ let getProcessorInfo = (connector: ConnectorTypes.processorTypes) => {
   | MERCHANTE => merchanteInfo
   | SAFERPAY => saferpayInfo
   | JPMORGAN_ORBITAL => jpmorganOrbitalInfo
-  | D24 => d24Info
+  | ERON => eronInfo
   | PAYNEARME => paynearmeInfo
   | PAYDOTCOM => paydotcomInfo
   | ELAVON_PG => elavonPgInfo
   | GLOBALPAYMENTS_HEARTLAND => globalpaymentsHeartlandInfo
+  | PAYHOUND => payhoundInfo
+  | IPAY => ipayInfo
   }
 }
 
@@ -1574,6 +1640,7 @@ let getPayoutProcessorInfo = (payoutconnector: ConnectorTypes.payoutProcessorTyp
   switch payoutconnector {
   | ADYEN => adyenInfo
   | ADYENPLATFORM => adyenPlatformInfo
+  | CHECKOUT => checkoutInfo
   | CYBERSOURCE => cybersourceInfo
   | EBANX => ebanxInfo
   | ITAUBANK => itauBankInfo
@@ -1592,6 +1659,8 @@ let getPayoutProcessorInfo = (payoutconnector: ConnectorTypes.payoutProcessorTyp
   | SANTANDER => santanderInfo
   | DEUTSCHEBANK => deutscheBankInfo
   | GOTYME => gotymeInfo
+  | MIFINITY => mifinityInfo
+  | ERON => eronInfo
   }
 }
 
@@ -1638,6 +1707,7 @@ let getBillingProcessorInfo = (billingProcessor: ConnectorTypes.billingProcessor
 let getVaultProcessorInfo = (vaultProcessor: ConnectorTypes.vaultProcessorTypes) => {
   switch vaultProcessor {
   | VGS => vgsInfo
+  | HYPERSWITCH_VAULT => hyperswitchVaultInfo
   }
 }
 
@@ -1682,6 +1752,7 @@ let itemProviderMapper: dict<JSON.t> => ConnectorTypes.paymentMethodConfigType =
     installment_payment_enabled: dict->getOptionBool("installment_payment_enabled"),
     payment_experience: dict->getOptionString("payment_experience"),
     card_networks: dict->getStrArrayFromDict("card_networks", []),
+    pay_via_single_use_token: ?dict->getOptionString("pay_via_single_use_token"),
   }
 }
 
@@ -1725,6 +1796,8 @@ let connectorIgnoredField = [
   "profile_id",
   "applepay_verified_domains",
   "connector_account_details",
+  "secure_webhook_url",
+  "retiring_webhook_url",
 ]
 
 let configKeysToIgnore = [
@@ -1735,15 +1808,27 @@ let configKeysToIgnore = [
   "additional_merchant_data",
   "connector_wallets_details",
   "connector_webhook_register_details",
+  "pay_via_single_use_token",
+  "webhook_url_type",
 ]
 
-let verifyConnectorIgnoreField = [
-  "business_country",
-  "business_label",
-  "business_sub_label",
-  "merchant_connector_id",
-  "applepay_verified_domains",
-]
+let getPayViaSingleUseTokenConfig = connectorConfig =>
+  connectorConfig->getJsonObjectFromDict("pay_via_single_use_token")->convertMapObjectToDict
+
+let getPayViaSingleUseTokenEntry = (payViaSingleUseTokenConfig, ~paymentMethodType) =>
+  payViaSingleUseTokenConfig->Dict.get(paymentMethodType)->Option.map(convertMapObjectToDict)
+
+let isPayViaSingleUseTokenFlow = (entry, walletFlow: walletFlow) =>
+  entry->getStrArrayFromDict("flows", [])->Array.includes((walletFlow :> string))
+
+let isPayViaSingleUseTokenInDecryptFlow = (
+  connectorConfig,
+  ~paymentMethodType: payViaSingleUseTokenWallet,
+) =>
+  connectorConfig
+  ->getPayViaSingleUseTokenConfig
+  ->getPayViaSingleUseTokenEntry(~paymentMethodType=(paymentMethodType :> string))
+  ->mapOptionOrDefault(false, entry => entry->isPayViaSingleUseTokenFlow(Decrypt))
 
 let ignoreFields = (json, id, fields) => {
   if id->String.length <= 0 || id === "new" {
@@ -1812,9 +1897,15 @@ let addMethod = (paymentMethodsEnabled, paymentMethod, method) => {
   | _ =>
     pmts->Array.forEach((val: paymentMethodEnabled) => {
       if val.payment_method_type->String.toLowerCase === paymentMethod->String.toLowerCase {
-        val.provider
-        ->Option.getOr([]->JSON.Encode.array->getPaymentMethodMapper)
-        ->Array.push(method)
+        let providers = val.provider->Option.getOr([]->JSON.Encode.array->getPaymentMethodMapper)
+        let isAlreadyAdded =
+          providers->Array.some(provider =>
+            provider.payment_method_type === method.payment_method_type &&
+              provider.payment_experience === method.payment_experience
+          )
+        if !isAlreadyAdded {
+          providers->Array.push(method)
+        }
       }
     })
   }
@@ -1889,6 +1980,29 @@ let removeMethod = (
   }
 
   pmts
+}
+
+let getConnectorFormInitialValues = (
+  ~initialValues,
+  ~connector,
+  ~profileId,
+  ~profileName,
+  ~isUpdateFlow,
+  ~isDummyConnector,
+) => {
+  if isUpdateFlow || connector->isEmptyString {
+    initialValues
+  } else {
+    let fields = initialValues->getDictFromJsonObject->Dict.copy
+    let label = fields->getString("connector_label", `${connector}_${profileName}`)
+    fields->Dict.set("connector_label", label->JSON.Encode.string)
+    fields->Dict.set("profile_id", fields->getString("profile_id", profileId)->JSON.Encode.string)
+    if isDummyConnector && fields->Dict.get("connector_account_details")->Option.isNone {
+      let details = [("api_key", "test_key"->JSON.Encode.string)]->Dict.fromArray
+      fields->Dict.set("connector_account_details", details->JSON.Encode.object)
+    }
+    fields->JSON.Encode.object
+  }
 }
 
 let generateInitialValuesDict = (
@@ -2043,6 +2157,7 @@ let checkPayloadFields = (dict, valuesFlattenJson) => {
 }
 
 let validateConnectorRequiredFields = (
+  ~metaDataInputKeysToIgnore=ConnectorMetaDataUtils.metaDataInputKeysToIgnore,
   connector: connectorTypes,
   valuesFlattenJson,
   connectorAccountFields,
@@ -2094,19 +2209,10 @@ let validateConnectorRequiredFields = (
     })
   }
 
-  let keys =
-    connectorMetaDataFields
-    ->Dict.keysToArray
-    ->Array.filter(ele => !Array.includes(ConnectorMetaDataUtils.metaDataInputKeysToIgnore, ele))
-
   {
-    keys->Array.forEach(field => {
-      let {\"type", name, required, label} =
-        connectorMetaDataFields
-        ->getDictfromDict(field)
-        ->JSON.Encode.object
-        ->convertMapObjectToDict
-        ->CommonConnectorUtils.inputFieldMapper
+    connectorMetaDataFields
+    ->ConnectorMetaDataUtils.getMetadataInputFields(~keysToIgnore=metaDataInputKeysToIgnore)
+    ->Array.forEach(({\"type", name, required, label}) => {
       let key = `metadata.${name}`
       let value = switch \"type" {
       | Text | Select => valuesFlattenJson->getString(`${key}`, "")
@@ -2132,6 +2238,14 @@ let validateConnectorRequiredFields = (
       }
     })
   }
+
+  ConnectorMetaDataUtils.validateMetadataGroups(
+    ~connectorMetaDataFields,
+    ~valuesFlattenJson,
+    ~keysToIgnore=metaDataInputKeysToIgnore,
+  )
+  ->Dict.toArray
+  ->Array.forEach(((key, error)) => newDict->Dict.set(key, error))
 
   connectorWebHookDetails
   ->Dict.keysToArray
@@ -2175,7 +2289,6 @@ let getConnectorFields = connectorDetails => {
   | _ => connectorAccountDict->getDictFromJsonObject->getDictfromDict(bodyType)
   }
   let connectorMetaDataFields = connectorDetails->getDictFromJsonObject->getDictfromDict("metadata")
-  let isVerifyConnector = connectorDetails->getDictFromJsonObject->getBool("is_verifiable", false)
   let connectorWebHookDetails =
     connectorDetails->getDictFromJsonObject->getDictfromDict("connector_webhook_details")
   let connectorAdditionalMerchantData =
@@ -2187,7 +2300,6 @@ let getConnectorFields = connectorDetails => {
     bodyType,
     connectorAccountFields,
     connectorMetaDataFields,
-    isVerifyConnector,
     connectorWebHookDetails,
     connectorLabelDetailField,
     connectorAdditionalMerchantData,
@@ -2248,58 +2360,19 @@ let validate = (~selectedConnector, ~dict, ~fieldName, ~isLiveMode) => values =>
   validateRequiredFiled(valuesFlattenJson, dict, fieldName, errors->JSON.Encode.object)
 }
 
-let getSuggestedAction = (~verifyErrorMessage, ~connector) => {
-  let (suggestedAction, suggestedActionExists) = {
-    open SuggestedActionHelper
-    let msg = verifyErrorMessage->Option.getOr("")
-    switch connector->getConnectorNameTypeFromString {
-    | Processors(STRIPE) => (
-        {
-          if msg->String.includes("Sending credit card numbers directly") {
-            <StripSendingCreditCard />
-          } else if msg->String.includes("Invalid API Key") {
-            <StripeInvalidAPIKey />
-          } else {
-            React.null
-          }
-        },
-        true,
-      )
-    | Processors(PAYPAL) => (
-        {
-          if msg->String.includes("Client Authentication failed") {
-            <PaypalClientAuthenticationFailed />
-          } else {
-            React.null
-          }
-        },
-        true,
-      )
-    | _ => (React.null, false)
-    }
+let getWebhookUrlTypeFromString = webhookUrlType =>
+  switch webhookUrlType {
+  | "mtls" => Mtls
+  | _ => NonMtls
   }
-  (suggestedAction, suggestedActionExists)
-}
 
-let onSubmit = async (
-  ~values,
-  ~onSubmitVerify,
-  ~onSubmitMain,
-  ~setVerifyDone,
-  ~verifyDone,
-  ~isVerifyConnector,
-) => {
-  setVerifyDone(_ => Loading)
-  if verifyDone === NoAttempt && isVerifyConnector {
-    onSubmitVerify(values)->ignore
-  } else {
-    onSubmitMain(values)->ignore
+// mTLS connectors receive webhooks on a separate host, addressed by merchant connector id
+let getWebhooksUrl = (~connectorName, ~merchantId, ~merchantConnectorId, ~webhookUrlType) => {
+  let {apiBaseUrl, mtlsApiUrl} = Window.env
+  switch (webhookUrlType, mtlsApiUrl) {
+  | (Mtls, Some(mtlsApiUrl)) => `${mtlsApiUrl}/webhooks/${merchantId}/${merchantConnectorId}`
+  | _ => `${apiBaseUrl}/webhooks/${merchantId}/${connectorName}`
   }
-  Nullable.null
-}
-
-let getWebhooksUrl = (~connectorName, ~merchantId) => {
-  `${Window.env.apiBaseUrl}/webhooks/${merchantId}/${connectorName}`
 }
 
 let itemToPMAuthMapper = dict => {
@@ -2588,17 +2661,20 @@ let getDisplayNameForProcessor = (connector: ConnectorTypes.processorTypes) =>
   | MERCHANTE => "MerchantE"
   | SAFERPAY => "Saferpay"
   | JPMORGAN_ORBITAL => "JP Morgan Orbital"
-  | D24 => "D24"
+  | ERON => "Eron"
   | PAYNEARME => "PayNearMe"
   | PAYDOTCOM => "Pay.com"
   | ELAVON_PG => "Elavon Payment Gateway (EPG)"
   | GLOBALPAYMENTS_HEARTLAND => "Global Payments (Heartland)"
+  | PAYHOUND => "Payhound"
+  | IPAY => "iPay"
   }
 
 let getDisplayNameForPayoutProcessor = (payoutProcessor: ConnectorTypes.payoutProcessorTypes) =>
   switch payoutProcessor {
   | ADYEN => "Adyen"
   | ADYENPLATFORM => "Adyen Platform"
+  | CHECKOUT => "Checkout"
   | CYBERSOURCE => "Cybersource"
   | EBANX => "Ebanx"
   | ITAUBANK => "Itaubank"
@@ -2617,6 +2693,8 @@ let getDisplayNameForPayoutProcessor = (payoutProcessor: ConnectorTypes.payoutPr
   | SANTANDER => "Santander"
   | DEUTSCHEBANK => "Deutsche Bank"
   | GOTYME => "GoTyme"
+  | MIFINITY => "MiFinity"
+  | ERON => "Eron"
   }
 
 let getDisplayNameForThreedsAuthenticator = threeDsAuthenticator =>
@@ -2661,6 +2739,7 @@ let getDisplayNameForBillingProcessor = billingProcessor => {
 let getDisplayNameForVaultProcessor = vaultProcessor => {
   switch vaultProcessor {
   | VGS => "VGS"
+  | HYPERSWITCH_VAULT => "Juspay Hosted Vault"
   }
 }
 
@@ -2703,14 +2782,18 @@ let getConnectorCategory = (connector: connectorTypes): option<connector> =>
   | UnknownConnector(_) => None
   }
 
+let getDisplayNameFromConnectorType = (connector: connectorTypes) => {
+  let connectorName = connector->getConnectorNameString
+  connector
+  ->getConnectorCategory
+  ->mapOptionOrDefault(connectorName, connectorType =>
+    connectorName->getDisplayNameForConnector(~connectorType)
+  )
+}
+
 let matchesConnectorTypeSearch = (connector: connectorTypes, searchText) => {
   let connectorName = connector->getConnectorNameString
-  let displayName =
-    connector
-    ->getConnectorCategory
-    ->mapOptionOrDefault(connectorName, connectorType =>
-      connectorName->getDisplayNameForConnector(~connectorType)
-    )
+  let displayName = connector->getDisplayNameFromConnectorType
 
   [connectorName, displayName]->Array.some(value => isContainingStringLowercase(value, searchText))
 }
@@ -2845,7 +2928,8 @@ let connectorTypeFromConnectorName: string => connector = connectorName =>
 
 let stepsArr = (~connector) => {
   switch connector->getConnectorNameTypeFromString {
-  | Processors(PAYSAFE) => [IntegFields, PaymentMethods, CustomMetadata, SummaryAndTest]
+  | Processors(PAYSAFE)
+  | Processors(JPMORGAN) => [IntegFields, PaymentMethods, CustomMetadata, SummaryAndTest]
   // TODO: Gate webhook details on the WASM value. Blocked: useGetFilterDictFromUrl is initially empty when the WASM value is called.
   | Processors(SANTANDER) => [IntegFields, PaymentMethods, WebhookRegistration, SummaryAndTest]
   | _ => [IntegFields, PaymentMethods, SummaryAndTest]
@@ -2854,6 +2938,7 @@ let stepsArr = (~connector) => {
 
 let checkIfPredecryptFlowEnabledForApplePay = connector => {
   switch connector->getConnectorNameTypeFromString {
+  | Processors(FISERVCOMMERCEHUB)
   | Processors(NUVEI)
   | Processors(ADYEN)
   | Processors(CHECKOUT)
@@ -2862,13 +2947,16 @@ let checkIfPredecryptFlowEnabledForApplePay = connector => {
   | Processors(STRIPE)
   | Processors(WORLDPAYXML)
   | Processors(IMERCHANTSOLUTIONS)
-  | Processors(REVOLV3) => true
+  | Processors(REVOLV3)
+  | Processors(MONERIS)
+  | Processors(WORLDPAYRAFT) => true
   | _ => false
   }
 }
 
 let checkIfPredecryptFlowEnabledForGooglePay = connector => {
   switch connector->getConnectorNameTypeFromString {
+  | Processors(FISERVCOMMERCEHUB)
   | Processors(NUVEI)
   | Processors(ADYEN)
   | Processors(CHECKOUT)
@@ -2877,7 +2965,9 @@ let checkIfPredecryptFlowEnabledForGooglePay = connector => {
   | Processors(STRIPE)
   | Processors(WORLDPAYXML)
   | Processors(IMERCHANTSOLUTIONS)
-  | Processors(REVOLV3) => true
+  | Processors(REVOLV3)
+  | Processors(MONERIS)
+  | Processors(WORLDPAYRAFT) => true
   | _ => false
   }
 }

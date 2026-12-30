@@ -8,7 +8,11 @@ let make = () => {
   let {analyticsEntity} = getResolvedUserInfo()
   let {disputeAnalytics, authenticationAnalytics, routingAnalytics, devAnalyticsExplorer} =
     featureFlagAtom->Recoil.useRecoilValueFromAtom
-  <div key={(analyticsEntity :> string)}>
+  let containerKey = switch url.path->urlPath {
+  | list{"analytics-explorer"} => "analytics-explorer"
+  | _ => (analyticsEntity :> string)
+  }
+  <div key=containerKey>
     {switch url.path->urlPath {
     | list{"analytics-payments"} =>
       <AccessControl authorization={userHasAccess(~groupAccess=AnalyticsView)}>

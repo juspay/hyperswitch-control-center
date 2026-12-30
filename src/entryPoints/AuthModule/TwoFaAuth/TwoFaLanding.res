@@ -1,3 +1,5 @@
+open Typography
+
 let p2Regular = HSwitchUtils.getTextClass((P2, Regular))
 
 module AttemptsExpiredComponent = {
@@ -5,11 +7,10 @@ module AttemptsExpiredComponent = {
   let make = (~expiredType, ~setTwoFaPageState, ~setTwoFaStatus) => {
     open TwoFaTypes
     open HSwitchUtils
-    let handleLogout = APIUtils.useHandleLogout()
-    let expiredComponent = switch expiredType {
+    let {newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+    let expiredContent = switch expiredType {
     | TOTP_ATTEMPTS_EXPIRED =>
-      <div
-        className="bg-white px-6 py-12 rounded-md border w-1/3 text-center font-semibold flex flex-col gap-4">
+      <>
         <p>
           {"There have been multiple unsuccessful TOTP attempts for this account. Please wait a moment before trying again."->React.string}
         </p>
@@ -24,11 +25,10 @@ module AttemptsExpiredComponent = {
             {"Use recovery-code"->React.string}
           </span>
         </p>
-      </div>
+      </>
 
     | RC_ATTEMPTS_EXPIRED =>
-      <div
-        className="bg-white px-6 py-12 rounded-md border w-1/3 text-center font-semibold flex flex-col gap-4">
+      <>
         <p>
           {"There have been multiple unsuccessful Recovery code attempts for this account. Please wait a moment before trying again."->React.string}
         </p>
@@ -43,30 +43,34 @@ module AttemptsExpiredComponent = {
             {"Use totp"->React.string}
           </span>
         </p>
-      </div>
+      </>
 
     | TWO_FA_EXPIRED =>
-      <div
-        className="bg-white px-6 py-12 rounded-md border w-1/3 text-center font-semibold flex flex-col gap-4">
-        <p>
-          {"There have been multiple unsuccessful two-factor attempts for this account. Please wait a moment before trying again."->React.string}
-        </p>
-      </div>
+      <p>
+        {"There have been multiple unsuccessful two-factor attempts for this account. Please wait a moment before trying again."->React.string}
+      </p>
     }
 
-    <BackgroundImageWrapper>
-      <div className="h-full w-full flex flex-col gap-4 items-center justify-center p-6 ">
-        {expiredComponent}
-        <div className="text-grey-200 flex gap-2">
-          {"Log in with a different account?"->React.string}
-          <p
-            className="underline cursor-pointer underline-offset-2 hover:text-blue-700"
-            onClick={_ => handleLogout()->ignore}>
-            {"Click here to log out."->React.string}
-          </p>
-        </div>
-      </div>
-    </BackgroundImageWrapper>
+    <>
+      <RenderIf condition={newAuthDesign}>
+        <CommonAuthHelper.AuthScreenCard>
+          <div className={`${body.md.semibold} text-center flex flex-col gap-4`}>
+            expiredContent
+          </div>
+        </CommonAuthHelper.AuthScreenCard>
+      </RenderIf>
+      <RenderIf condition={!newAuthDesign}>
+        <BackgroundImageWrapper>
+          <div className="h-full w-full flex flex-col gap-4 items-center justify-center p-6 ">
+            <div
+              className={`${body.lg.semibold} bg-white px-6 py-12 rounded-md border w-1/3 text-center flex flex-col gap-4`}>
+              expiredContent
+            </div>
+            <CommonAuthHelper.LogoutPrompt />
+          </div>
+        </BackgroundImageWrapper>
+      </RenderIf>
+    </>
   }
 }
 
@@ -75,6 +79,7 @@ let make = () => {
   open TwoFaTypes
   let getURL = APIUtils.useGetURL()
   let fetchDetails = APIUtils.useGetMethod()
+  let {passwordDisabled} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let {setAuthStatus} = React.useContext(AuthInfoProvider.authStatusContext)
   let (twoFaStatus, setTwoFaStatus) = React.useState(_ => TwoFaNotExpired)
   let (twoFaPageState, setTwoFaPageState) = React.useState(_ => TOTP_SHOW_QR)
@@ -87,10 +92,16 @@ let make = () => {
   let handlePageBasedOnAttempts = responseDict => {
     switch responseDict {
     | Some(value) =>
-      if value.totp.attemptsRemaining > 0 && value.recoveryCode.attemptsRemaining > 0 {
+      if (
+        value.totp.attemptsRemaining > 0 &&
+          (passwordDisabled || value.recoveryCode.attemptsRemaining > 0)
+      ) {
         setTwoFaStatus(_ => TwoFaNotExpired)
         setTwoFaPageState(_ => TOTP_SHOW_QR)
-      } else if value.totp.attemptsRemaining == 0 && value.recoveryCode.attemptsRemaining == 0 {
+      } else if (
+        value.totp.attemptsRemaining == 0 &&
+          (passwordDisabled || value.recoveryCode.attemptsRemaining == 0)
+      ) {
         setTwoFaStatus(_ => TwoFaExpired(TWO_FA_EXPIRED))
       } else if value.totp.attemptsRemaining == 0 {
         setTwoFaStatus(_ => TwoFaExpired(TOTP_ATTEMPTS_EXPIRED))

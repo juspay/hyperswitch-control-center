@@ -113,8 +113,12 @@ test.describe("Visual Testing - Developers", () => {
     // values are per-run dynamic. They are rendered as the subHeading <p>
     // (text-fs-16 text-nd_gray-600) of each info card — mask them all on
     // every tab snapshot since the info cards stay mounted across tabs.
+    // The Payment Behaviour tab also shows the masked hash key ("abcd••••••••"),
+    // whose 4-char prefix changes on every run, so mask that too.
     function infoCardValues(page: Page): Locator {
-      return page.locator("p.text-fs-16.text-nd_gray-600");
+      return page
+        .locator("p.text-fs-16.text-nd_gray-600")
+        .or(page.getByText(/•{8}$/));
     }
 
     test("payment behaviour tab should match visual snapshot", async ({

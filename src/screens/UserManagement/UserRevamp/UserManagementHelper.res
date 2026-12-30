@@ -58,7 +58,6 @@ module MerchantSelection = {
     let showToast = ToastAdapter.useShowToast()
     let internalSwitch = OMPSwitchHooks.useInternalSwitch()
     let merchList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.merchantListAtom)
-    let {devUsers} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let {userEntity} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
     let (showSwitchingMerchant, setShowSwitchingMerchant) = React.useState(_ => false)
     let form = ReactFinalForm.useForm()
@@ -67,13 +66,7 @@ module MerchantSelection = {
     | #Tenant | #Organization => false
     }
 
-    let merchantList = merchList->Array.filter(merchant =>
-      if devUsers {
-        merchant.version == Some(V1)
-      } else {
-        merchant.productType == Some(Orchestration(V1))
-      }
-    )
+    let merchantList = merchList->Array.filter(merchant => merchant.version == Some(V1))
 
     let handleOnChange = async (event, input: ReactFinalForm.fieldRenderPropsInput) => {
       try {

@@ -2,43 +2,46 @@ module AuthHeaderWrapper = {
   @react.component
   let make = (~children, ~childrenStyle="") => {
     open FramerMotion.Motion
-    open CommonAuthTypes
 
-    let {branding} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-    let {logoURL} = React.useContext(ThemeProvider.themeContext)
-    let (logoVariant, iconUrl) = switch (logoURL, branding) {
-    | (Some(url), true) => (IconWithURL, Some(url))
-    | (Some(url), false) => (IconWithURL, Some(url))
-    | _ => (IconWithText, None)
-    }
+    let {branding, newAuthDesign} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+    let (logoVariant, iconUrl) = AuthModuleHooks.useAuthLogo()
 
-    <HSwitchUtils.BackgroundImageWrapper
-      customPageCss="flex flex-col items-center justify-center overflow-scroll">
-      <div
-        className="h-full flex flex-col items-center justify-between text-grey-0 w-full mobile:w-30-rem">
-        <div className="flex flex-col items-center gap-6 flex-1 mt-4 mobile:my-20">
-          <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
-            <div className="px-7 py-6">
-              <Div layoutId="logo">
-                <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+    <>
+      <RenderIf condition={newAuthDesign}>
+        <CommonAuthHelper.AuthCardLayout logoVariant iconUrl childrenStyle>
+          children
+        </CommonAuthHelper.AuthCardLayout>
+      </RenderIf>
+      <RenderIf condition={!newAuthDesign}>
+        <HSwitchUtils.BackgroundImageWrapper
+          customPageCss="flex flex-col items-center justify-center overflow-scroll">
+          <div
+            className="h-full flex flex-col items-center justify-between text-nd_gray-0 w-full mobile:w-30-rem">
+            <div className="flex flex-col items-center gap-6 flex-1 mt-4 mobile:my-20">
+              <Div layoutId="form" className="bg-white w-full text-black mobile:border rounded-lg">
+                <div className="px-7 py-6">
+                  <Div layoutId="logo">
+                    <HyperSwitchLogo logoHeight="h-6" logoVariant iconUrl />
+                  </Div>
+                </div>
+                <Div layoutId="border" className="border-b w-full" />
+                <div className={`p-7 ${childrenStyle}`}> {children} </div>
               </Div>
+              <RenderIf condition={!branding}>
+                <Div
+                  layoutId="footer-links"
+                  className="justify-center text-sm mobile:text-base flex flex-col mobile:flex-row mobile:gap-3 items-center w-full max-w-xl text-center">
+                  <CommonAuth.TermsAndCondition />
+                </Div>
+              </RenderIf>
             </div>
-            <Div layoutId="border" className="border-b w-full" />
-            <div className={`p-7 ${childrenStyle}`}> {children} </div>
-          </Div>
-          <RenderIf condition={!branding}>
-            <Div
-              layoutId="footer-links"
-              className="justify-center text-sm mobile:text-base flex flex-col mobile:flex-row mobile:gap-3 items-center w-full max-w-xl text-center">
-              <CommonAuth.TermsAndCondition />
-            </Div>
-          </RenderIf>
-        </div>
-        <RenderIf condition={!branding}>
-          <CommonAuth.PageFooterSection />
-        </RenderIf>
-      </div>
-    </HSwitchUtils.BackgroundImageWrapper>
+            <RenderIf condition={!branding}>
+              <CommonAuth.PageFooterSection />
+            </RenderIf>
+          </div>
+        </HSwitchUtils.BackgroundImageWrapper>
+      </RenderIf>
+    </>
   }
 }
 
@@ -57,6 +60,10 @@ let make = (~children) => {
     AuthInfoProvider.authStatusContext,
   )
   let (screenState, setScreenState) = React.useState(_ => PageLoaderWrapper.Success)
+  let {authV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let workspaceSignInText = AuthModuleHooks.useWorkspaceSignInText()
+  let isWorkspaceLogin = workspaceSignInText->Option.isSome
+  let (isLoginStep, setIsLoginStep) = React.useState(_ => true)
 
   let getAuthDetails = () => {
     let preLoginInfo = getPreLoginDetailsFromLocalStorage()
@@ -79,6 +86,7 @@ let make = (~children) => {
       let url = getURL(~entityName=V1(USERS), ~userType=#FROM_EMAIL, ~methodType=Post)
       switch tokenFromUrl {
       | Some(token) => {
+          Window.History.replaceState(Nullable.null, "", Window.Location.pathName)
           let response = await updateDetails(url, token->generateBodyForEmailRedirection, Post)
           setAuthStatus(PreLogin(AuthUtils.getPreLoginInfo(response, ~email_token=Some(token))))
         }
@@ -107,10 +115,11 @@ let make = (~children) => {
     }
   }
 
+  let getSsoAuthUrl = AuthModuleHooks.useSsoAuthUrl()
+
   let handleLoginWithSso = id => {
     switch id {
-    | Some(method_id) =>
-      Window.Location.replace(`${Window.env.apiBaseUrl}/user/auth/url?id=${method_id}`)
+    | Some(method_id) => Window.Location.replace(getSsoAuthUrl(method_id))
     | _ => ()
     }
   }
@@ -139,7 +148,10 @@ let make = (~children) => {
       let _ = await fetchAuthMethods()
       setScreenState(_ => Success)
     } catch {
-    | _ => setScreenState(_ => Success)
+    | _ => {
+        redirectToLogin()
+        setScreenState(_ => Success)
+      }
     }
   }
 
@@ -155,10 +167,11 @@ let make = (~children) => {
     let authMethodType = method.auth_method.\"type"
     let authMethodName = method.auth_method.name
     switch (authMethodType, authMethodName) {
-    | (OPEN_ID_CONNECT, #Okta) | (OPEN_ID_CONNECT, #Google) | (OPEN_ID_CONNECT, #Github) =>
+    | (OPEN_ID_CONNECT, #Okta | #Google | #Github | #Microsoft_Entra_Id) =>
       <Button
-        text={`Continue with ${(authMethodName :> string)}`}
-        buttonType={PrimaryOutline}
+        text={`Continue with ${authMethodName->SSOUtils.getAuthNameDisplayText}`}
+        leftIcon={authMethodName->SSOUtils.getSsoButtonIcon}
+        buttonType=Secondary
         customButtonStyle="!w-full"
         onClick={_ => handleLoginWithSso(method.id)}
       />
@@ -171,8 +184,13 @@ let make = (~children) => {
     | LoggedOut =>
       <PageLoaderWrapper screenState sectionHeight="h-screen">
         <AuthHeaderWrapper childrenStyle="flex flex-col gap-4">
+          <RenderIf condition={isWorkspaceLogin && !checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
+            <p className={Typography.heading.lg.semibold}>
+              {workspaceSignInText->Option.getOr("")->React.string}
+            </p>
+          </RenderIf>
           <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
-            <TwoFaAuthScreen setAuthStatus />
+            <TwoFaAuthScreen setAuthStatus setIsLoginStep />
           </RenderIf>
           <RenderIf condition={checkAuthMethodExists([OPEN_ID_CONNECT])}>
             <RenderIf condition={checkAuthMethodExists([PASSWORD, MAGIC_LINK])}>
@@ -185,6 +203,12 @@ let make = (~children) => {
               </React.Fragment>
             )
             ->React.array}
+          </RenderIf>
+          <RenderIf condition={authV2 && !isWorkspaceLogin && isLoginStep}>
+            <WorkspaceLogin />
+          </RenderIf>
+          <RenderIf condition={isWorkspaceLogin && isLoginStep}>
+            <WorkspaceLogin.UseDifferentWorkspace />
           </RenderIf>
         </AuthHeaderWrapper>
       </PageLoaderWrapper>

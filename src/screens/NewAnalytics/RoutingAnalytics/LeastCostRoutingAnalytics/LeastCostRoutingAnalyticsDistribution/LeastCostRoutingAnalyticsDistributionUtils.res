@@ -92,15 +92,8 @@ let fillMissingDataForSavingsGraph = (
   ~defaultValue: JSON.t,
   ~granularity: string,
   ~isoStringToCustomTimeZone: string => TimeZoneHook.dateTimeString,
-  ~granularityEnabled,
 ) => {
-  let existingTimeDict = extractTimeDict(
-    ~data,
-    ~granularity,
-    ~granularityEnabled,
-    ~isoStringToCustomTimeZone,
-    ~timeKey,
-  )
+  let existingTimeDict = extractTimeDict(~data, ~granularity, ~isoStringToCustomTimeZone, ~timeKey)
 
   let dateTimeRange = fillForMissingTimeRange(
     ~existingTimeDict,

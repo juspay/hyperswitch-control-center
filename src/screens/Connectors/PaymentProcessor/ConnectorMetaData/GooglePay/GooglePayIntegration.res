@@ -16,12 +16,15 @@ let make = (~connector, ~closeAccordionFn, ~update, ~onCloseClickCustomFun) => {
       </>
     | Processors(NUVEI)
     | Processors(TESOURO)
+    | Processors(FISERVCOMMERCEHUB)
     | Processors(NMI)
     | Processors(STRIPE)
     | Processors(WORLDPAYXML)
     | Processors(IMERCHANTSOLUTIONS)
     | Processors(REVOLV3)
-    | Processors(CHECKOUT) =>
+    | Processors(CHECKOUT)
+    | Processors(MONERIS)
+    | Processors(WORLDPAYRAFT) =>
       <GPayFlow connector closeAccordionFn update onCloseClickCustomFun />
 
     | Processors(ADYEN) =>

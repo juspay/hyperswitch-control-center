@@ -1,5 +1,5 @@
 @react.component
-let make = (~setAppScreenState) => {
+let make = () => {
   open HomeUtils
   open PageUtils
   open Typography
@@ -11,10 +11,13 @@ let make = (~setAppScreenState) => {
 
   <>
     <div className="flex flex-col gap-4">
-      <RenderIf condition={recoveryCodesLeft->Option.isSome && recoveryCode < 3}>
+      <RenderIf
+        condition={!featureFlagDetails.passwordDisabled &&
+        recoveryCodesLeft->Option.isSome &&
+        recoveryCode < 3}>
         <HomeUtils.LowRecoveryCodeBanner recoveryCode />
       </RenderIf>
-      <PendingInvitationsHome setAppScreenState />
+      <PendingInvitationsHome />
     </div>
     <div className="w-full gap-8 flex flex-col">
       <PageHeading

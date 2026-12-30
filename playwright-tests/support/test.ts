@@ -28,7 +28,6 @@ const NYC_OUTPUT_DIR = path.resolve(process.cwd(), ".nyc_output");
 type AutoFixtures = {
   autoCoverage: void;
 };
-
 export const test = base.extend<AutoFixtures>({
   // When CHROME_USER_DATA_DIR is set, launch OS Chrome with a persistent
   // context against the given (copied) profile directory. OS Chrome can

@@ -145,29 +145,13 @@ The `feedback` feature flag enables the ability for users to provide direct prod
 
 The `test_processors` feature flag allows enabling sandbox/test payment processors for testing purposes. When enabled, developers and testers can add test payment processors like Stripe Test or PayPal Test to trial payment flows without touching live transactions or making processor API calls.
 
-#### Recon
-
-The `recon` feature flag enables access to reconciliation capabilities in the Hyperswitch dashboard. When turned on, this unlocks the Reconciliation module that allows users to match payment transactions with bank/ledger entries for accounting purposes.
-
-#### Payout
-
-The `payout` feature flag enables the payout functionality in the dashboard. When enabled, this allows users to configure payout profiles, manage recipient details, schedule disbursements, and process payout batches to pay out funds to third parties.
-
 #### FRM
 
 The `frm` feature flag enables the Fraud and Risk Management (FRM) module within the dashboard. When enabled, this unlocks integrations with FRM players like Riskified and Signified.
 
-#### Sample data
-
-The `sample_data` feature flag enables the ability to load simulated sample data into the dashboard for preview purposes. When enabled, dummy transactions, analytics, and reporting data can be generated.
-
 #### Audit trail
 
 The `audit_trail` feature flag enables access to payment and refund audit logs within the dashboard. When turned on, users can view detailed trails showing the history of transactions including status changes, approvals, edits, and more.
-
-#### Test Live Toggle
-
-The `test_live_toggle` feature flag enables users to toggle between test and live modes when signing in. When enabled, users will see an option during sign-in to actively switch between test and live environments.
 
 #### Is Live Mode
 
@@ -265,109 +249,6 @@ Or, you can set these values as environment variables by defining them in the `.
 during the docker run command
 
 `docker run -p 9000:9000 --env-file=.env juspaydotin/hyperswitch-control-center:latest`
-
-### Deploy on AWS cloud
-
-What you need to get started
-
-- An AWS account
-
-> P.S. You can directly start from Step 3 if you have installed and configured AWS CLI.
-
-#### Step 1 - Install or update the AWS CLI
-
-> For more information, [click here](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-
-**For Linux x86 (64-bit)**
-
-1. Run the following command on your terminal
-
-```
-curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-unzip awscliv2.zip
-sudo ./aws/install
-```
-
-2. Confirm the installation with the following command
-
-```
-aws --version
-```
-
-3. Expected Response: aws-cli/2.10.0 Python/3.11.2 Linux/4.14.133-113.105.amzn2.x86_64 botocore/2.4.5
-
-**For Linux ARM**
-
-1. Run the following command on your terminal
-
-```
-curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "awscliv2.zip"
-unzip awscliv2.zip
-sudo ./aws/install
-```
-
-2. Confirm the installation with the following command
-
-```
-aws --version
-```
-
-3. Expected Response: aws-cli/2.10.0 Python/3.11.2 Linux/4.14.133-113.105.amzn2.x86_64 botocore/2.4.5
-
-**For MacOS**
-
-1. Run the following command on your terminal
-
-```
-curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg"
-sudo installer -pkg AWSCLIV2.pkg -target /
-```
-
-2. To verify that the shell can find and run the aws command in your $PATH, use the following commands
-
-```
-which aws
-```
-
-3. Expected Response: /usr/local/bin/aws
-
-#### Step 2 - Configure the AWS CLI
-
-For this step you would need the following from your AWS account
-
-- Access key ID
-- Secret Access Key
-
-You can create or manage your access keys from the Security Credentials tab inside your AWS Console. For more information, [click here](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html#Using_CreateAccessKey)
-
-![image](https://github.com/juspay/hyperswitch-control-center/assets/126671331/eda911ec-ae09-49be-99ca-3b32f262be9b)
-
-Once you have the keys run the below command
-
-```
-export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
-export AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-```
-
-#### Step 3 - Setup Hyperswitch
-
-You can now deploy the hyperswitch application by running the below command in the same terminal session.
-
-```
-curl https://raw.githubusercontent.com/juspay/hyperswitch-control-center/main/aws/hyperswitch_control_center_aws_setup.sh | bash
-```
-
-> This step takes around 10-15min
-
-Once the script is executed, you will receive a Public IP as the response (e.g. http://34.207.75.225). This IP is the base URL for accessing the application's APIs
-
-#### Clean Up
-
-If you want to delete the application from your account simply run the below clean up script. You need to install JQ for this. For more information, [click here](https://jqlang.github.io/jq/download/)
-
-```
-curl https://raw.githubusercontent.com/juspay/hyperswitch-control-center/main/aws/hyperswitch_control_center_cleanup_setup.sh | bash
-```
 
 ---
 
@@ -585,6 +466,8 @@ npx playwright install chromium --with-deps
 ```
 sh playwright-tests/start_hyperswitch.sh
 ```
+
+It also builds the euclid wasm for that backend tag (needs `wasm-pack`, the `wasm32-unknown-unknown` Rust target and, on macOS, Homebrew `llvm`), which `npm run build:test` then uses. Skip it with `BUILD_WASM=false`.
 
 ### 6. Running Playwright Tests
 

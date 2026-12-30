@@ -135,9 +135,4 @@ export class ConfigurePMTPage {
       .getByText("DEBITConfigure PMTs")
       .locator('[data-icon="modal-close-icon"]');
   }
-
-  // ---- Feature-flag fallback (rendered when configure_pmts is disabled) ----
-  get goToHomeButton(): Locator {
-    return this.page.getByRole("button", { name: "Go to Home" });
-  }
 }

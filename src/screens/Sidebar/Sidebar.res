@@ -306,7 +306,6 @@ module NestedSectionItem = {
       },
     } = React.useContext(ThemeProvider.themeContext)
     let {roleId} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
-    let {devSidebarV2} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let isInternalUser = roleId->HyperSwitchUtils.checkIsInternalUser
 
     let sidebarNestedSectionRef = React.useRef(Nullable.null)
@@ -357,7 +356,7 @@ module NestedSectionItem = {
         <RenderIf condition={isElementShown}>
           <div className="flex flex-1 w-full mt-2">
             <div className="w-8" />
-            <RenderIf condition={devSidebarV2 && !isInternalUser}>
+            <RenderIf condition={!isInternalUser}>
               <div className={`border-l ${borderColor} `} />
             </RenderIf>
             <div className="flex flex-col gap-2 w-full leading-20">
@@ -637,8 +636,7 @@ let make = (
   let {email} = useCommonAuthInfo()->Option.getOr(defaultAuthInfo)
   let isInternalUser = roleId->HyperSwitchUtils.checkIsInternalUser
   let (exploredModules, unexploredModules) = useGetSidebarProductModules()
-  let {devModularityV2, devSidebarV2, devTheme, devUsers} =
-    HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {devModularityV2, devTheme} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let merchantList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.merchantListAtom)
   let (openItem, setOpenItem) = React.useState(_ => "")
   let expandedSections = [activeProduct->getProductDisplayName]
@@ -744,7 +742,7 @@ let make = (
           <RenderIf condition={!isInternalUser}>
             <SidebarSwitch isSidebarExpanded />
           </RenderIf>
-          <RenderIf condition={!devSidebarV2 || isInternalUser}>
+          <RenderIf condition={isInternalUser}>
             <div
               className="h-full overflow-y-scroll transition-transform duration-1000 overflow-x-hidden sidebar-scrollbar mt-4"
               style={height: `calc(100vh - ${verticalOffset})`}>
@@ -837,7 +835,7 @@ let make = (
               </RenderIf>
             </div>
           </RenderIf>
-          <RenderIf condition={devSidebarV2 && !isInternalUser}>
+          <RenderIf condition={!isInternalUser}>
             <div
               className="h-full overflow-y-scroll transition-transform duration-1000 overflow-x-hidden sidebar-scrollbar mt-4"
               style={height: `calc(100vh - ${verticalOffset})`}>
@@ -877,9 +875,8 @@ let make = (
                       </Link>
                     </RenderIf>
                     <RenderIf
-                      condition={devUsers &&
-                      userHasAccess(~groupAccess=UsersView) == Access &&
-                      version == UserInfoTypes.V1}>
+                      condition={userHasAccess(~groupAccess=UsersView) == Access &&
+                        version == UserInfoTypes.V1}>
                       <Link to_={GlobalVars.appendDashboardPath(~url="/users")}>
                         <div
                           className={`${body.md.medium} ${secondaryTextColor} relative overflow-hidden flex flex-row rounded-lg items-center cursor-pointer hover:transition hover:duration-300 ${isUsersSelected

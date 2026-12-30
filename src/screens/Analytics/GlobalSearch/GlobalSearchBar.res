@@ -25,13 +25,11 @@ let make = () => {
   let (searchResults, setSearchResults) = React.useState(_ => [])
   let hswitchTabs = SidebarHooks.useGetHsSidebarValues()
   let loader = LottieFiles.useLottieJson("loader-circle.json")
-  let {globalSearch, globalSearchFilters} =
-    HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {globalSearch} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
   let isShowRemoteResults = globalSearch && userHasAccess(~groupAccess=OperationsView) === Access
   let mixpanelEvent = MixpanelHook.useSendEvent()
   let inputRef = React.useRef(Nullable.null)
-  let filtersEnabled = globalSearchFilters
   let (clipboardSuggestion, setClipboardSuggestion) = React.useState(_ => None)
 
   let redirectOnSelect = element => {
@@ -305,10 +303,10 @@ let make = () => {
               onSuggestionClicked
               viewType
               prefix
-              filtersEnabled
+              filtersEnabled=globalSearch
             />
           | FiltersSugsestions =>
-            <RenderIf condition={filtersEnabled}>
+            <RenderIf condition={globalSearch}>
               <ClipboardSuggestion clipboardSuggestion onClipboardSuggestionClicked />
               <FilterResultsComponent
                 categorySuggestions

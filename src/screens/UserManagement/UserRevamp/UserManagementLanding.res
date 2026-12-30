@@ -1,7 +1,5 @@
 @react.component
 let make = () => {
-  let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
-
   let tabList: array<Tabs.tab> = [
     {
       title: "Users",
@@ -9,7 +7,7 @@ let make = () => {
     },
     {
       title: "Roles",
-      renderContent: () => featureFlagDetails.devRolesV2 ? <ListRolesV2 /> : <ListRoles />,
+      renderContent: () => <ListRolesV2 />,
     },
   ]
 

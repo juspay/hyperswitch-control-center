@@ -145,7 +145,7 @@ let make = () => {
       </DesktopRow>
       <hr className="mt-8" />
     </Form>
-    <RenderIf condition={featureFlagDetails.acquirerConfigSettings && version == V1}>
+    <RenderIf condition={version == V1}>
       <MerchantAcquirerDetails />
     </RenderIf>
   </PageLoaderWrapper>

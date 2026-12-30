@@ -11,9 +11,6 @@ let defaultValue = {
   setIntegrationDetails: _ => (),
   dashboardPageState: #DEFAULT,
   setDashboardPageState: _ => (),
-  // TODO: change this when custom role for user-management revamp is picked
-  permissionInfo: [],
-  setPermissionInfo: _ => (),
   isProdIntentCompleted: None,
   setIsProdIntentCompleted: _ => (),
   showSideBar: true,
@@ -33,7 +30,6 @@ let make = (~children) => {
   let (showFeedbackModal, setShowFeedbackModal) = React.useState(_ => false)
   let (showProdIntentForm, setShowProdIntentForm) = React.useState(_ => false)
   let (dashboardPageState, setDashboardPageState) = React.useState(_ => #DEFAULT)
-  let (permissionInfo, setPermissionInfo) = React.useState(_ => [])
   let (isProdIntentCompleted, setIsProdIntentCompleted) = React.useState(_ => None)
   let (showSideBar, setShowSideBar) = React.useState(_ => true)
   let (integrationDetails, setIntegrationDetails) = React.useState(_ =>
@@ -51,8 +47,6 @@ let make = (~children) => {
       setShowProdIntentForm,
       dashboardPageState,
       setDashboardPageState,
-      permissionInfo,
-      setPermissionInfo,
       isProdIntentCompleted,
       setIsProdIntentCompleted,
       showSideBar,

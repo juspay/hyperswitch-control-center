@@ -396,15 +396,8 @@ let fillMissingDataPoints = (
   ~defaultValue: JSON.t,
   ~granularity: string,
   ~isoStringToCustomTimeZone: string => TimeZoneHook.dateTimeString,
-  ~granularityEnabled,
 ) => {
-  let existingTimeDict = extractTimeDict(
-    ~data,
-    ~granularity,
-    ~granularityEnabled,
-    ~isoStringToCustomTimeZone,
-    ~timeKey,
-  )
+  let existingTimeDict = extractTimeDict(~data, ~granularity, ~isoStringToCustomTimeZone, ~timeKey)
 
   let dateTimeRange = fillForMissingTimeRange(
     ~existingTimeDict,
@@ -418,7 +411,7 @@ let fillMissingDataPoints = (
 }
 
 let getSampleDateRange = (~useSampleDates, ~sampleDateRange) => {
-  let defaultDateRange: filterBody = getDateFilteredObject(~range=7)
+  let defaultDateRange: filterBody = getDateFilteredObject(~range=last7DaysRange)
   let dates = useSampleDates ? sampleDateRange : defaultDateRange
   let comparison = useSampleDates ? (EnableComparison :> string) : (DisableComparison :> string)
   let (compareStart, compareEnd) = getComparisonTimePeriod(

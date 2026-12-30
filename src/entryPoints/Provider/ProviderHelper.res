@@ -26,11 +26,3 @@ let getIntegrationDetails: JSON.t => integrationDetailsType = json => {
   open LogicUtils
   json->getDictFromJsonObject->itemToObjMapper
 }
-
-let itemToObjMapperForGetInfo: Dict.t<JSON.t> => UserManagementTypes.getInfoType = dict => {
-  open LogicUtils
-  {
-    module_: getString(dict, "group", ""),
-    description: getString(dict, "description", ""),
-  }
-}

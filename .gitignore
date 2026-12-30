@@ -28,6 +28,7 @@ coverage
 .sisyphus/
 
 # Playwright
+/.euclid-wasm/
 /test-results/
 /playwright-report/
 /blob-report/

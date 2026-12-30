@@ -44,7 +44,6 @@ async function setPaymentLinkFlag(page: Page, enabled: boolean) {
     json.features = {
       ...(json.features ?? {}),
       payment_link_operations: enabled,
-      dev_blend_enabled: true,
     };
     await route.fulfill({ response, json });
   });

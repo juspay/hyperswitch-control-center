@@ -87,29 +87,48 @@ let paymentLinks = userHasResourceAccess => {
   })
 }
 
-// TODO: gate with the dedicated alerts permission once it is added
-let alerts = {
+let alerts = (~userHasAccess) => {
   SubLevelLink({
     name: "Business Insights",
     link: `/alerts-business-insights`,
-    access: Access,
+    access: userHasAccess(~groupAccess=AlertsView),
     searchOptions: [("View alerts", "")],
   })
 }
 
-let alertsSection = (~isAlertsEnabled) =>
-  isAlertsEnabled
+let alertRules = (~userHasAccess) => {
+  SubLevelLink({
+    name: "Rules",
+    link: `/alerts-rules`,
+    access: userHasAccess(~groupAccess=AlertsView),
+    searchOptions: [("View alert rules", "")],
+  })
+}
+
+let alertOccurrences = (~userHasAccess) => {
+  SubLevelLink({
+    name: "Occurrences",
+    link: `/alerts-occurrences`,
+    access: userHasAccess(~groupAccess=AlertsView),
+    searchOptions: [("View alert occurrences", "")],
+  })
+}
+
+let alertsSection = (~isAlertsEnabled, ~isAlertRulesEnabled, ~userHasAccess) =>
+  isAlertsEnabled && userHasAccess(~groupAccess=AlertsView) == Access
     ? Section({
         name: "Alerts",
         icon: "nd-alerts",
         selectedIcon: "nd-alerts-fill",
         showSection: true,
-        links: [alerts],
+        links: [alerts(~userHasAccess)]->Array.concat(
+          isAlertRulesEnabled ? [alertRules(~userHasAccess), alertOccurrences(~userHasAccess)] : [],
+        ),
       })
     : emptyComponent
 
-let monitoringSection = (~isMonitoringEnabled) =>
-  isMonitoringEnabled
+let monitoringSection = (~isMonitoringEnabled, ~userHasAccess) =>
+  isMonitoringEnabled && userHasAccess(~groupAccess=MonitoringView) == Access
     ? Section({
         name: "Monitoring",
         icon: "nd-analytics",
@@ -118,7 +137,7 @@ let monitoringSection = (~isMonitoringEnabled) =>
         links: MonitoringUtils.destinations->Array.map(destination => SubLevelLink({
           name: destination->MonitoringUtils.getTitle,
           link: `/monitoring/${destination->MonitoringUtils.getId(~separator="-")}`,
-          access: Access,
+          access: userHasAccess(~groupAccess=MonitoringView),
           searchOptions: [(destination->MonitoringUtils.getTitle, "")],
         })),
       })
@@ -138,7 +157,6 @@ let alternatePaymentMethods = isApmEnabled =>
 let operations = (
   isOperationsEnabled,
   ~userHasResourceAccess,
-  ~isPayoutsEnabled,
   ~isPaymentLinkEnabled,
   ~userEntity,
   ~isCurrentMerchantPlatform,
@@ -154,12 +172,9 @@ let operations = (
     let payouts = payouts(userHasResourceAccess)
     let paymentLinks = paymentLinks(userHasResourceAccess)
 
-    let links = [payments, refunds, disputes]
+    let links = [payments, refunds, disputes, payouts]
     let isCustomersEnabled = userEntity !== #Profile
 
-    if isPayoutsEnabled {
-      links->Array.push(payouts)->ignore
-    }
     if isPaymentLinkEnabled {
       links->Array.push(paymentLinks)->ignore
     }
@@ -288,8 +303,6 @@ let surchargeProcessor = (~userHasResourceAccess, ~surchargeProcessorsList) => {
 let connectors = (
   isConnectorsEnabled,
   ~isFrmEnabled,
-  ~isPayoutsEnabled,
-  ~isThreedsConnectorEnabled,
   ~isPMAuthenticationProcessor,
   ~isTaxProcessor,
   ~isBillingProcessor,
@@ -317,16 +330,11 @@ let connectors = (
     }
     links
   } else {
-    let links = [paymentProcessor(userHasResourceAccess, ~paymentProcessorsList)]
-
-    if isPayoutsEnabled {
-      links->Array.push(payoutConnectors(~userHasResourceAccess, ~payoutProcessorsList))->ignore
-    }
-    if isThreedsConnectorEnabled {
-      links
-      ->Array.push(threeDsConnector(~userHasResourceAccess, ~threeDsAuthenticatorProcessorsList))
-      ->ignore
-    }
+    let links = [
+      paymentProcessor(userHasResourceAccess, ~paymentProcessorsList),
+      payoutConnectors(~userHasResourceAccess, ~payoutProcessorsList),
+      threeDsConnector(~userHasResourceAccess, ~threeDsAuthenticatorProcessorsList),
+    ]
 
     if isFrmEnabled {
       links->Array.push(fraudAndRisk(~userHasResourceAccess))->ignore
@@ -585,7 +593,6 @@ let workflow = (
   isSurchargeEnabled,
   threedsExemptionRules,
   ~userHasResourceAccess,
-  ~isPayoutEnabled,
   ~userEntity,
   ~isEmbedDecisionEngineEnabled=false,
 ) => {
@@ -603,9 +610,7 @@ let workflow = (
   if isNotProfileEntity {
     defaultWorkFlow->Array.push(threeDs)->ignore
   }
-  if isPayoutEnabled {
-    defaultWorkFlow->Array.push(payoutRouting)->ignore
-  }
+  defaultWorkFlow->Array.push(payoutRouting)->ignore
   if threedsExemptionRules {
     defaultWorkFlow->Array.push(threeDsExemption(userHasResourceAccess))->ignore
   }
@@ -649,13 +654,15 @@ let complianceCertificateSection = {
 
 let hierarchicalConfigurationsSection = userHasResourceAccess => {
   SubLevelLink({
-    name: "Hierarchical Configurations",
+    name: "Hierarchical Resources",
     link: `/hierarchical-configurations`,
     access: userHasResourceAccess(~resourceAccess=Connector),
     searchOptions: [
+      ("Hierarchical Resources", ""),
       ("Hierarchical Configurations", ""),
       ("Certificate management", ""),
       ("Apple Pay certificate", ""),
+      ("Google Pay key", ""),
     ],
   })
 }
@@ -674,7 +681,6 @@ let organizationSettings = (userHasAccess, checkUserEntity) => {
 }
 
 let settings = (
-  ~isConfigurePmtsEnabled,
   ~userHasResourceAccess,
   ~userHasAccess,
   ~checkUserEntity,
@@ -682,12 +688,11 @@ let settings = (
   ~hierarchicalConfigurations,
   ~devModularityV2Enabled,
   ~devThemeEnabled,
-  ~devUsers,
   ~isCurrentMerchantPlatform,
 ) => {
   let settingsLinkArray = []
 
-  if isConfigurePmtsEnabled && !isCurrentMerchantPlatform {
+  if !isCurrentMerchantPlatform {
     settingsLinkArray->Array.push(configurePMTs(userHasResourceAccess))->ignore
   }
 
@@ -705,7 +710,7 @@ let settings = (
   if userHasAccess(~groupAccess=AccountManage) == Access {
     settingsLinkArray->Array.push(organizationSettings(userHasAccess, checkUserEntity))->ignore
   }
-  if !(devUsers && devModularityV2Enabled) {
+  if !devModularityV2Enabled {
     settingsLinkArray->Array.push(userManagement(userHasResourceAccess))->ignore
   }
 
@@ -772,7 +777,6 @@ let offers = userHasResourceAccess => {
 
 let developers = (
   isDevelopersEnabled,
-  ~isWebhooksEnabled,
   ~userHasResourceAccess,
   ~checkUserEntity,
   ~paymentLinkThemeConfigurator,
@@ -793,9 +797,7 @@ let developers = (
     if !isProfileUser {
       defaultDevelopersOptions->Array.push(apiKeys)
     }
-    if isWebhooksEnabled {
-      defaultDevelopersOptions->Array.push(webhooks)
-    }
+    defaultDevelopersOptions->Array.push(webhooks)
     if paymentLinkThemeConfigurator {
       defaultDevelopersOptions->Array.push(paymentLinkTheme)
     }

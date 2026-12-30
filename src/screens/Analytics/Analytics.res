@@ -580,13 +580,11 @@ let make = (
   }, [])
 
   let filterBody = React.useMemo(() => {
-    let filterBodyEntity: AnalyticsUtils.filterBodyEntity = {
-      startTime: startTimeVal,
-      endTime: endTimeVal,
-      groupByNames: filteredTabKeys,
-      source: "BATCH",
-    }
-    AnalyticsUtils.filterBody(filterBodyEntity)
+    AnalyticsUtils.getFilterRequestBody(
+      ~startDateTime=startTimeVal,
+      ~endDateTime=endTimeVal,
+      ~groupByNames=Some(filteredTabKeys),
+    )
   }, (startTimeVal, endTimeVal, filteredTabKeys->Array.joinWith(",")))
 
   open APIUtils

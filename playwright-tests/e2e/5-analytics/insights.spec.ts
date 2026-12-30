@@ -17,10 +17,6 @@ const PLAYWRIGHT_PASSWORD = process.env.PLAYWRIGHT_PASSWORD || "Playwright00#";
 async function loginAndVisit(
   page: Page,
   opts: {
-    newAnalyticsFilters?: boolean;
-    granularity?: boolean;
-    smartRetries?: boolean;
-    refunds?: boolean;
     setupMocks?: (page: Page) => Promise<void>;
   } = {},
 ): Promise<InsightsPaymentsPage> {
@@ -36,11 +32,7 @@ async function loginAndVisit(
     const json = await response.json();
     if (json && json.features) {
       json.features.new_analytics = true;
-      json.features.new_analytics_smart_retries = opts.smartRetries ?? true;
-      json.features.new_analytics_refunds = opts.refunds ?? true;
       json.features.sample_data_analytics = true;
-      json.features.new_analytics_filters = opts.newAnalyticsFilters ?? false;
-      json.features.granularity = opts.granularity ?? false;
     }
     await route.fulfill({ response, json });
   });
@@ -226,7 +218,7 @@ test.describe("New Analytics - Insights Payments - Dimension Filters", () => {
   let insights: InsightsPaymentsPage;
 
   test.beforeEach(async ({ page }) => {
-    insights = await loginAndVisit(page, { newAnalyticsFilters: true });
+    insights = await loginAndVisit(page);
   });
 
   test("should apply a currency dimension filter", async ({ page }) => {
@@ -358,7 +350,7 @@ test.describe("New Analytics - Insights Payments - Granularity Selector", () => 
 
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date(FROZEN_NOW));
-    insights = await loginAndVisit(page, { granularity: true });
+    insights = await loginAndVisit(page);
   });
 
   test("should display the granularity selector with the Day-wise and Hour-wise options", async () => {
@@ -604,32 +596,6 @@ test.describe("New Analytics - Insights Payments - Error State", () => {
       timeout: 15000,
     });
     await expect(insights.noDataMessage).toBeVisible({ timeout: 15000 });
-  });
-});
-
-test.describe("New Analytics - Insights Payments - Tab Feature Flags", () => {
-  // newAnalyticsSmartRetries OFF — the Payments and Refunds tabs render but the
-  // Smart Retries tab is gated out.
-  test("should hide the Smart Retries tab when new_analytics_smart_retries is disabled", async ({
-    page,
-  }) => {
-    const insights = await loginAndVisit(page, { smartRetries: false });
-
-    await expect(insights.paymentsTab).toBeVisible({ timeout: 15000 });
-    await expect(insights.refundsTab).toBeVisible({ timeout: 15000 });
-    await expect(insights.smartRetriesTab).not.toBeVisible({ timeout: 10000 });
-  });
-
-  // newAnalyticsRefunds OFF — the Payments and Smart Retries tabs render but the
-  // Refunds tab is gated out.
-  test("should hide the Refunds tab when new_analytics_refunds is disabled", async ({
-    page,
-  }) => {
-    const insights = await loginAndVisit(page, { refunds: false });
-
-    await expect(insights.paymentsTab).toBeVisible({ timeout: 15000 });
-    await expect(insights.smartRetriesTab).toBeVisible({ timeout: 15000 });
-    await expect(insights.refundsTab).not.toBeVisible({ timeout: 10000 });
   });
 });
 

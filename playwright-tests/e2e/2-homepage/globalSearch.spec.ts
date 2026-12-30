@@ -509,7 +509,7 @@ test.describe("Global Search Bar - Feature Flag OFF", () => {
   });
 });
 
-test.describe("Global Search Bar - Global search filters ON", () => {
+test.describe("Global Search Bar - Filters", () => {
   test("should not render global search bar when globalSearch feature flag is disabled", async ({
     page,
   }) => {
@@ -520,7 +520,6 @@ test.describe("Global Search Bar - Global search filters ON", () => {
       const json = await response.json();
       if (json && json.features) {
         json.features.global_search = true;
-        json.features.global_search_filters = true;
       }
       await route.fulfill({ response, json });
     });
@@ -561,7 +560,6 @@ test.describe("Global Search - Clipboard ID suggestions", () => {
       const json = await response.json();
       if (json?.features) {
         json.features.global_search = true;
-        json.features.global_search_filters = true;
       }
       await route.fulfill({ response, json });
     });
@@ -749,7 +747,6 @@ test.describe("Global Search Validation", () => {
       const json = await response.json();
       if (json && json.features) {
         json.features.global_search = true;
-        json.features.global_search_filters = true;
       }
       await route.fulfill({ response, json });
     });
@@ -773,7 +770,6 @@ test.describe("Global Search - Payment Filter Subfilters", () => {
       const json = await response.json();
       if (json?.features) {
         json.features.global_search = true;
-        json.features.global_search_filters = true;
       }
       await route.fulfill({ response, json });
     });

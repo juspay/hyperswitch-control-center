@@ -6,7 +6,7 @@ let make = () => {
 
   let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
   let {transactionEntity} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
-  let {payOut, paymentLinkOperations} = featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let {paymentLinkOperations} = featureFlagAtom->Recoil.useRecoilValueFromAtom
   <div key={(transactionEntity :> string)}>
     {switch url.path->urlPath {
     | list{"payments", ...remainingPath} =>
@@ -23,7 +23,7 @@ let make = () => {
         </FilterContext>
       </AccessControl>
     | list{"payouts", ...remainingPath} =>
-      <AccessControl isEnabled={payOut} authorization={userHasAccess(~groupAccess=OperationsView)}>
+      <AccessControl authorization={userHasAccess(~groupAccess=OperationsView)}>
         <FilterContext key="payouts" index="payouts">
           <EntityScaffold
             entityName="Payouts"

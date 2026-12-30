@@ -6,8 +6,6 @@ let make = () => {
   let getURL = useGetURL()
   let updateDetails = useUpdateMethod()
   let url = RescriptReactRouter.useUrl()
-  let {newAnalyticsSmartRetries, newAnalyticsRefunds} =
-    HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
   let {updateExistingKeys, updateFilterAsync} = React.useContext(FilterContext.filterContext)
   let (tabIndex, setTabIndex) = React.useState(_ => url->getPageIndex)
   let {filterValueJson} = React.useContext(FilterContext.filterContext)
@@ -66,7 +64,6 @@ let make = () => {
     ~origin="analytics",
     ~isInsightsPage=true,
     ~enableCompareTo=Some(true),
-    ~range=6,
     ~comparisonKey,
     (),
   )
@@ -94,21 +91,15 @@ let make = () => {
           <InsightsPaymentAnalytics />
         </div>,
     },
-  ]
-
-  if newAnalyticsSmartRetries {
-    tabs->Array.push({
+    {
       title: "Smart Retries",
       renderContent: () => <InsightsSmartRetryAnalytics />,
-    })
-  }
-
-  if newAnalyticsRefunds {
-    tabs->Array.push({
+    },
+    {
       title: "Refunds",
       renderContent: () => <InsightsRefundsAnalytics />,
-    })
-  }
+    },
+  ]
 
   let applySampleDateFilters = async isSampleDateEnabled => {
     try {

@@ -38,13 +38,7 @@ module CardRenderer = {
       ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
     )
     let form = ReactFinalForm.useForm()
-    let (meteDataInitialValues, connectorWalletsInitialValues) = React.useMemo(() => {
-      let formValues = formState.values->getDictFromJsonObject
-      (
-        formValues->getDictfromDict("metadata"),
-        formValues->getDictfromDict("connector_wallets_details"),
-      )
-    }, [])
+    let (formValuesOnOpen, setFormValuesOnOpen) = React.useState(_ => formState.values)
     let featureFlagDetails = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
     let (selectedWallet, setSelectedWallet) = React.useState(_ => Dict.make()->itemProviderMapper)
 
@@ -78,6 +72,9 @@ module CardRenderer = {
       selectedMethod: paymentMethodConfigType,
     ) => obj.payment_method_type == selectedMethod.payment_method_type
 
+    let getAddedMethod = method =>
+      standardProviders->Array.find(obj => checkPaymentMethodType(obj, method))
+
     let checkPaymentMethodTypeAndExperience = (
       obj: paymentMethodConfigType,
       selectedMethod: paymentMethodConfigType,
@@ -105,6 +102,7 @@ module CardRenderer = {
             switch connector->getConnectorNameTypeFromString(~connectorType) {
             | Processors(TRUSTPAY)
             | Processors(STRIPE_TEST)
+            | PayoutProcessor(CHECKOUT)
             | PayoutProcessor(WORLDPAY)
             | PayoutProcessor(WORLDPAYXML) => false
             | _ => true
@@ -342,19 +340,18 @@ module CardRenderer = {
       }
     }
 
-    let isNotVerifiablePaymentMethod = paymentMethodVariant => {
-      switch paymentMethodVariant {
-      | UnknownPaymentMethod(str) => str !== "is_verifiable"
-      | _ => true
-      }
-    }
     let p2RegularTextStyle = `${HSwitchUtils.getTextClass((P2, Medium))} text-grey-700 opacity-50`
 
     let removeSelectedWallet = () => {
-      form.change("metadata", meteDataInitialValues->Identity.genericTypeToJson)
+      let valuesOnOpen = formValuesOnOpen->getDictFromJsonObject
+      form.change("metadata", valuesOnOpen->getJsonObjectFromDict("metadata"))
       form.change(
         "connector_wallets_details",
-        connectorWalletsInitialValues->Identity.genericTypeToJson,
+        valuesOnOpen->getJsonObjectFromDict("connector_wallets_details"),
+      )
+      form.change(
+        "pay_via_single_use_token",
+        valuesOnOpen->getJsonObjectFromDict("pay_via_single_use_token"),
       )
       setSelectedWallet(_ => Dict.make()->itemProviderMapper)
     }
@@ -382,8 +379,12 @@ module CardRenderer = {
       removeOrAddMethods(method)
     }
 
-    let handleOnItemExpandClick = method => () => {
-      if paymentMethod->getPaymentMethodFromString !== BankDebit {
+    let handleOnItemExpandClick = configMethod => () => {
+      let method = configMethod->getAddedMethod->Option.getOr(configMethod)
+
+      setFormValuesOnOpen(_ => form.getState().values)
+
+      if paymentMethod->getPaymentMethodFromString !== BankDebit && !isSelected(method) {
         removeOrAddMethods(method)
       }
 
@@ -392,45 +393,39 @@ module CardRenderer = {
       }
     }
 
+    React.useEffect(() => {
+      methodsWithAdditionalDetails
+      ->Array.get(initialOpenIndex)
+      ->Option.forEach(method => handleOnItemExpandClick(method)())
+      None
+    }, [])
+
     <div className="flex flex-col gap-4 border rounded-md p-6">
       <div>
-        <RenderIf
-          condition={paymentMethod->getPaymentMethodFromString->isNotVerifiablePaymentMethod}>
-          <div className="flex items-center border-b gap-2 py-2 break-all justify-between">
-            <p className="font-semibold text-bold text-lg">
-              {React.string(paymentMethod->snakeToTitle)}
-            </p>
-            <RenderIf
-              condition={paymentMethod->getPaymentMethodFromString !== Wallet &&
-              paymentMethod->getPaymentMethodFromString !== BankDebit &&
-              !(
-                connector->getConnectorNameTypeFromString == Processors(SANTANDER) &&
-                  (paymentMethod->getPaymentMethodFromString === BankTransfer ||
-                    paymentMethod->getPaymentMethodFromString === Voucher)
-              )}>
-              <AddDataAttributes
-                attributes=[
-                  ("data-testid", paymentMethod->String.concat("_")->String.concat("select_all")),
-                ]>
-                <div className="flex gap-2 items-center">
-                  {switch connector->getConnectorNameTypeFromString {
-                  | Processors(KLARNA) =>
-                    <RenderIf
-                      condition={initialValues
-                      ->getDictFromJsonObject
-                      ->getDictfromDict("metadata")
-                      ->getString("klarna_region", "") === "Europe"}>
-                      <div className="flex gap-2 items-center">
-                        <SwitchAdapter
-                          isSelected={selectedAll}
-                          setIsSelected={_ => updateSelectAll(paymentMethod, selectedAll)}
-                          isDisabled={false}
-                          boolCustomClass="rounded-lg"
-                        />
-                        <p className={p2RegularTextStyle}> {"Select all"->React.string} </p>
-                      </div>
-                    </RenderIf>
-                  | _ =>
+        <div className="flex items-center border-b gap-2 py-2 break-all justify-between">
+          <p className="font-semibold text-bold text-lg">
+            {React.string(paymentMethod->snakeToTitle)}
+          </p>
+          <RenderIf
+            condition={paymentMethod->getPaymentMethodFromString !== Wallet &&
+            paymentMethod->getPaymentMethodFromString !== BankDebit &&
+            !(
+              connector->getConnectorNameTypeFromString == Processors(SANTANDER) &&
+                (paymentMethod->getPaymentMethodFromString === BankTransfer ||
+                  paymentMethod->getPaymentMethodFromString === Voucher)
+            )}>
+            <AddDataAttributes
+              attributes=[
+                ("data-testid", paymentMethod->String.concat("_")->String.concat("select_all")),
+              ]>
+              <div className="flex gap-2 items-center">
+                {switch connector->getConnectorNameTypeFromString {
+                | Processors(KLARNA) =>
+                  <RenderIf
+                    condition={initialValues
+                    ->getDictFromJsonObject
+                    ->getDictfromDict("metadata")
+                    ->getString("klarna_region", "") === "Europe"}>
                     <div className="flex gap-2 items-center">
                       <SwitchAdapter
                         isSelected={selectedAll}
@@ -440,12 +435,22 @@ module CardRenderer = {
                       />
                       <p className={p2RegularTextStyle}> {"Select all"->React.string} </p>
                     </div>
-                  }}
-                </div>
-              </AddDataAttributes>
-            </RenderIf>
-          </div>
-        </RenderIf>
+                  </RenderIf>
+                | _ =>
+                  <div className="flex gap-2 items-center">
+                    <SwitchAdapter
+                      isSelected={selectedAll}
+                      setIsSelected={_ => updateSelectAll(paymentMethod, selectedAll)}
+                      isDisabled={false}
+                      boolCustomClass="rounded-lg"
+                    />
+                    <p className={p2RegularTextStyle}> {"Select all"->React.string} </p>
+                  </div>
+                }}
+              </div>
+            </AddDataAttributes>
+          </RenderIf>
+        </div>
       </div>
       <RenderIf
         condition={paymentMethod->getPaymentMethodFromString === Wallet &&

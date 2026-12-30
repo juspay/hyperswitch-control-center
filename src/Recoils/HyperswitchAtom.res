@@ -4,6 +4,10 @@ type accessMapping = {
 }
 let ompDefaultValue: OMPSwitchTypes.ompListTypes = {id: "", name: ""}
 
+let recoveryProfileAtom: Recoil.recoilAtom<
+  option<RevenueRecoveryProfileTypes.recoveryProfile>,
+> = Recoil.atom("recoveryProfileAtom", None)
+
 let merchantDetailsValueAtom: Recoil.recoilAtom<HSwitchSettingTypes.merchantPayload> = Recoil.atom(
   "merchantDetailsValue",
   JSON.Encode.null->MerchantAccountDetailsMapper.getMerchantDetails,
@@ -49,11 +53,6 @@ let merchantSpecificConfigAtom: Recoil.recoilAtom<
   FeatureFlagUtils.merchantSpecificConfig,
 > = Recoil.atom("merchantSpecificConfig", JSON.Encode.null->FeatureFlagUtils.merchantSpecificConfig)
 
-let paypalAccountStatusAtom: Recoil.recoilAtom<PayPalFlowTypes.setupAccountStatus> = Recoil.atom(
-  "paypalAccountStatusAtom",
-  PayPalFlowTypes.Connect_paypal_landing,
-)
-// TODO: remove this after userGroupPermissionsAtom is stable
 let userPermissionAtom: Recoil.recoilAtom<UserManagementTypes.groupAccessJsonType> = Recoil.atom(
   "userPermissionAtom",
   GroupACLMapper.defaultValueForGroupAccessJson,
@@ -100,3 +99,5 @@ let moduleListRecoil: Recoil.recoilAtom<array<UserManagementTypes.userModuleType
 )
 
 let orchestrationVaultAtom: Recoil.recoilAtom<bool> = Recoil.atom("orchestrationVaultAtom", false)
+
+let tableRefreshSignalAtom: Recoil.recoilAtom<int> = Recoil.atom("tableRefreshSignalAtom", 0)

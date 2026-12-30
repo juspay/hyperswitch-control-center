@@ -9,7 +9,7 @@ export class PaymentOperations {
 
   get transactionView(): Locator {
     return this.page.locator(
-      '[class="grid lg:grid-cols-6 sm:grid-cols-3 md:grid-cols-3 grid-cols-2 gap-6 mb-8"]',
+      '[class="grid lg:grid-cols-6 sm:grid-cols-3 md:grid-cols-3 grid-cols-2 gap-6"]',
     );
   }
 
@@ -260,6 +260,13 @@ export class PaymentOperations {
   // Data labels (generic)
   dataLabel(label: string): Locator {
     return this.page.locator(`[data-label="${label}"]`);
+  }
+
+  // Scope a [data-label] lookup to the selected payment-details tab panel.
+  // The Summary panel is a sibling of <Tabs> and is always rendered, so labels
+  // that appear in both (e.g. "Offer Amount") are ambiguous via dataLabel().
+  tabPanelDataLabel(label: string): Locator {
+    return this.page.getByRole("tabpanel").locator(`[data-label="${label}"]`);
   }
 
   // Orders table cells: data-table-location="Orders_trX_tdY"

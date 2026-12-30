@@ -4,6 +4,8 @@ type listener<'ev> = 'ev => unit
 
 type event = {data: string}
 
+type storageEvent = {key: Nullable.t<string>}
+
 @val @scope("window")
 external parent: 't = "parent"
 
@@ -233,6 +235,8 @@ external dateTimeFormat: unit => dateTimeFormat = "DateTimeFormat"
 
 module History = {
   @val @scope(("window", "history"))
+  external replaceState: (Nullable.t<'a>, string, string) => unit = "replaceState"
+  @val @scope(("window", "history"))
   external back: unit => unit = "back"
 
   @val @scope(("window", "history"))
@@ -255,6 +259,10 @@ module Crypto = {
     @val @scope(("window", "crypto", "subtle"))
     external decrypt: ({..}, string, ArrayBuffer.t) => Promise.t<string> = "decrypt"
   }
+
+  @val @scope(("window", "crypto"))
+  external getRandomValues: Js.TypedArray2.Uint8Array.t => Js.TypedArray2.Uint8Array.t =
+    "getRandomValues"
 }
 
 @val @scope("window")
@@ -311,6 +319,8 @@ module URL = {
   @get external searchParams: t => searchParams = "searchParams"
   @send external append: (searchParams, string, string) => unit = "append"
   @get external href: t => string = "href"
+  @get external origin: t => string = "origin"
+  @get external pathname: t => string = "pathname"
 }
 
 @val @scope("window")
