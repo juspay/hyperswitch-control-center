@@ -16,8 +16,6 @@ let initialFixedFilter = _ => [
           ~disablePastDates={false},
           ~disableFutureDates={true},
           ~predefinedDays=[Hour(0.5), Hour(1.0), Hour(6.0), Today, Yesterday, Day(7.0), Day(30.0)],
-          ~numMonths=2,
-          ~disableApply=false,
           ~dateRangeLimit=90,
         ),
         ~inputFields=[],

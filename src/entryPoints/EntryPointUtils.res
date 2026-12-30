@@ -13,24 +13,22 @@ module ContextWrapper = {
         <Recoil.RecoilRoot>
           <ErrorBoundary>
             <ThemeProvider>
-              <BlendProvider>
-                <BlendThemeProvider foundationTokens={FoundationTokens.defaultFoundationTokens}>
-                  <PopUpContainer>
-                    <SnackbarBinding position="top-center" />
-                    <SnackBarContainer>
-                      <ToastContainer>
-                        <TokenContextProvider>
-                          <UserTimeZoneProvider>
-                            <SidebarProvider>
-                              <ModalContainer> children </ModalContainer>
-                            </SidebarProvider>
-                          </UserTimeZoneProvider>
-                        </TokenContextProvider>
-                      </ToastContainer>
-                    </SnackBarContainer>
-                  </PopUpContainer>
-                </BlendThemeProvider>
-              </BlendProvider>
+              <BlendThemeProvider foundationTokens={FoundationTokens.defaultFoundationTokens}>
+                <PopUpContainer>
+                  <SnackbarBinding position="top-center" />
+                  <SnackBarContainer>
+                    <ToastContainer>
+                      <TokenContextProvider>
+                        <UserTimeZoneProvider>
+                          <SidebarProvider>
+                            <ModalContainer> children </ModalContainer>
+                          </SidebarProvider>
+                        </UserTimeZoneProvider>
+                      </TokenContextProvider>
+                    </ToastContainer>
+                  </SnackBarContainer>
+                </PopUpContainer>
+              </BlendThemeProvider>
             </ThemeProvider>
           </ErrorBoundary>
         </Recoil.RecoilRoot>

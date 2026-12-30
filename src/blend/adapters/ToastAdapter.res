@@ -4,7 +4,6 @@ open SnackbarBinding
 type toastType = ToastState.toastType
 
 let useShowToast = () => {
-  let isBlendEnabled = React.useContext(BlendContext.blendEnabledContext)
   let legacyShowToast = ToastState.useShowToast()
 
   React.useMemo(() => {
@@ -18,7 +17,7 @@ let useShowToast = () => {
       ~toastElement=React.null,
       ~toastKey=?,
     ) => {
-      if !isBlendEnabled || toastElement !== React.null {
+      if toastElement !== React.null {
         legacyShowToast(
           ~message,
           ~toastType,
@@ -50,5 +49,5 @@ let useShowToast = () => {
         let _ = addSnackbar(toastOptions)
       }
     }
-  }, [isBlendEnabled])
+  }, [])
 }

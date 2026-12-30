@@ -16,7 +16,6 @@ module ThreeDsRequestorUrl = {
         ~placeholder="Enter 3DS Requestor URL",
         ~customInput=InputFields.textInput(
           ~autoComplete="off",
-          ~customStyle="rounded-xl",
           ~isDisabled=isAuthConnectorArrayEmpty(formState.values),
         ),
         ~isRequired=false,
@@ -44,7 +43,6 @@ module ThreeDsAppUrl = {
         ~placeholder="Enter 3DS Requestor App URL",
         ~customInput=InputFields.textInput(
           ~autoComplete="off",
-          ~customStyle="rounded-xl",
           ~isDisabled=isAuthConnectorArrayEmpty(formState.values),
         ),
         ~isRequired=false,
@@ -114,12 +112,7 @@ let make = () => {
             field={makeFieldInfo(
               ~name="force_3ds_challenge",
               ~label="Force 3DS Challenge",
-              ~customInput=InputFields.switchInput(
-                ~isDisabled=false,
-                ~boolCustomClass="rounded-lg",
-                ~toggleBorder="border-nd_primary_blue-450",
-                ~toggleEnableColor="bg-nd_primary_blue-450",
-              ),
+              ~customInput=InputFields.switchInput(~isDisabled=false),
             )}
           />
         </DesktopRow>

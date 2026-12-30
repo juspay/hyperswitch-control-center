@@ -69,12 +69,12 @@ let make = () => {
     },
   }, [])
 
-  let accordion: array<Accordion.accordion> = [
+  let accordion: array<AccordionAdapter.accordion> = [
     #Card,
     #ApplePay,
     #GooglePay,
   ]->Array.map((paymentMethod: paymentMethod) => {
-    Accordion.title: (paymentMethod :> string)->camelCaseToTitle,
+    AccordionAdapter.title: (paymentMethod :> string)->camelCaseToTitle,
     renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) =>
       <BlockingConfigFields paymentMethod wasmOptions />,
     renderContentOnTop: None,
@@ -96,15 +96,7 @@ let make = () => {
           {"Payment Method Blocking"->React.string}
         </p>
         <div className="max-w-3xl flex flex-col gap-6">
-          <AccordionAdapter
-            accordion
-            arrowPosition=Accordion.Right
-            accordionTopContainerCss="rounded-lg border border-nd_gray-200 bg-white"
-            accordionBottomContainerCss="px-5 pb-5"
-            contentExpandCss=""
-            titleStyle={`${body.lg.semibold} text-nd_gray-700`}
-            gapClass="gap-4"
-          />
+          <AccordionAdapter accordion arrowPosition=AccordionAdapter.Right gapClass="gap-4" />
           <div className="flex justify-end">
             <SubmitButton text="Update" buttonType=Button.Primary buttonSize=Button.Medium />
           </div>

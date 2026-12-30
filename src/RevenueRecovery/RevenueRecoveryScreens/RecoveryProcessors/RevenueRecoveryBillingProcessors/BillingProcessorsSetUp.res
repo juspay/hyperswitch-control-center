@@ -7,7 +7,7 @@ module ConnectorConnect = {
         ~label="",
         ~name=`feature_metadata.revenue_recovery.billing_account_reference.${connector_account_reference_id}`,
         ~toolTipPosition=Right,
-        ~customInput=InputFields.textInput(~customStyle="border rounded-xl", ~autoFocus),
+        ~customInput=InputFields.textInput(~autoFocus),
         ~placeholder="Enter Account ID",
       )}
     />
@@ -73,7 +73,7 @@ let make = (
                     ~label="",
                     ~name="feature_metadata.revenue_recovery.billing_connector_retry_threshold",
                     ~toolTipPosition=Right,
-                    ~customInput=InputFields.numericTextInput(~customStyle="border rounded-xl"),
+                    ~customInput=InputFields.numericTextInput(),
                     ~placeholder="ex 3",
                   )}
                 />
@@ -98,7 +98,7 @@ let make = (
                     ~label="",
                     ~name="feature_metadata.revenue_recovery.max_retry_count",
                     ~toolTipPosition=Right,
-                    ~customInput=InputFields.numericTextInput(~customStyle="border rounded-xl"),
+                    ~customInput=InputFields.numericTextInput(),
                     ~placeholder="ex 15",
                   )}
                 />
@@ -122,7 +122,7 @@ let make = (
                   ~label="",
                   ~name="feature_metadata.revenue_recovery.grace_period_days",
                   ~toolTipPosition=Right,
-                  ~customInput=InputFields.numericTextInput(~customStyle="border rounded-xl"),
+                  ~customInput=InputFields.numericTextInput(),
                   ~placeholder="ex 30",
                 )}
               />

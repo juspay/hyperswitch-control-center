@@ -8,18 +8,16 @@ let make = (
   ~isDisabled: bool,
   ~rows: option<int>=?,
   ~cols: option<int>=?,
-  ~customClass: string="",
   ~leftIcon: option<React.element>=?,
   ~readOnly: option<bool>=?,
   ~maxLength: option<int>=?,
   ~autoFocus: option<bool>=?,
 ) => {
-  let isBlendEnabled = BlendContext.useBlendEnabled()
   let showPopUp = PopUpState.useShowPopUp()
 
   React.useEffect(() => {
     let val = input.value->getStringFromJson("")
-    if isBlendEnabled && (val->String.includes("<script>") || val->String.includes("</script>")) {
+    if val->String.includes("<script>") || val->String.includes("</script>") {
       showPopUp({
         popUpType: (Warning, WithIcon),
         heading: `Script Tags are not allowed`,
@@ -67,21 +65,5 @@ let make = (
   | None => blendTextArea
   }
 
-  <>
-    <RenderIf condition={isBlendEnabled}> blendContent </RenderIf>
-    <RenderIf condition={!isBlendEnabled}>
-      <MultiLineTextInput
-        input
-        placeholder
-        isDisabled
-        ?rows
-        ?cols
-        customClass
-        ?leftIcon
-        ?readOnly
-        ?maxLength
-        ?autoFocus
-      />
-    </RenderIf>
-  </>
+  blendContent
 }

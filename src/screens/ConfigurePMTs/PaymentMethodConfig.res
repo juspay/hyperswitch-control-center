@@ -210,10 +210,7 @@ let make = (
                   ~label="Minimum Amount",
                   ~name=`${id}.minimum_amount`,
                   ~placeholder="Enter Minimum Amount",
-                  ~customInput=InputFields.numericTextInput(
-                    ~customStyle="!rounded-xl",
-                    ~precision=0,
-                  ),
+                  ~customInput=InputFields.numericTextInput(~precision=0),
                   ~isRequired=true,
                 )}
               />
@@ -223,10 +220,7 @@ let make = (
                   ~label="Maximum Amount",
                   ~name=`${id}.maximum_amount`,
                   ~placeholder="Enter Maximum Amount",
-                  ~customInput=InputFields.numericTextInput(
-                    ~customStyle="!rounded-xl",
-                    ~precision=0,
-                  ),
+                  ~customInput=InputFields.numericTextInput(~precision=0),
                   ~isRequired=true,
                 )}
               />

@@ -207,11 +207,7 @@ module SmartRetryToggle = {
     <div
       className="w-fit px-3 py-2 border rounded-lg bg-white gap-2 items-center h-fit inline-flex whitespace-pre leading-5 justify-center">
       <SwitchAdapter
-        isSelected={isEnabled}
-        setIsSelected={onClick}
-        isDisabled=isSampleDataEnabled
-        boolCustomClass="rounded-lg !bg-primary"
-        toggleBorder="border-primary"
+        isSelected={isEnabled} setIsSelected={onClick} isDisabled=isSampleDataEnabled
       />
       <p
         className="!text-base text-grey-700 gap-2 inline-flex whitespace-pre justify-center font-medium text-start">
@@ -266,11 +262,7 @@ module SampleDataBanner = {
         <div className="flex flex-row gap-4 items-center">
           <p className={`${body.md.semibold}`}> {toggleText->React.string} </p>
           <SwitchAdapter
-            isSelected={isSampleModeEnabled}
-            setIsSelected=handleToggleChange
-            isDisabled=false
-            boolCustomClass="rounded-lg !bg-primary"
-            toggleBorder="border-primary"
+            isSelected={isSampleModeEnabled} setIsSelected=handleToggleChange isDisabled=false
           />
         </div>
       </div>

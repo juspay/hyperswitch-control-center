@@ -72,7 +72,7 @@ let make = (
                   ~label,
                   ~name={`connector_webhook_details.${field}`},
                   ~placeholder={label},
-                  ~customInput=InputFields.textInput(~customStyle="rounded-xl "),
+                  ~customInput=InputFields.textInput(),
                   ~isRequired=checkIfRequired(connectorTypeFromName, field),
                 )}
                 labelTextStyleClass

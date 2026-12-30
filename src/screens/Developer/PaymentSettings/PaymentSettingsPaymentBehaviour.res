@@ -44,13 +44,7 @@ module CollectDetails = {
             <p className={`${body.lg.semibold} text-nd_gray-700`}> {title->React.string} </p>
             <p className={`${body.md.medium} text-nd_gray-400 pt-2`}> {subTitle->React.string} </p>
           </div>
-          <SwitchAdapter
-            isSelected={initValue}
-            setIsSelected={handleToggle}
-            isDisabled=false
-            boolCustomClass="rounded-lg"
-            toggleEnableColor="bg-nd_primary_blue-450"
-          />
+          <SwitchAdapter isSelected={initValue} setIsSelected={handleToggle} isDisabled=false />
         </div>
         <RenderIf condition={initValue}>
           <div className="mt-4">
@@ -60,10 +54,7 @@ module CollectDetails = {
                 key={index->Int.toString}
                 className="flex gap-2 items-center cursor-pointer"
                 onClick={_ => onClick(option.key)}>
-                <RadioIconAdapter
-                  isSelected={valuesDict->getBool(option.key, false)}
-                  fill="text-nd_primary_blue-450"
-                />
+                <RadioIconAdapter isSelected={valuesDict->getBool(option.key, false)} />
                 <div className={`${body.md.medium} text-nd_gray-700`}>
                   {option.name->LogicUtils.snakeToTitle->React.string}
                 </div>
@@ -96,12 +87,7 @@ module AutoRetries = {
           field={makeFieldInfo(
             ~name="is_auto_retries_enabled",
             ~label="Auto Retries",
-            ~customInput=InputFields.switchInput(
-              ~isDisabled=false,
-              ~boolCustomClass="rounded-lg",
-              ~toggleBorder="border-nd_primary_blue-450",
-              ~toggleEnableColor="bg-nd_primary_blue-450",
-            ),
+            ~customInput=InputFields.switchInput(~isDisabled=false),
             ~description="Automatically re-attempts a failed payment using the same payment method details. Our system will continue retrying the transaction on a defined routed list until it is successful or all attempts have been exhausted.",
           )}
         />
@@ -150,12 +136,7 @@ module ClickToPaySection = {
               field={makeFieldInfo(
                 ~name="is_click_to_pay_enabled",
                 ~label="Click to Pay",
-                ~customInput=InputFields.switchInput(
-                  ~isDisabled=false,
-                  ~boolCustomClass="rounded-lg",
-                  ~toggleBorder="border-nd_primary_blue-450",
-                  ~toggleEnableColor="bg-nd_primary_blue-450",
-                ),
+                ~customInput=InputFields.switchInput(~isDisabled=false),
                 ~description="Click to Pay is a secure, seamless digital payment solution that lets customers checkout quickly using saved cards without entering details",
                 ~toolTipPosition=Right,
               )}
@@ -229,7 +210,6 @@ module PaymentResponseHashKeyInput = {
           {InputFields.textInput(
             ~autoComplete="off",
             ~maxLength=maxPaymentResponseHashKeyLength,
-            ~customStyle="rounded-xl",
             ~rightIcon?,
             ~shouldSubmitForm=false,
           )(~input, ~placeholder)}
@@ -404,13 +384,7 @@ module SplitTransactions = {
         input.onChange(valueToSet->Identity.anyTypeToReactEvent)
       }
 
-      <SwitchAdapter
-        isSelected={currentValue}
-        setIsSelected={handleChange}
-        isDisabled=false
-        boolCustomClass="rounded-lg"
-        toggleEnableColor="bg-nd_primary_blue-450"
-      />
+      <SwitchAdapter isSelected={currentValue} setIsSelected={handleChange} isDisabled=false />
     }
 
     <DesktopRow itemWrapperClass="mx-1">
@@ -437,14 +411,7 @@ module AccountUpdaterSection = {
         <p className={`${body.lg.semibold} text-nd_gray-700`}>
           {"Account Updater"->React.string}
         </p>
-        <SwitchAdapter
-          isSelected=false
-          setIsSelected={_ => ()}
-          isDisabled=true
-          boolCustomClass="rounded-lg"
-          toggleBorder="border-nd_primary_blue-450"
-          toggleEnableColor="bg-nd_primary_blue-450"
-        />
+        <SwitchAdapter isSelected=false setIsSelected={_ => ()} isDisabled=true />
       </div>
       <div className={`${body.md.medium} ml-1 text-nd_gray-400 pb-8 flex flex-col gap-3`}>
         <div>
@@ -553,12 +520,7 @@ let make = () => {
             field={makeFieldInfo(
               ~name="is_manual_retry_enabled",
               ~label="Manual Retries",
-              ~customInput=InputFields.switchInput(
-                ~isDisabled=false,
-                ~boolCustomClass="rounded-lg",
-                ~toggleBorder="border-nd_primary_blue-450",
-                ~toggleEnableColor="bg-nd_primary_blue-450",
-              ),
+              ~customInput=InputFields.switchInput(~isDisabled=false),
               ~description="Allows you to manually re-attempt a failed payment using its original payment ID. You can retry with the same payment method details or provide a different payment method for the new attempt.",
             )}
           />
@@ -571,12 +533,7 @@ let make = () => {
             field={makeFieldInfo(
               ~name="always_request_extended_authorization",
               ~label="Extended Authorization",
-              ~customInput=InputFields.switchInput(
-                ~isDisabled=false,
-                ~boolCustomClass="rounded-lg",
-                ~toggleBorder="border-nd_primary_blue-450",
-                ~toggleEnableColor="bg-nd_primary_blue-450",
-              ),
+              ~customInput=InputFields.switchInput(~isDisabled=false),
               ~description="This will enable extended authorization for all payments through connectors and payment methods that support it",
               ~toolTipPosition=Right,
             )}
@@ -590,12 +547,7 @@ let make = () => {
             field={makeFieldInfo(
               ~name="always_enable_overcapture",
               ~label="Always Enable Overcapture",
-              ~customInput=InputFields.switchInput(
-                ~isDisabled=false,
-                ~boolCustomClass="rounded-lg",
-                ~toggleBorder="border-nd_primary_blue-450",
-                ~toggleEnableColor="bg-nd_primary_blue-450",
-              ),
+              ~customInput=InputFields.switchInput(~isDisabled=false),
               ~description="Allow capturing more than the originally authorized amount within connector limits",
               ~toolTipPosition=Right,
             )}
@@ -644,12 +596,7 @@ let make = () => {
           field={makeFieldInfo(
             ~name="is_connector_agnostic_mit_enabled",
             ~label="Connector Agnostic",
-            ~customInput=InputFields.switchInput(
-              ~isDisabled=false,
-              ~boolCustomClass="rounded-lg",
-              ~toggleBorder="border-nd_primary_blue-450",
-              ~toggleEnableColor="bg-nd_primary_blue-450",
-            ),
+            ~customInput=InputFields.switchInput(~isDisabled=false),
           )}
         />
       </DesktopRow>
@@ -663,9 +610,6 @@ let make = () => {
             ~label="Network Tokenization",
             ~customInput=InputFields.switchInput(
               ~isDisabled=!featureFlagDetails.networkTokenization,
-              ~boolCustomClass="rounded-lg",
-              ~toggleBorder="border-nd_primary_blue-450",
-              ~toggleEnableColor="bg-nd_primary_blue-450",
             ),
           )}
         />

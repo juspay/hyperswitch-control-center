@@ -82,18 +82,12 @@ module AuthenticationInput = {
     <DesktopRow wrapperClass="flex-1">
       <div className="mt-5">
         <TextInputAdapter
-          input={keyInput}
-          placeholder={"Enter key"}
-          isDisabled={isDisabled && !allowEdit}
-          customStyle="rounded-xl"
+          input={keyInput} placeholder={"Enter key"} isDisabled={isDisabled && !allowEdit}
         />
       </div>
       <div className="mt-5">
         <TextInputAdapter
-          input={valueInput}
-          placeholder={"Enter value"}
-          isDisabled={isDisabled && !allowEdit}
-          customStyle="rounded-xl"
+          input={valueInput} placeholder={"Enter value"} isDisabled={isDisabled && !allowEdit}
         />
       </div>
     </DesktopRow>

@@ -38,10 +38,10 @@ let make = (
         onSubmit=handleSubmit
         initialValues={""->JSON.Encode.string}
         render={_handleSubmit => {
-          InputFields.textInput(
-            ~leftIcon=<Icon name="search" size=16 />,
-            ~customStyle=`!h-10 ${customInputBoxWidth}`,
-          )(~input=inputSearch, ~placeholder)
+          InputFields.textInput(~leftIcon=<Icon name="search" size=16 />)(
+            ~input=inputSearch,
+            ~placeholder,
+          )
         }}
       />
     </div>

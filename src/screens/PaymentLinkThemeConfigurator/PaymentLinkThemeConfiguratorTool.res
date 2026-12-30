@@ -424,13 +424,7 @@ module ConfiguratorForm = {
                     renderContent: () =>
                       <div className="flex flex-col gap-3 pt-4">
                         <AccordionAdapter
-                          accordion=cssAccordionItems
-                          initialExpandedArray=[]
-                          accordionTopContainerCss="border border-nd_gray-150 rounded-lg !overflow-visible"
-                          accordionBottomContainerCss="p-3"
-                          contentExpandCss="p-3 !overflow-visible"
-                          gapClass="space-y-3"
-                          titleStyle={`${body.md.semibold} text-nd_gray-800`}
+                          accordion=cssAccordionItems initialExpandedArray=[] gapClass="space-y-3"
                         />
                       </div>,
                   },

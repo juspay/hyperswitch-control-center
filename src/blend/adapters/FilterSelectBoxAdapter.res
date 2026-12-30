@@ -215,7 +215,7 @@ let make = (
   ~isDropDown=true,
   ~hideMultiSelectButtons=false,
   ~options: array<dropdownOption>,
-  ~optionSize: CheckBoxIcon.size=Small,
+  ~optionSize: CheckBoxIconAdapter.size=Small,
   ~isSelectedStateMinus=false,
   ~isHorizontal=false,
   ~deselectDisable=false,
@@ -279,7 +279,6 @@ let make = (
   ~leftIcon: option<Button.iconType>=?,
   ~customBackColor: option<string>=?,
   ~customSelectAllStyle: option<string>=?,
-  ~checkboxDimension="",
   ~showToolTipOptions=false,
   ~textEllipsisForDropDownOptions=false,
   ~showBtnTextToolTip=false,
@@ -288,8 +287,7 @@ let make = (
   ~wrapBasis="",
   (),
 ) => {
-  let isBlendEnabled = BlendContext.useBlendEnabled()
-  let useBlend = isBlendEnabled && isDropDown && baseComponentMethod->Option.isNone
+  let useBlend = isDropDown && baseComponentMethod->Option.isNone
 
   let authContext = React.useContext(FormAuthContext.formAuthContext)
   let isDisabled = disableSelect || authContext === CommonAuthTypes.NoAccess
@@ -401,7 +399,6 @@ let make = (
         ?leftIcon
         ?customBackColor
         ?customSelectAllStyle
-        checkboxDimension
         showToolTipOptions
         textEllipsisForDropDownOptions
         showBtnTextToolTip

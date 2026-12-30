@@ -51,16 +51,5 @@ let customAuthTypeInput = (
     setConfigJson(frmConfigs->Identity.anyTypeToReactEvent)
   }
 
-  <SwitchAdapter
-    isSelected={isEnabled}
-    setIsSelected={handleToggle}
-    isDisabled=false
-    boolCustomClass="rounded-xl"
-    customToggleHeight="20px"
-    customToggleWidth="36px"
-    customInnerCircleHeight="10px"
-    transformValue="20px"
-    toggleEnableColor="bg-primary"
-    toggleBorder="bg-primary"
-  />
+  <SwitchAdapter isSelected={isEnabled} setIsSelected={handleToggle} isDisabled=false />
 }

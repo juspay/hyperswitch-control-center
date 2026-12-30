@@ -71,9 +71,7 @@ let make = (
               <div className="flex flex-row gap-3 items-center">
                 <RenderIf condition={isSelectable}>
                   <CheckBoxIconAdapter
-                    isSelected={isRowSelected}
-                    setIsSelected={_ => handleRowSelection()}
-                    checkboxDimension="h-4 w-4"
+                    isSelected={isRowSelected} setIsSelected={_ => handleRowSelection()}
                   />
                 </RenderIf>
               </div>

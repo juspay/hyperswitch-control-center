@@ -335,10 +335,9 @@ module ReactWindowTableComponent = {
             } else {
               "border-r border-jp-gray-500 dark:border-jp-gray-960"
             }
-            let (isAllSelected, isSelectedStateMinus, checkboxDimension) = (
+            let (isAllSelected, isSelectedStateMinus) = (
               selectAllCheckBox->Option.isSome,
               selectAllCheckBox === Some(PARTIAL),
-              "h-4 w-4",
             )
 
             let setIsSelected = isAllSelected => {
@@ -375,10 +374,7 @@ module ReactWindowTableComponent = {
                   <RenderIf condition={item.showMultiSelectCheckBox->Option.getOr(false)}>
                     <div className=" mt-1 mr-2">
                       <CheckBoxIconAdapter
-                        isSelected={isAllSelected}
-                        setIsSelected
-                        isSelectedStateMinus
-                        checkboxDimension
+                        isSelected={isAllSelected} setIsSelected isSelectedStateMinus
                       />
                     </div>
                   </RenderIf>
@@ -950,9 +946,7 @@ let make = (
         ->Array.unshift(
           CustomCell(
             <div onClick={ev => ev->ReactEvent.Mouse.stopPropagation}>
-              <CheckBoxIconAdapter
-                isSelected={selectedRowIndex !== -1} setIsSelected checkboxDimension="h-4 w-4"
-              />
+              <CheckBoxIconAdapter isSelected={selectedRowIndex !== -1} setIsSelected />
             </div>,
             (selectedRowIndex !== -1)->LogicUtils.getStringFromBool,
           ),

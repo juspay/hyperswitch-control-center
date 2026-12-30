@@ -48,7 +48,7 @@ let infraSelectInput: (
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: 'a) => React.element
 let filterMultiSelectInput: (
   ~options: array<FilterSelectBox.dropdownOption>,
-  ~optionSize: CheckBoxIcon.size=?,
+  ~optionSize: CheckBoxIconAdapter.size=?,
   ~buttonText: string,
   ~buttonSize: Button.buttonSize=?,
   ~hideMultiSelectButtons: bool=?,
@@ -99,7 +99,7 @@ let filterMultiSelectInput: (
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: 'a) => React.element
 let multiSelectInput: (
   ~options: array<SelectBox.dropdownOption>,
-  ~optionSize: CheckBoxIcon.size=?,
+  ~optionSize: CheckBoxIconAdapter.size=?,
   ~buttonText: string,
   ~buttonSize: Button.buttonSize=?,
   ~hideMultiSelectButtons: bool=?,
@@ -152,7 +152,7 @@ let radioInput: (
   ~options: array<SelectBox.dropdownOption>,
   ~buttonText: string,
   ~disableSelect: bool=?,
-  ~optionSize: CheckBoxIcon.size=?,
+  ~optionSize: CheckBoxIconAdapter.size=?,
   ~isHorizontal: bool=?,
   ~deselectDisable: bool=?,
   ~customStyle: string=?,
@@ -173,20 +173,8 @@ let textInput: (
   ~leftIcon: React.element=?,
   ~rightIcon: React.element=?,
   ~rightIconOnClick: JsxEventU.Mouse.t => unit=?,
-  ~inputStyle: string=?,
-  ~customStyle: string=?,
   ~customWidth: string=?,
-  ~customPaddingClass: string=?,
-  ~iconOpacity: string=?,
-  ~rightIconCustomStyle: string=?,
-  ~leftIconCustomStyle: string=?,
-  ~customDashboardClass: string=?,
-  ~onHoverCss: string=?,
-  ~onDisabledStyle: string=?,
-  ~onActiveStyle: string=?,
-  ~customDarkBackground: string=?,
   ~phoneInput: bool=?,
-  ~widthMatchwithPlaceholderLength: option<int>=?,
   ~shouldSubmitForm: bool=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: string) => React.element
 let textTagInput: (
@@ -202,27 +190,18 @@ let textTagInput: (
 let fileInput: unit => (~input: ReactFinalForm.fieldRenderPropsInput) => React.element
 let numericTextInput: (
   ~isDisabled: bool=?,
-  ~customStyle: string=?,
   ~precision: int=?,
   ~maxLength: int=?,
   ~removeLeadingZeroes: bool=?,
-  ~rightIcon: React.element=?,
-  ~rightIconCustomStyle: string=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: string) => React.element
 let singleDatePickerInput: (
   ~disablePastDates: bool=?,
   ~disableFutureDates: bool=?,
-  ~customDisabledFutureDays: float=?,
   ~format: string=?,
   ~currentDateHourFormat: string=?,
   ~currentDateMinuteFormat: string=?,
   ~currentDateSecondsFormat: string=?,
-  ~customButtonStyle: string=?,
-  ~newThemeCustomButtonStyle: string=?,
-  ~calendarContainerStyle: string=?,
-  ~buttonSize: Button.buttonSize=?,
   ~showTime: bool=?,
-  ~fullLength: bool=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: 'a) => React.element
 let filterDateRangeField: (
   ~startKey: string,
@@ -232,19 +211,10 @@ let filterDateRangeField: (
   ~disableFutureDates: bool=?,
   ~showTime: bool=?,
   ~predefinedDays: array<DateRangeUtils.customDateRange>=?,
-  ~disableApply: bool=?,
-  ~numMonths: int=?,
   ~dateRangeLimit: int=?,
-  ~removeFilterOption: bool=?,
-  ~optFieldKey: 'a=?,
-  ~showSeconds: bool=?,
-  ~hideDate: bool=?,
-  ~selectStandardTime: bool=?,
-  ~isTooltipVisible: bool=?,
   ~allowedDateRange: Calendar.dateObj=?,
   ~events: unit => unit=?,
   ~disable: bool=?,
-  ~customButtonStyle: string=?,
 ) => comboCustomInputRecord
 let filterCompareDateRangeField: (
   ~startKey: string,
@@ -278,22 +248,12 @@ let dateRangeField: (
   ~disableFutureDates: bool=?,
   ~showTime: bool=?,
   ~predefinedDays: array<DateRangeUtils.customDateRange>=?,
-  ~disableApply: bool=?,
-  ~numMonths: int=?,
   ~dateRangeLimit: int=?,
-  ~removeFilterOption: bool=?,
-  ~optFieldKey: 'a=?,
-  ~showSeconds: bool=?,
-  ~hideDate: bool=?,
-  ~selectStandardTime: bool=?,
-  ~customButtonStyle: string=?,
-  ~isTooltipVisible: bool=?,
 ) => comboCustomInputRecord
 let multiLineTextInput: (
   ~isDisabled: bool,
   ~rows: option<int>,
   ~cols: option<int>,
-  ~customClass: string=?,
   ~leftIcon: React.element=?,
   ~maxLength: int=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: string) => React.element
@@ -307,7 +267,7 @@ let passwordMatchField: (
 let checkboxInput: (
   ~isHorizontal: bool=?,
   ~options: array<SelectBox.dropdownOption>,
-  ~optionSize: CheckBoxIcon.size=?,
+  ~optionSize: CheckBoxIconAdapter.size=?,
   ~isSelectedStateMinus: bool=?,
   ~disableSelect: bool=?,
   ~buttonText: string=?,
@@ -319,7 +279,6 @@ let checkboxInput: (
   ~customLabelStyle: string=?,
   ~customMarginStyle: string=?,
   ~customStyle: string=?,
-  ~checkboxDimension: string=?,
   ~wrapBasis: string=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: 'a) => React.element
 let boolInput: (
@@ -330,9 +289,6 @@ let boolInput: (
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: 'a) => React.element
 let switchInput: (
   ~isDisabled: bool,
-  ~boolCustomClass: string=?,
-  ~toggleBorder: string=?,
-  ~toggleEnableColor: string=?,
 ) => (~input: ReactFinalForm.fieldRenderPropsInput, ~placeholder: 'a) => React.element
 let colorPickerInput: (
   ~defaultValue: string=?,

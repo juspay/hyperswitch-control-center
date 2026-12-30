@@ -14,12 +14,7 @@ let getToggleField = (~paymentMethod, ~field: toggleField) =>
     ~label=field.label,
     ~name=paymentMethod->getFieldName(field.key),
     ~description=field.description,
-    ~customInput=InputFields.switchInput(
-      ~isDisabled=false,
-      ~boolCustomClass="rounded-lg",
-      ~toggleBorder="border-nd_primary_blue-450",
-      ~toggleEnableColor="bg-nd_primary_blue-450",
-    ),
+    ~customInput=InputFields.switchInput(~isDisabled=false),
   )
 
 let getSelectFields = (~paymentMethod, ~wasmOptions) => {

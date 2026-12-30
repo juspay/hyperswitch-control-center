@@ -5,7 +5,7 @@ let textField = (~name, ~label, ~placeholder, ~isRequired=false, ~maxLength=?) =
     ~label,
     ~name,
     ~placeholder,
-    ~customInput=InputFields.textInput(~customStyle="rounded-xl", ~maxLength?),
+    ~customInput=InputFields.textInput(~maxLength?),
     ~isRequired,
   )
 
@@ -92,8 +92,6 @@ let validityField = FormRenderer.makeMultiInputFieldInfo(
     ~disablePastDates=true,
     ~showTime=true,
     ~predefinedDays=[Today, Hour(24.0), Tomorrow, NextMonth],
-    ~numMonths=2,
-    ~isTooltipVisible=false,
   ),
   ~inputFields=[],
   ~isRequired=true,

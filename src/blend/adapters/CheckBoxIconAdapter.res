@@ -1,9 +1,9 @@
 open CheckBoxBinding
 open CheckedValue
 
-type size = CheckBoxIcon.size
+type size = Small | Large
 
-let mapSize = (s: size) =>
+let mapSize = (s: size): CheckBoxBinding.size =>
   switch s {
   | Small => Small
   | Large => Medium
@@ -16,12 +16,8 @@ let make = (
   ~setIsSelected=?,
   ~size: size=Small,
   ~isSelectedStateMinus=false,
-  ~checkboxDimension="w-4 h-4",
-  ~isCheckboxSelectedClass=false,
   ~stopPropagationNeeded=false,
 ) => {
-  let useBlend = BlendContext.useBlendEnabled()
-
   let checkedValue = if isSelectedStateMinus && isSelected {
     fromIndeterminate("indeterminate")
   } else {
@@ -34,31 +30,11 @@ let make = (
     | None => ()
     }
 
-  let blendCheckbox =
+  <div
+    className="relative"
+    onClick=?{stopPropagationNeeded ? Some(e => e->ReactEvent.Mouse.stopPropagation) : None}>
     <CheckBoxBinding
       checked={checkedValue} onCheckedChange disabled={isDisabled} size={mapSize(size)}
     />
-
-  let blendNode =
-    <div
-      className="relative"
-      onClick=?{stopPropagationNeeded ? Some(e => e->ReactEvent.Mouse.stopPropagation) : None}>
-      {blendCheckbox}
-    </div>
-
-  <>
-    <RenderIf condition={useBlend}> {blendNode} </RenderIf>
-    <RenderIf condition={!useBlend}>
-      <CheckBoxIcon
-        isSelected
-        isDisabled
-        ?setIsSelected
-        size
-        isSelectedStateMinus
-        checkboxDimension
-        isCheckboxSelectedClass
-        stopPropagationNeeded
-      />
-    </RenderIf>
-  </>
+  </div>
 }

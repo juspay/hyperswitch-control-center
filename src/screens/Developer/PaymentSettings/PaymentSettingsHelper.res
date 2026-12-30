@@ -4,14 +4,14 @@ let maxAutoRetries = FormRenderer.makeFieldInfo(
   ~label="Max Auto Retries",
   ~name="max_auto_retries_enabled",
   ~placeholder="Enter number of max auto retries",
-  ~customInput=InputFields.numericTextInput(~customStyle="border rounded-xl"),
+  ~customInput=InputFields.numericTextInput(),
   ~isRequired=true,
 )
 let webhookUrl = FormRenderer.makeFieldInfo(
   ~label="Webhook URL",
   ~name="webhook_details.webhook_url",
   ~placeholder="Enter Webhook URL",
-  ~customInput=InputFields.textInput(~autoComplete="off", ~customStyle="rounded-xl"),
+  ~customInput=InputFields.textInput(~autoComplete="off"),
   ~isRequired=false,
 )
 let domainName = isDisabled =>
@@ -19,7 +19,7 @@ let domainName = isDisabled =>
     ~label="Domain Name",
     ~name="payment_link_config.domain_name",
     ~placeholder="Enter Domain Name",
-    ~customInput=InputFields.textInput(~autoComplete="off", ~isDisabled, ~customStyle="rounded-xl"),
+    ~customInput=InputFields.textInput(~autoComplete="off", ~isDisabled),
     ~description="This domain name will be used to generate payment links.",
   )
 
@@ -28,21 +28,21 @@ let allowedDomains = isDisabled =>
     ~label="Allowed Domain",
     ~name="payment_link_config.allowed_domains",
     ~placeholder="Enter Allowed Domain",
-    ~customInput=InputFields.textInput(~autoComplete="off", ~isDisabled, ~customStyle="rounded-xl"),
+    ~customInput=InputFields.textInput(~autoComplete="off", ~isDisabled),
     ~description="The allowed domains will be able to embed payment links.",
   )
 let returnUrl = FormRenderer.makeFieldInfo(
   ~label="Return URL",
   ~name="return_url",
   ~placeholder="Enter Return URL",
-  ~customInput=InputFields.textInput(~autoComplete="off", ~customStyle="rounded-xl"),
+  ~customInput=InputFields.textInput(~autoComplete="off"),
   ~isRequired=false,
 )
 let threeDsRequestorUrl = FormRenderer.makeFieldInfo(
   ~label="3DS Requestor URL",
   ~name="authentication_connector_details.three_ds_requestor_url",
   ~placeholder="Enter 3DS Requestor URL",
-  ~customInput=InputFields.textInput(~autoComplete="off", ~customStyle="rounded-xl"),
+  ~customInput=InputFields.textInput(~autoComplete="off"),
   ~isRequired=false,
 )
 
@@ -50,7 +50,7 @@ let threeDsRequestoApprUrl = FormRenderer.makeFieldInfo(
   ~label="3DS Requestor App URL",
   ~name="authentication_connector_details.three_ds_requestor_app_url",
   ~placeholder="Enter 3DS Requestor App URL",
-  ~customInput=InputFields.textInput(~autoComplete="off", ~customStyle="rounded-xl"),
+  ~customInput=InputFields.textInput(~autoComplete="off"),
   ~isRequired=false,
 )
 let authenticationConnectors = connectorList =>
@@ -176,11 +176,5 @@ let customExternalVaultEnabled = (
     }
   }
 
-  <SwitchAdapter
-    isSelected={currentValue}
-    setIsSelected={handleChange}
-    isDisabled=false
-    boolCustomClass="rounded-lg"
-    toggleEnableColor="bg-nd_primary_blue-450"
-  />
+  <SwitchAdapter isSelected={currentValue} setIsSelected={handleChange} isDisabled=false />
 }

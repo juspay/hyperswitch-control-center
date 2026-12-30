@@ -8,15 +8,7 @@ let make = () => {
         {"Network Tokenization"->React.string}
       </p>
       <SwitchAdapter
-        isSelected=toggleState
-        setIsSelected={_ => setToggleState(prev => !prev)}
-        boolCustomClass="rounded-xl"
-        toggleEnableColor="bg-primary"
-        customToggleHeight="20px"
-        customToggleWidth="36px"
-        customInnerCircleHeight="16px"
-        transformValue="18px"
-        isDisabled=true
+        isSelected=toggleState setIsSelected={_ => setToggleState(prev => !prev)} isDisabled=true
       />
     </div>
     <div className="font-medium text-nd_gray-400 w-3/4">

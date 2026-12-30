@@ -87,11 +87,7 @@ module RetryConfigFields = {
           ~customLabelIcon=?description->Option.map(infoIcon),
           ~name=key->getRetryConfigFieldName,
           ~placeholder,
-          ~customInput=InputFields.numericTextInput(
-            ~customStyle="rounded-xl",
-            ~precision=0,
-            ~removeLeadingZeroes=true,
-          ),
+          ~customInput=InputFields.numericTextInput(~precision=0, ~removeLeadingZeroes=true),
           ~isRequired=true,
         )}
       />
@@ -274,8 +270,6 @@ module ProfileRetriesConfiguration = {
                 isSelected={savedConfig->getBool(enablePartialAuthorizationKey, false)}
                 setIsSelected={_ => ()}
                 isDisabled=true
-                toggleBorder="border-green-950"
-                toggleEnableColor="bg-green-950"
               />
             </div>
             <RetryModeSelector selectedMode=savedMode isDisabled=true onChange={_ => ()} />
@@ -297,7 +291,7 @@ module WebhookUrlField = {
         ~customLabelIcon=<InfoHint description=webhookUrlHint />,
         ~name=webhookUrlFieldName,
         ~placeholder="Enter Webhook URL",
-        ~customInput=InputFields.textInput(~autoComplete="off", ~customStyle="rounded-xl"),
+        ~customInput=InputFields.textInput(~autoComplete="off"),
         ~isRequired=true,
       )}
     />

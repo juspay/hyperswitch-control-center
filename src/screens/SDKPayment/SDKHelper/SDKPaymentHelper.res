@@ -18,11 +18,7 @@ let enterAmountField = (initialValues: SDKPaymentTypes.paymentType) => {
     let majorUnit = initialValues.amount /. conversionFactor
     let minorUnit = amt => Math.round(amt *. conversionFactor)
 
-    InputFields.numericTextInput(
-      ~isDisabled=false,
-      ~customStyle="w-full border-nd_gray-200 rounded-lg",
-      ~precision=2,
-    )(
+    InputFields.numericTextInput(~isDisabled=false, ~precision=2)(
       ~input={
         ...input,
         value: majorUnit
@@ -56,10 +52,7 @@ let enterCustomerId = (~isGuestMode, ~setIsGuestMode) => {
     ~label="Customer ID",
     ~name="customer_id",
     ~customInput=(~input, ~placeholder as _) =>
-      InputFields.textInput(
-        ~isDisabled=isGuestMode,
-        ~customStyle="w-full border-nd_gray-200 rounded-lg",
-      )(
+      InputFields.textInput(~isDisabled=isGuestMode)(
         ~input={
           ...input,
           onChange: ev => input.onChange(ev),
@@ -448,10 +441,7 @@ let enterBillingPhoneNumber = {
   FormRenderer.makeFieldInfo(
     ~label="",
     ~name="billing.phone.number",
-    ~customInput=InputFields.numericTextInput(
-      ~isDisabled=false,
-      ~customStyle="w-full border-nd_gray-200 rounded-lg mt-[20px]",
-    ),
+    ~customInput=InputFields.numericTextInput(~isDisabled=false),
   )
 }
 
@@ -635,9 +625,6 @@ let enterShippingPhoneNumber = {
   FormRenderer.makeFieldInfo(
     ~label="",
     ~name="shipping.phone.number",
-    ~customInput=InputFields.numericTextInput(
-      ~isDisabled=false,
-      ~customStyle="w-full border-nd_gray-200 rounded-lg mt-[20px]",
-    ),
+    ~customInput=InputFields.numericTextInput(~isDisabled=false),
   )
 }

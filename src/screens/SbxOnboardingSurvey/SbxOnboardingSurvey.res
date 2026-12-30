@@ -284,10 +284,7 @@ let make = (~showModal, ~setShowModal) => {
               //   renderContentOnTop: None,
               // },
             ]}
-            accordionTopContainerCss="rounded-md"
-            contentExpandCss="p-4"
             gapClass="flex flex-col gap-4"
-            titleStyle="font-semibold text-bold text-md"
           />
         </div>
         <div className="flex justify-end w-full pr-5 pb-3">

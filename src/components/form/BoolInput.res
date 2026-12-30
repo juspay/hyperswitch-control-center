@@ -7,7 +7,7 @@ module BaseComponent = {
   let make = (
     ~isSelected,
     ~setIsSelected,
-    ~size: CheckBoxIcon.size=Small,
+    ~size: CheckBoxIconAdapter.size=Small,
     ~isDisabled=false,
     ~boolCustomClass="",
     ~addAttributeId="",

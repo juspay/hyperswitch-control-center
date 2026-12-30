@@ -432,10 +432,9 @@ module TableHeadingCell = {
     } else {
       `${fontWeight} ${fontSize} ${tableHeadingTextClass}`
     }
-    let (isAllSelected, isSelectedStateMinus, checkboxDimension) = (
+    let (isAllSelected, isSelectedStateMinus) = (
       selectAllCheckBox->Option.isSome,
       selectAllCheckBox === Some(PARTIAL),
-      "h-4 w-4",
     )
 
     let sortIconSize = isHighchartLegend ? 11 : 15
@@ -455,10 +454,7 @@ module TableHeadingCell = {
                 <RenderIf condition={item.showMultiSelectCheckBox->Option.getOr(false)}>
                   <div className=" mt-1 mr-2">
                     <CheckBoxIconAdapter
-                      isSelected={isAllSelected}
-                      setIsSelected
-                      isSelectedStateMinus
-                      checkboxDimension
+                      isSelected={isAllSelected} setIsSelected isSelectedStateMinus
                     />
                   </div>
                 </RenderIf>

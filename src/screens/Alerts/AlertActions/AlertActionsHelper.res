@@ -76,8 +76,6 @@ let silenceWindowField = FormRenderer.makeMultiInputFieldInfo(
     ~format="YYYY-MM-DDTHH:mm:ss[Z]",
     ~showTime=true,
     ~disablePastDates=true,
-    ~numMonths=2,
-    ~isTooltipVisible=false,
   ),
   ~inputFields=[],
 )

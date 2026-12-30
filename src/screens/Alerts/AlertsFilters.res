@@ -93,8 +93,6 @@ let initialFixedFilter = (): array<EntityType.initialFilters<'t>> => [
         ~disablePastDates=false,
         ~disableFutureDates=true,
         ~predefinedDays=DateRangeUtils.standardPredefinedDays,
-        ~numMonths=2,
-        ~disableApply=false,
         ~dateRangeLimit=90,
       ),
       ~inputFields=[],

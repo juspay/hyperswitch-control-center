@@ -628,9 +628,7 @@ let make = (
                 ev->ReactEvent.Mouse.stopPropagation
                 setIsSelected(selectedRowIndex === -1)
               }}>
-              <CheckBoxIconAdapter
-                isSelected={selectedRowIndex !== -1} checkboxDimension="h-4 w-4"
-              />
+              <CheckBoxIconAdapter isSelected={selectedRowIndex !== -1} />
             </div>,
             (selectedRowIndex !== -1)->getStringFromBool,
           ),

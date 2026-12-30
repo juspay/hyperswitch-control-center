@@ -154,7 +154,6 @@ let make = (
       ?autoComplete
       onKeyUp=handleKeyDown
       isDisabled=disabled
-      customStyle="dark:bg-jp-gray-970 border-none"
     />
   </div>
 }

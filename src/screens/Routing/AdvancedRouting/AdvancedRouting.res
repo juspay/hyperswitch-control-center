@@ -171,11 +171,7 @@ module AddSurchargeCondition = {
                   field={FormRenderer.makeFieldInfo(
                     ~label="",
                     ~name=`${id}.connectorSelection.surcharge_details.tax_on_surcharge.percentage`,
-                    ~customInput=InputFields.numericTextInput(
-                      ~precision=2,
-                      ~rightIcon=<Icon name="percent" size=16 />,
-                      ~rightIconCustomStyle="-ml-7",
-                    ),
+                    ~customInput=InputFields.numericTextInput(~precision=2),
                   )}
                 />
               </div>

@@ -14,12 +14,7 @@ let descriptionInput = makeFieldInfo(
   ~name="description",
   ~isRequired=true,
   ~placeholder="Add a description for your configuration",
-  ~customInput=InputFields.multiLineTextInput(
-    ~isDisabled=false,
-    ~rows=Some(3),
-    ~cols=None,
-    ~customClass="text-sm",
-  ),
+  ~customInput=InputFields.multiLineTextInput(~isDisabled=false, ~rows=Some(3), ~cols=None),
 )
 
 module BusinessProfileInp = {

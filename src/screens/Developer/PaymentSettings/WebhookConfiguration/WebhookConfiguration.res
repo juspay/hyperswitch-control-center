@@ -54,8 +54,8 @@ let make = (~allowedApiFields: option<array<string>>=?) => {
     None
   }, [])
 
-  let accordion: array<Accordion.accordion> = eventClassConfigs->Array.map(config => {
-    Accordion.title: config.eventClass->LogicUtils.snakeToTitle,
+  let accordion: array<AccordionAdapter.accordion> = eventClassConfigs->Array.map(config => {
+    AccordionAdapter.title: config.eventClass->LogicUtils.snakeToTitle,
     renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) =>
       <EventClassSection config />,
     renderContentOnTop: None,
@@ -107,15 +107,7 @@ let make = (~allowedApiFields: option<array<string>>=?) => {
             {"Choose which statuses trigger an outgoing webhook for each event type. Leave a resource untouched to keep sending webhooks for every status."->React.string}
           </p>
           <div className="max-w-3xl mt-2">
-            <AccordionAdapter
-              accordion
-              arrowPosition=Accordion.Right
-              accordionTopContainerCss="rounded-lg border border-nd_gray-200 bg-white"
-              accordionBottomContainerCss="px-5 pb-5"
-              contentExpandCss=""
-              titleStyle={`${body.lg.semibold} text-nd_gray-700`}
-              gapClass="gap-4"
-            />
+            <AccordionAdapter accordion arrowPosition=AccordionAdapter.Right gapClass="gap-4" />
           </div>
         </div>
         <DesktopRow wrapperClass="mt-8">

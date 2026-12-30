@@ -32,9 +32,6 @@ module AuthorizationAndCaptureSettings = {
           <SwitchAdapter
             isSelected=showSetupFutureUsage
             setIsSelected={val => handleIsSelectedForFuture(val, setShowSetupFutureUsage)}
-            boolCustomClass="rounded-xl mt-5"
-            toggleEnableColor="bg-primary"
-            toggleBorder="border-primary"
           />
         </div>
       </DesktopRow>
@@ -43,8 +40,6 @@ module AuthorizationAndCaptureSettings = {
         <div className="flex justify-between mr-2">
           <FieldRenderer field={selectAuthenticationField(sendAuthType)} labelClass="mr-4" />
           <SwitchAdapter
-            boolCustomClass="rounded-xl mt-5"
-            toggleEnableColor="bg-primary"
             isSelected=sendAuthType
             setIsSelected={val => handleIsSelectedForThreeDs(val, setSendAuthType)}
           />
@@ -101,10 +96,6 @@ let make = (
             renderContentOnTop: None,
           },
         ]}
-        accordionTopContainerCss="!overflow-visible"
-        accordionBottomContainerCss="p-5"
-        contentExpandCss="p-2"
-        titleStyle="font-semibold text-bold text-md hover:!bg-white"
       />
       <ToggleFormSection />
     </div>

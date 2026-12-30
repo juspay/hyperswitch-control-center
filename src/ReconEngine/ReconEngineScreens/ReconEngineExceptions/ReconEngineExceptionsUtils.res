@@ -195,7 +195,6 @@ let bulkActionReasonMultiLineTextInputField = (~label) => {
         ~rows=Some(4),
         ~cols=Some(50),
         ~maxLength=500,
-        ~customClass="!h-28 !rounded-xl",
       ),
       ~isRequired=false,
     )}

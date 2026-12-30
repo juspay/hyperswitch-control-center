@@ -114,10 +114,7 @@ module RenderConnectorInputFields = {
                   ~name=formName,
                   ~description,
                   ~toolTipPosition=Right,
-                  ~customInput=InputFields.textInput(
-                    ~isDisabled=disabled,
-                    ~customStyle="border rounded-xl",
-                  ),
+                  ~customInput=InputFields.textInput(~isDisabled=disabled),
                   ~placeholder=switch getPlaceholder {
                   | Some(fun) => fun(label)
                   | None => `Enter ${label->LogicUtils.snakeToTitle}`
@@ -214,16 +211,7 @@ module CashToCodeSelectBox = {
     })
 
     <div className="w-full">
-      <AccordionAdapter
-        accordion=accordionItems
-        accordionTopContainerCss="mt-4 rounded-lg"
-        accordionBottomContainerCss="p-4"
-        contentExpandCss="px-0 py-0"
-        titleStyle={`${body.sm.semibold} text-nd-gray-600 dark:text-jp-gray-text_darktheme hover:text-jp-gray-800 dark:hover:text-opacity-100`}
-        accordionHeaderTextClass="flex-1"
-        gapClass="space-y-3"
-        arrowPosition=Right
-      />
+      <AccordionAdapter accordion=accordionItems gapClass="space-y-3" arrowPosition=Right />
     </div>
   }
 }
