@@ -5,14 +5,18 @@ open RoutingTypes
 let allColumns: array<historyColType> = [Name, Type, Description, Created, LastUpdated, Status]
 
 let itemToObjMapper = dict => {
+  let getTimestamp = key => {
+    let unixTime = dict->getFloat(key, 0.0)
+    unixTime > 0.0 ? unixTime->DateTimeUtils.unixToISOString : dict->getString(key, "")
+  }
   {
     id: getString(dict, "id", ""),
     name: getString(dict, "name", ""),
     profile_id: getString(dict, "profile_id", ""),
     kind: getString(dict, "kind", ""),
     description: getString(dict, "description", ""),
-    modified_at: getString(dict, "modified_at", ""),
-    created_at: getString(dict, "created_at", ""),
+    modified_at: getTimestamp("modified_at"),
+    created_at: getTimestamp("created_at"),
   }
 }
 
@@ -35,8 +39,8 @@ let getTableCell = activeRoutingIds => {
     | Type =>
       Text(`${historyData.kind->routingTypeMapper->routingTypeName->capitalizeString} Based`)
     | Description => Text(historyData.description)
-    | Created => Text(historyData.created_at)
-    | LastUpdated => Text(historyData.modified_at)
+    | Created => Date(historyData.created_at)
+    | LastUpdated => Date(historyData.modified_at)
     | Status =>
       Label({
         title: activeRoutingIds->Array.includes(historyData.id)

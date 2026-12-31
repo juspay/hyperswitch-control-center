@@ -199,7 +199,7 @@ let constructData = (key, singlestatTimeseriesData: array<refundsSingleStateSeri
       ob.time_series
       ->DateTimeUtils.parseAsFloat
       ->Js.Date.fromFloat
-      ->DateTimeUtils.utcToISTDate
+      ->TimeZoneUtils.shiftToActiveZone
       ->Js.Date.valueOf,
       ob.refund_success_rate,
     ))
@@ -210,7 +210,7 @@ let constructData = (key, singlestatTimeseriesData: array<refundsSingleStateSeri
       ob.time_series
       ->DateTimeUtils.parseAsFloat
       ->Js.Date.fromFloat
-      ->DateTimeUtils.utcToISTDate
+      ->TimeZoneUtils.shiftToActiveZone
       ->Js.Date.valueOf,
       ob.refund_count->Int.toFloat,
     ))
@@ -221,7 +221,7 @@ let constructData = (key, singlestatTimeseriesData: array<refundsSingleStateSeri
       ob.time_series
       ->DateTimeUtils.parseAsFloat
       ->Js.Date.fromFloat
-      ->DateTimeUtils.utcToISTDate
+      ->TimeZoneUtils.shiftToActiveZone
       ->Js.Date.valueOf,
       ob.refund_success_count->Int.toFloat,
     ))
@@ -232,7 +232,7 @@ let constructData = (key, singlestatTimeseriesData: array<refundsSingleStateSeri
       ob.time_series
       ->DateTimeUtils.parseAsFloat
       ->Js.Date.fromFloat
-      ->DateTimeUtils.utcToISTDate
+      ->TimeZoneUtils.shiftToActiveZone
       ->Js.Date.valueOf,
       ob.refund_processed_amount /. 100.00,
     ))

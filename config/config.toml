@@ -81,6 +81,7 @@ dev_alerts=false
 dev_alert_rules=false
 dev_analytics_explorer=false
 dev_launch_sage=false
+dev_timezone_selector=false
 dev_theme=false
 dev_opensearch=false
 dev_advanced_payments_view=false

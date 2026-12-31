@@ -61,9 +61,9 @@ let getMins = (val: float) => {
 }
 let getPredefinedStartAndEndDate = (
   todayDayJsObj: DayJs.dayJs,
-  isoStringToCustomTimeZone: string => TimeZoneHook.dateTimeString,
-  isoStringToCustomTimezoneInFloat: string => TimeZoneHook.dateTimeFloat,
-  customTimezoneToISOString,
+  _isoStringToCustomTimeZone: string => TimeZoneHook.dateTimeString,
+  _isoStringToCustomTimezoneInFloat: string => TimeZoneHook.dateTimeFloat,
+  _customTimezoneToISOString: (string, string, string, string, string, string) => string,
   value: customDateRange,
   disableFutureDates,
   disablePastDates,
@@ -107,22 +107,7 @@ let getPredefinedStartAndEndDate = (
   | Hour(val) => val /. 24.0 +. 1.
   }
 
-  let date =
-    customTimezoneToISOString(
-      String.make(customDate->Js.Date.getFullYear),
-      String.make(customDate->Js.Date.getMonth +. 1.0),
-      String.make(customDate->Js.Date.getDate),
-      String.make(customDate->Js.Date.getHours),
-      String.make(customDate->Js.Date.getMinutes),
-      String.make(customDate->Js.Date.getSeconds),
-    )->Date.fromString
-
-  let todayInitial = date
-  let today =
-    todayInitial
-    ->Date.toISOString
-    ->isoStringToCustomTimezoneInFloat
-    ->TimeZoneHook.dateTimeObjectToDate
+  let today = Date.fromTime(Math.floor(customDate->Date.getTime /. 1000.0) *. 1000.0)
   let msInADay = 24.0 *. 60.0 *. 60.0 *. 1000.0
   let durationSecs: float = (count -. 1.0) *. msInADay
   let dateBeforeDuration = today->Date.getTime->Js.Date.fromFloat
@@ -134,19 +119,20 @@ let getPredefinedStartAndEndDate = (
   let (finalStartDate, finalEndDate) = disableFutureDates
     ? (dateAfterDuration, dateBeforeDuration)
     : (dateBeforeDuration, dateAfterDuration)
-  let startDate = getDateString(finalStartDate->Date.toString, isoStringToCustomTimeZone)
-  let endDate = getDateString(finalEndDate->Date.toString, isoStringToCustomTimeZone)
+  let formatDate = (date, format) => (date->DayJs.getDayJsForJsDate).format(format)
+  let startDate = finalStartDate->formatDate("YYYY-MM-DD")
+  let endDate = finalEndDate->formatDate("YYYY-MM-DD")
 
   let endTime = {
     let eTime = switch value {
-    | Hour(_) => getTimeString(finalEndDate->Date.toString, isoStringToCustomTimeZone)
+    | Hour(_) => finalEndDate->formatDate("HH:mm:00")
     | _ => "23:59:59"
     }
     disableFutureDates && endDate == todayDate ? todayTime : eTime
   }
   let startTime = {
     let sTime = switch value {
-    | Hour(_) => getTimeString(finalStartDate->Date.toString, isoStringToCustomTimeZone)
+    | Hour(_) => finalStartDate->formatDate("HH:mm:00")
     | _ => "00:00:00"
     }
     !disableFutureDates && (value !== Today || disablePastDates) && startDate == todayDate
@@ -355,7 +341,7 @@ let getDiffForPredefined = (
   disableFutureDates,
   disablePastDates,
 ) => {
-  let todayDayJsObj = Date.make()->Date.toString->DayJs.getDayJsForString
+  let todayDayJsObj = TimeZoneUtils.getActiveZonedNow()->DayJs.getDayJsForJsDate
   let todayDate = todayDayJsObj.format("YYYY-MM-DD")
   let todayTime = todayDayJsObj.format("HH:mm:ss")
   let format = "YYYY-MM-DDTHH:mm:00[Z]"

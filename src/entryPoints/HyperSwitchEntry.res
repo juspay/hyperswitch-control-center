@@ -92,6 +92,12 @@ module HyperSwitchEntryComponent = {
         let connectorDisplayList = res->getConnectorDisplayList(~isLiveMode=featureFlags.isLiveMode)
         let connectorCloneAllowList = res->ConnectorCloneConfigUtils.getConnectorCloneAllowList
         setFeatureFlag(_ => featureFlags)
+        TimeZoneUtils.setSelectorEnabled(featureFlags.devTimezoneSelector)
+        setZone(
+          featureFlags.devTimezoneSelector
+            ? TimeZoneUtils.getStoredTimeZone()->TimeZoneUtils.resolveTimeZone
+            : TimeZoneUtils.getBrowserTimeZone(),
+        )
         setConnectorDisplayList(_ => connectorDisplayList)
         setConnectorCloneAllowList(_ => connectorCloneAllowList)
         let _ = configEnv(res) // to set initial env
@@ -108,11 +114,6 @@ module HyperSwitchEntryComponent = {
     React.useEffect(() => {
       let _ = setSessionData(~key="auth_id", ~searchParams=url.search)
       let _ = fetchConfig()->ignore
-      None
-    }, [])
-
-    React.useEffect(() => {
-      TimeZoneUtils.getUserTimeZone()->setZone
       None
     }, [])
 

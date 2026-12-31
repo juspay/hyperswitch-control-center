@@ -144,7 +144,11 @@ let getRolledRange = filterValueJson =>
       selection.preset
       ->rollingPresetMapper
       ->Option.flatMap(rollingPreset => {
-        let (start, end) = rollingPreset->getRollingRange(~now=Date.make())
+        let zone = TimeZoneUtils.getActiveTimeZone()
+        let (start, end) =
+          rollingPreset
+          ->getRollingRange(~now=zone->TimeZoneUtils.getZonedNow)
+          ->TimeZoneUtils.getRangeInZone(zone)
         let (startTime, endTime) = (start->formatDateString, end->formatDateString)
         let hasMoved = !(
           startTime->isSameInstant(currentStart) && endTime->isSameInstant(currentEnd)

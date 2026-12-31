@@ -51,7 +51,7 @@ module GuideCard = {
 module DetailsFields = {
   @react.component
   let make = () => {
-    let today = Date.make()->Date.toISOString->dateFormat("DD MMM YYYY")
+    let today = Date.make()->Date.toISOString->TimeZoneUtils.formatInActiveZone("DD MMM YYYY")
     let nameField = FormRenderer.makeFieldInfo(
       ~label="Configuration Name",
       ~name="name",

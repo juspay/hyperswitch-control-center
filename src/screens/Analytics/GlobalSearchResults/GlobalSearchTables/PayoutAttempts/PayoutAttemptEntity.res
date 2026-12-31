@@ -211,7 +211,7 @@ let getCell = (payoutAttemptObj, colType): Table.cell => {
   | BusinessLabel => Text(payoutAttemptObj.business_label)
   | AdditionalPayoutMethodData => Text("N/A")
   | CreatedAt => Date(payoutAttemptObj.created_at)
-  | LastModifiedAt => Text(payoutAttemptObj.last_modified_at)
+  | LastModifiedAt => Date(payoutAttemptObj.last_modified_at)
   }
 }
 

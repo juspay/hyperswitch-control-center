@@ -18,7 +18,7 @@ let make = (
   let {globalUIConfig: {border: {borderColor}}} = React.useContext(ThemeProvider.themeContext)
   let logType = dataDict->getLogType
   let startTime = {
-    let endMs = dataDict->getString("created_at", "")->Date.fromString->Date.getTime
+    let endMs = dataDict->getString("created_at", "")->TimeZoneUtils.parseDate->Date.getTime
     let latencyMs = dataDict->getFloat("latency", 0.0)
     (endMs -. latencyMs)->Date.fromTime->Date.toISOString
   }

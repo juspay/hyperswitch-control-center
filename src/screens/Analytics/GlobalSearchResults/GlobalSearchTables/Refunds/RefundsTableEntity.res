@@ -326,7 +326,7 @@ let itemToCSVMapping = (obj: refundsObject): JSON.t => {
   allColumns
   ->Array.reduce(Dict.make(), (dict, col) => {
     let key = col->colMapper
-    let value = obj->getCell(col)->TableUtils.getTableCellValue
+    let value = obj->getCell(col)->TableUtils.getCsvCellValue
     dict->Dict.set(key, value->JSON.Encode.string)
     dict
   })

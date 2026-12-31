@@ -479,6 +479,7 @@ module MetricTimeRangePicker = {
     }
 
     <DateRangePickerBinding
+      timezone={TimeZoneUtils.getActiveTimeZone()}
       value={startDate: startTime->Date.fromTime, endDate: Some(endTime->Date.fromTime)}
       onChange
       showDateTimePicker=true

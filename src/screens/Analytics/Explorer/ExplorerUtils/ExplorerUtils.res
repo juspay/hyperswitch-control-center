@@ -192,8 +192,8 @@ let getImpactClasses = (impact: changeImpact) =>
   }
 
 let periodLabel = (startTime, endTime) => {
-  let first = startTime->DayJs.getDayJsForString
-  let last = (endTime->DayJs.getDayJsForString).subtract(1, "millisecond")
+  let first = startTime->TimeZoneUtils.toActiveZoneDayJs
+  let last = (endTime->TimeZoneUtils.toActiveZoneDayJs).subtract(1, "millisecond")
   if first.format("YYYY-MM-DD") == last.format("YYYY-MM-DD") {
     first.format("MMM D")
   } else if first.format("YYYY-MM") == last.format("YYYY-MM") {

@@ -200,6 +200,7 @@ let make = () => {
 
   <>
     <PageUtils.PageHeading title="Webhooks" subTitle="" />
+    <TimeZoneBanner customStyle="mb-4" />
     <div className="-mb-6"> {filtersUI} </div>
     <PageLoaderWrapper screenState customUI>
       <LoadedTable

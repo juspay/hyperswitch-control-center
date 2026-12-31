@@ -718,6 +718,7 @@ let make = (
           </div>
         </div>
         <HSAnalyticsUtils.PlatformAggregatedDataBanner />
+        <TimeZoneBanner customStyle="mt-2" />
         <div className="mt-2 -ml-1"> topFilterUi </div>
         <div>
           <div className="mt-5">

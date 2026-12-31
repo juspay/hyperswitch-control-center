@@ -157,7 +157,7 @@ module Base = {
     let dropdownPosition = isFilterSection && !isMobileView && isCustomSelected ? "right-0" : ""
 
     let todayDayJsObj = React.useMemo(() => {
-      Date.make()->Date.toString->DayJs.getDayJsForString
+      TimeZoneUtils.getActiveZonedNow()->DayJs.getDayJsForJsDate
     }, [isDropdownExpanded])
 
     let currentTime = todayDayJsObj.format("HH:mm")

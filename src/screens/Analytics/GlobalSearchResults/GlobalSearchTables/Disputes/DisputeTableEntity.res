@@ -232,7 +232,7 @@ let getCell = (disputeObj: disputesObject, colType): Table.cell => {
   | ConnectorReasonCode => Text(disputeObj.connector_reason_code->Int.toString)
   | ChallengeRequiredBy => Date(disputeObj.challenge_required_by->unixToISOString)
   | ConnectorCreatedAt => Date(disputeObj.connector_created_at->unixToISOString)
-  | ConnectorUpdatedAt => Text(disputeObj.connector_updated_at->Int.toString)
+  | ConnectorUpdatedAt => Date(disputeObj.connector_updated_at->Int.toFloat->unixToISOString)
   | CreatedAt => Date(disputeObj.created_at->unixToISOString)
   | ModifiedAt => Date(disputeObj.modified_at->unixToISOString)
   | Connector => Text(disputeObj.connector)
@@ -310,7 +310,7 @@ let itemToCSVMapping = (obj: disputesObject): JSON.t => {
   allColumns
   ->Array.reduce(Dict.make(), (dict, col) => {
     let key = col->colMapper
-    let value = obj->getCell(col)->TableUtils.getTableCellValue
+    let value = obj->getCell(col)->TableUtils.getCsvCellValue
     dict->Dict.set(key, value->JSON.Encode.string)
     dict
   })

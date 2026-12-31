@@ -103,6 +103,7 @@ let make = () => {
           <GenerateReport entityName={V1(PAYOUT_REPORT)} />
         </RenderIf>
       </div>
+      <TimeZoneBanner customStyle="mt-4" />
       <RenderIf condition={transactionView}>
         <TransactionView
           entity=TransactionViewTypes.Payouts

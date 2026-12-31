@@ -1,7 +1,6 @@
-open UserTimeZoneTypes
 let defaultSetter = _ => ()
 
-let userTimeContext = React.createContext((IST, defaultSetter))
+let userTimeContext = React.createContext((TimeZoneUtils.getActiveTimeZone(), defaultSetter))
 
 module TimeZone = {
   let make = React.Context.provider(userTimeContext)
@@ -9,8 +8,9 @@ module TimeZone = {
 
 @react.component
 let make = (~children) => {
-  let (zone, setZoneBase) = React.useState(_ => UserTimeZoneTypes.IST)
+  let (zone, setZoneBase) = React.useState(_ => TimeZoneUtils.getActiveTimeZone())
   let setZone = React.useCallback(value => {
+    TimeZoneUtils.setActiveTimeZone(value)
     setZoneBase(_ => value)
   }, [setZoneBase])
 

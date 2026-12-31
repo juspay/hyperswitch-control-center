@@ -221,6 +221,7 @@ module NewTableCell: {
 }
 type rowType = Filter | Row
 let getTableCellValue: cell => string
+let getCsvCellValue: cell => string
 module SortIcons: {
   @react.component
   let make: (~order: sortOrder, ~size: int) => React.element

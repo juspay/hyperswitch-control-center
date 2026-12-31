@@ -48,6 +48,7 @@ let make = () => {
       </Portal>
     </div>
     <PlatformAggregatedDataBanner />
+    <TimeZoneBanner />
     <Explorer />
   </div>
 }

@@ -27,16 +27,12 @@ module BlendDatePicker = {
       })
 
     let handleChange = React.useCallback((range: DateRangePickerBinding.dateRange) => {
-      let date = range.startDate
-      let year = date->getFullYear->Int.toString
-      let month = (date->getMonth + 1)->Int.toString
-      let day = date->getDate->Int.toString
+      let date = range.startDate->TimeZoneUtils.getZonedParts(TimeZoneUtils.getActiveTimeZone())
+      let year = date.year->Int.toString
+      let month = date.month->Int.toString
+      let day = date.date->Int.toString
       let (hours, minutes, seconds) = showTime
-        ? (
-            date->getHours->Int.toString,
-            date->getMinutes->Int.toString,
-            date->getSeconds->Int.toString,
-          )
+        ? (date.hour->Int.toString, date.minute->Int.toString, date.second->Int.toString)
         : (currentDateHourFormat, currentDateMinuteFormat, currentDateSecondsFormat)
       let isoString = customTimezoneToISOString(year, month, day, hours, minutes, seconds)
       input.onChange(isoString->formattedISOString(format)->Identity.stringToFormReactEvent)
@@ -51,6 +47,7 @@ module BlendDatePicker = {
     ))
 
     <DateRangePickerBinding
+      timezone={TimeZoneUtils.getActiveTimeZone()}
       value=?blendValue
       onChange=handleChange
       isDisabled

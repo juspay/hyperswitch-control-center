@@ -358,6 +358,7 @@ let make = (~previewOnly=false) => {
           </RenderIf>
         </div>
       </div>
+      <TimeZoneBanner />
       <RenderIf condition={transactionView}>
         <TransactionView
           entity=TransactionViewTypes.Orders

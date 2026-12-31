@@ -113,6 +113,7 @@ let make = () => {
           </RenderIf>
         </div>
       </div>
+      <TimeZoneBanner customStyle="mt-4" />
       <RenderIf condition={transactionView}>
         <TransactionView
           entity=TransactionViewTypes.Refunds allStatuses=transactionViewStatuses hasSearchText

@@ -46,6 +46,7 @@ module TableRow = {
   ) => {
     open LogicUtils
     let customTimezoneToISOString = TimeZoneHook.useCustomTimeZoneToIsoString()
+    let zone = TimeZoneHook.useTimeZone()
     let highlight = cellHighlighter
 
     {
@@ -65,15 +66,7 @@ module TableRow = {
                   "00",
                   "00",
                 )->Date.fromString
-              let dateToday = Date.make()
-              let todayInitial = Js.Date.setHoursMSMs(
-                dateToday,
-                ~hours=0.0,
-                ~minutes=0.0,
-                ~seconds=0.0,
-                ~milliseconds=0.0,
-                (),
-              )
+              let todayInitial = zone->TimeZoneUtils.getZonedTodayStart->Date.getTime
               let isInCustomDisable = if customDisabledFutureDays > 0.0 {
                 date->Date.getTime -. todayInitial <=
                   customDisabledFutureDays *. 24.0 *. 3600.0 *. 1000.0
@@ -109,17 +102,14 @@ module TableRow = {
                 switch !isClickDisabled {
                 | true =>
                   switch onDateClick {
-                  | Some(fn) =>
-                    fn((Date.toISOString(date)->DayJs.getDayJsForString).format("YYYY-MM-DD"))
+                  | Some(fn) => fn(date->TimeZoneUtils.formatInZone(zone, "YYYY-MM-DD"))
 
                   | None => ()
                   }
                 | false => ()
                 }
               }
-              let hSelf = highlight(
-                (Date.toString(date)->DayJs.getDayJsForString).format("YYYY-MM-DD"),
-              )
+              let hSelf = highlight(date->TimeZoneUtils.formatInZone(zone, "YYYY-MM-DD"))
 
               let dayClass = if (
                 (isFutureDate && disableFutureDates) ||
@@ -142,7 +132,7 @@ module TableRow = {
                 )
                 datevalue
               }
-              let today = (Date.make()->Date.toString->DayJs.getDayJsForString).format("YYYY-MM-DD")
+              let today = Date.make()->TimeZoneUtils.formatInZone(zone, "YYYY-MM-DD")
 
               let renderingDate = (
                 getDate([Float.toString(year), Float.toString(month +. 1.0), obj])
@@ -282,7 +272,7 @@ module TableRow = {
                 )
               }
               let handleHover = () => {
-                let date = (Date.toString(date)->DayJs.getDayJsForString).format("YYYY-MM-DD")
+                let date = date->TimeZoneUtils.formatInZone(zone, "YYYY-MM-DD")
                 let parsedDate = getDate(String.split(date, "-"))
                 setHoverdDate(_ => parsedDate->Date.toString)
                 switch setShowMsg {

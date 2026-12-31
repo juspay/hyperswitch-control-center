@@ -77,120 +77,81 @@ let formattedISOString = (dateTimeIsoString: string, format: string) => {
   formattedDateTimeFloat(dateTimeObject, format)
 }
 
-let en_USStringToDateTimeObject = dateTimeIsoString => {
-  let tempTimeDateString = dateTimeIsoString->String.replace(",", "")
-
-  let tempTimeDate =
-    tempTimeDateString->Js.String2.splitByRe(%re("/\s/"))->Array.map(val => val->Option.getOr(""))
-
-  let time = tempTimeDate[1]
-  let date = tempTimeDate[0]
-  let dateComponents = date->Option.getOr("")->String.split("/")
-  let timeComponents = time->Option.getOr("")->String.split(":")
-  let tempHour = switch Float.fromString(timeComponents[0]->Option.getOr("")) {
-  | Some(a) => a
-  | _ => 0.0
-  }
-  let fullTempHour =
-    tempTimeDate[2]->Option.getOr("") === "AM"
-      ? tempHour === 12.0 ? 0.0 : tempHour
-      : tempHour < 12.0
-      ? tempHour +. 12.0
-      : tempHour
-  let hourInString = Float.toString(fullTempHour)
-  let dateTimeObject: dateTimeString = {
-    year: formatter(dateComponents[2]->Option.getOr("")),
-    month: formatter(dateComponents[0]->Option.getOr("")),
-    date: formatter(dateComponents[1]->Option.getOr("")),
-    hour: formatter(hourInString),
-    minute: formatter(timeComponents[1]->Option.getOr("")),
-    second: formatter(timeComponents[2]->Option.getOr("")),
-  }
-  dateTimeObject
+let zonedPartsToDateTimeString = (parts: TimeZoneUtils.zonedParts): dateTimeString => {
+  year: parts.year->Int.toString,
+  month: parts.month->Int.toString->formatter,
+  date: parts.date->Int.toString->formatter,
+  hour: parts.hour->Int.toString->formatter,
+  minute: parts.minute->Int.toString->formatter,
+  second: parts.second->Int.toString->formatter,
 }
 
-type timeZoneObject = {timeZone: string}
-@send external toLocaleString: (Date.t, string, timeZoneObject) => string = "toLocaleString"
-let convertTimeZone = (date, timezoneString) => {
-  let localTimeString = Date.fromString(date)
-  localTimeString
-  ->toLocaleString("en-US", {timeZone: timezoneString})
-  ->String.replaceRegExp(%re("/\s/g"), " ")
+let isoStringToZonedParts = (isoString, zone) => {
+  let date = isoString->TimeZoneUtils.parseDate
+  date->TimeZoneUtils.isValidDate
+    ? date->TimeZoneUtils.getZonedParts(zone)
+    : ({year: 0, month: 0, date: 0, hour: 0, minute: 0, second: 0}: TimeZoneUtils.zonedParts)
+}
+
+let useTimeZone = () => {
+  let (zone, _setZone) = React.useContext(UserTimeZoneProvider.userTimeContext)
+  zone
 }
 
 let useCustomTimeZoneToIsoString = () => {
-  let (zone, _setZone) = React.useContext(UserTimeZoneProvider.userTimeContext)
+  let zone = useTimeZone()
 
-  let customTimezoneToISOString = React.useCallback((year, month, day, hours, minutes, seconds) => {
-    let selectedTimeZoneData = TimeZoneData.getTimeZoneData(zone)
-    let timeZoneData = selectedTimeZoneData
-    let timezone = timeZoneData.offset
-
-    let monthString = String.length(month) == 1 ? `0${month}` : month
-    let dayString = String.length(day) == 1 ? `0${day}` : day
-    let hoursString = formatter(hours)
-    let minutesString = formatter(minutes)
-
-    let secondsString = formatter(seconds)
-
-    let fullTimeManagedString =
-      year ++
-      "-" ++
-      monthString ++
-      "-" ++
-      dayString ++
-      "T" ++
-      hoursString ++
-      ":" ++
-      minutesString ++
-      ":" ++
-      secondsString ++
-      timezone
-    let newFormedDate = Date.fromString(fullTimeManagedString)
-    let isoFormattedDate = Date.toISOString(newFormedDate)
-    isoFormattedDate
+  React.useCallback((year, month, day, hours, minutes, seconds) => {
+    let toInt = (value, ~default) =>
+      value->LogicUtils.isEmptyString ? default : value->Int.fromString
+    switch (
+      year->toInt(~default=None),
+      month->toInt(~default=None),
+      day->toInt(~default=None),
+      hours->toInt(~default=Some(0)),
+      minutes->toInt(~default=Some(0)),
+      seconds->toInt(~default=Some(0)),
+    ) {
+    | (Some(year), Some(month), Some(date), Some(hour), Some(minute), Some(second)) =>
+      TimeZoneUtils.makeDateInZone(
+        ~year,
+        ~month,
+        ~date,
+        ~hour,
+        ~minute,
+        ~second,
+        zone,
+      )->Date.toISOString
+    | _ => Js.Exn.raiseRangeError("Invalid time value")
+    }
   }, [zone])
-  customTimezoneToISOString
 }
 
 let useIsoStringToCustomTimeZone = () => {
-  let (zone, _setZone) = React.useContext(UserTimeZoneProvider.userTimeContext)
+  let zone = useTimeZone()
 
-  let isoStringToCustomTimezone = React.useCallback(isoString => {
-    let selectedTimeZoneData = TimeZoneData.getTimeZoneData(zone)
-    let selectedTimeZoneAlias = selectedTimeZoneData.region
-    let timezoneConvertedString = convertTimeZone(isoString, selectedTimeZoneAlias)
-    let customDateTime: dateTimeString = en_USStringToDateTimeObject(timezoneConvertedString)
-    customDateTime
-  }, [zone])
-  isoStringToCustomTimezone
+  React.useCallback(
+    isoString => isoString->isoStringToZonedParts(zone)->zonedPartsToDateTimeString,
+    [zone],
+  )
 }
 
 let useIsoStringToCustomTimeZoneInFloat = () => {
-  let (zone, _setZone) = React.useContext(UserTimeZoneProvider.userTimeContext)
+  let zone = useTimeZone()
 
-  let isoStringToCustomTimezoneInFloat = React.useCallback(isoString => {
-    let selectedTimeZoneData = TimeZoneData.getTimeZoneData(zone)
-    let selectedTimeZoneAlias = selectedTimeZoneData.region
-    let timezoneConvertedString = convertTimeZone(isoString, selectedTimeZoneAlias)
-    let customDateTimeString: dateTimeString = en_USStringToDateTimeObject(timezoneConvertedString)
-    let customDateTime = dateTimeStringToDateTimeFloat(customDateTimeString)
-    customDateTime
-  }, [zone])
-  isoStringToCustomTimezoneInFloat
+  React.useCallback(isoString =>
+    isoString
+    ->isoStringToZonedParts(zone)
+    ->zonedPartsToDateTimeString
+    ->dateTimeStringToDateTimeFloat
+  , [zone])
 }
 
 let useGetTimeInCustomTimeZone = () => {
-  let (zone, _setZone) = React.useContext(UserTimeZoneProvider.userTimeContext)
+  let zone = useTimeZone()
 
   React.useCallback((format, ~includeTimeZone=false) => {
-    let nowIso = Js.Date.make()->Js.Date.toISOString
-    let selectedTimeZoneData = TimeZoneData.getTimeZoneData(zone)
-    let selectedTimeZoneAlias = selectedTimeZoneData.region
-    let selectedTimeZoneTitle = selectedTimeZoneData.title
-    let timezoneConvertedString = convertTimeZone(nowIso, selectedTimeZoneAlias)
-    let customDateTimeString: dateTimeString = en_USStringToDateTimeObject(timezoneConvertedString)
-    let formattedDate = formattedDateTimeString(customDateTimeString, format)
-    includeTimeZone ? `${formattedDate} ${selectedTimeZoneTitle}` : formattedDate
+    let formattedDate = (zone->TimeZoneUtils.getZonedNow->DayJs.getDayJsForJsDate).format(format)
+    includeTimeZone ? `${formattedDate} ${zone->TimeZoneUtils.getShortLabel}` : formattedDate
   }, [zone])
 }

@@ -272,7 +272,7 @@ let getCell = (paymentObj, colType): Table.cell => {
   | BusinessLabel => Text(paymentObj.business_label)
   | AttemptCount => Text(paymentObj.attempt_count->Int.toString)
   | SignFlag => Text(paymentObj.sign_flag->Int.toString)
-  | Timestamp => Text(paymentObj.timestamp)
+  | Timestamp => Date(paymentObj.timestamp)
   | ProfileId => Text(paymentObj.profile_id)
   | OrganizationId => Text(paymentObj.organization_id)
   | Metadata => Text(paymentObj.metadata->JSON.stringify)
@@ -351,7 +351,7 @@ let itemToCSVMapping = (obj: paymentIntentObject): JSON.t => {
   allColumns
   ->Array.reduce(Dict.make(), (dict, col) => {
     let key = col->colMapper
-    let value = obj->getCell(col)->TableUtils.getTableCellValue
+    let value = obj->getCell(col)->TableUtils.getCsvCellValue
     dict->Dict.set(key, value->JSON.Encode.string)
     dict
   })

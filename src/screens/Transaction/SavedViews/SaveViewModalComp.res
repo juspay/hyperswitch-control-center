@@ -204,7 +204,7 @@ let make = (
     let end = mergedFilters->getString(endTimeFilterKey(version), "")
     let format = isoStr =>
       if isoStr->isNonEmptyString {
-        (isoStr->DayJs.getDayJsForString).format("MMM D, YYYY HH:mm")
+        (isoStr->TimeZoneUtils.toActiveZoneDayJs).format("MMM D, YYYY HH:mm")
       } else {
         ""
       }
