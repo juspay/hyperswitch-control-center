@@ -59,4 +59,5 @@ external make: (
   ~allowSingleDateSelection: bool=?,
   ~showPresets: bool=?,
   ~formatConfig: dateFormatConfig=?,
+  ~timezone: string=?,
 ) => React.element = "DateRangePicker"

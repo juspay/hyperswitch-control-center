@@ -550,13 +550,9 @@ let generateTablePayload = (
 
 let singlestatDeltaTooltipFormat = (value: float, timeRanges: timeRanges) => (statType: string) => {
   let timeText = if timeRanges.fromTime->isNonEmptyString && timeRanges.toTime->isNonEmptyString {
-    `${"\n"} ${timeRanges.fromTime
-      ->Date.fromString
-      ->DateTimeUtils.utcToIST
-      ->TimeZoneHook.formattedISOString("YYYY-MM-DD HH:mm:ss")}- ${"\n"} ${timeRanges.toTime
-      ->Date.fromString
-      ->DateTimeUtils.utcToIST
-      ->TimeZoneHook.formattedISOString("YYYY-MM-DD HH:mm:ss")}`
+    `${"\n"} ${timeRanges.fromTime->TimeZoneUtils.formatInActiveZone(
+        "YYYY-MM-DD HH:mm:ss",
+      )}- ${"\n"} ${timeRanges.toTime->TimeZoneUtils.formatInActiveZone("YYYY-MM-DD HH:mm:ss")}`
   } else {
     ""
   }

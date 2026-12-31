@@ -8,7 +8,9 @@ let makeCustomPreset = (~id, ~label, ~getRange: (~now: Date.t) => (Date.t, Date.
     id,
     label,
     getDateRange: () => {
-      let (startDate, endDate) = getRange(~now=Date.make())
+      let zone = TimeZoneUtils.getActiveTimeZone()
+      let (startDate, endDate) =
+        getRange(~now=zone->TimeZoneUtils.getZonedNow)->TimeZoneUtils.getRangeInZone(zone)
       {startDate, endDate: Some(endDate)}
     },
   })
@@ -166,6 +168,7 @@ module BlendDateRangePicker = {
     let formatConfig = showTime ? None : Some({DateRangePickerBinding.includeTime: false})
 
     <DateRangePickerBinding
+      timezone={TimeZoneUtils.getActiveTimeZone()}
       value=?blendValue
       onChange=handleChange
       showDateTimePicker=showTime

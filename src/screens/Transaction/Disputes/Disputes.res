@@ -145,7 +145,8 @@ let make = () => {
   <div>
     <div className="flex justify-between items-center">
       <PageUtils.PageHeading title="Disputes" subTitle="View and manage all disputes" />
-      <div className="flex gap-4">
+      <div className="flex gap-4 items-center">
+        <TimeZoneSelector />
         <Portal to="DisputesOMPView">
           <OMPSwitchHelper.OMPViews
             views={OMPSwitchUtils.transactionViewList(~checkUserEntity)}

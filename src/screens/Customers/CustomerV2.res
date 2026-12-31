@@ -136,7 +136,10 @@ let make = () => {
   }, (filterValueJson, offset, searchText))
 
   <div>
-    <PageUtils.PageHeading title="Customers" subTitle="View all customers" />
+    <div className="flex items-center justify-between">
+      <PageUtils.PageHeading title="Customers" subTitle="View all customers" />
+      <TimeZoneSelector />
+    </div>
     <div className="flex-1">
       <Filter
         customLeftView={<SearchBarFilter

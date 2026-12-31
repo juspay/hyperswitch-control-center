@@ -484,6 +484,9 @@ module DateCell = {
       | _ => `${dateStr} - unable to parse`
       }
     }
+    let timestampDate = timestamp->TimeZoneUtils.parseDate
+    let isValidTimestamp = timestampDate->TimeZoneUtils.isValidDate
+    let getFormattedDate = dateStr => isValidTimestamp ? dateStr->getFormattedDate : dateStr
 
     let fontType = switch textStyle {
     | Some(font) => font
@@ -491,9 +494,10 @@ module DateCell = {
     }
 
     let fontStyle = "font-inter-style"
-    let (zone, _setZone) = React.useContext(UserTimeZoneProvider.userTimeContext)
-    let selectedTimeZoneData = TimeZoneData.getTimeZoneData(zone)
-    let selectedTimeZoneAlias = selectedTimeZoneData.title
+    let zone = TimeZoneHook.useTimeZone()
+    let selectedTimeZoneAlias = isValidTimestamp
+      ? ` ${zone->TimeZoneUtils.getShortLabel(~date=timestampDate)}`
+      : ""
     let textAlignClass = textAlign->getTextAlignmentClass
 
     let wrapperClass = isCard
@@ -506,7 +510,7 @@ module DateCell = {
           ? React.string(timestamp->getFormattedDate->String.slice(~start=0, ~end=12))
           : hideTimeZone
           ? React.string(`${timestamp->getFormattedDate}`)
-          : React.string(`${timestamp->getFormattedDate} ${selectedTimeZoneAlias}`)}
+          : React.string(`${timestamp->getFormattedDate}${selectedTimeZoneAlias}`)}
       </div>
     </AddDataAttributes>
   }
@@ -799,6 +803,12 @@ let getTableCellValue = cell => {
   | _ => ""
   }
 }
+
+let getCsvCellValue = cell =>
+  switch cell {
+  | Date(x) => x->TimeZoneUtils.formatForExport
+  | _ => getTableCellValue(cell)
+  }
 
 module SortIcons = {
   @react.component

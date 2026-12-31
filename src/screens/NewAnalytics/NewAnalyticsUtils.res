@@ -145,9 +145,9 @@ let fillForMissingTimeRange = (
   ~endDate,
   ~granularity,
 ) => {
-  let startingPoint = startDate->DayJs.getDayJsForString
+  let startingPoint = startDate->TimeZoneUtils.toActiveZoneDayJs
   let startingPoint = startingPoint.format("YYYY-MM-DD HH:00:00")->DayJs.getDayJsForString
-  let endingPoint = endDate->DayJs.getDayJsForString
+  let endingPoint = endDate->TimeZoneUtils.toActiveZoneDayJs
   let gap = "minute"
   let divider = granularity->getGranularityGap
   let limit =

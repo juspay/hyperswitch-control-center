@@ -4,7 +4,7 @@ open LogTypes
 let sortByStartTime = (log1, log2) => {
   let getStartMs = log => {
     let dict = log->getDictFromJsonObject
-    let endMs = dict->getString("created_at", "")->Date.fromString->Date.getTime
+    let endMs = dict->getString("created_at", "")->TimeZoneUtils.parseDate->Date.getTime
     let latencyMs = dict->getFloat("latency", 0.0)
     endMs -. latencyMs
   }

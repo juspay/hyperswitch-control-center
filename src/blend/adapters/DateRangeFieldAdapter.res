@@ -65,6 +65,7 @@ module BlendDateRangeField = {
     let formatConfig = showTime ? None : Some({DateRangePickerBinding.includeTime: false})
 
     <DateRangePickerBinding
+      timezone={TimeZoneUtils.getActiveTimeZone()}
       value=?blendValue
       onChange=handleChange
       onPresetSelection=handlePresetSelection

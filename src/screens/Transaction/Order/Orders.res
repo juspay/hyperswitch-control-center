@@ -342,20 +342,25 @@ let make = (~previewOnly=false) => {
       className={`flex flex-col gap-4 md:gap-6 mx-auto h-full ${widthClass} ${heightClass} min-h-50-vh`}>
       <div className="flex flex-wrap justify-between gap-3 items-start">
         <PageUtils.PageHeading title="Payment Operations" subTitle="" customTitleStyle />
-        <div
-          className="flex flex-nowrap justify-end gap-2 items-center whitespace-nowrap overflow-x-auto no-scrollbar pr-px">
-          <RenderIf condition={isAdvancedViewEnabled}>
-            <div className="shrink-0">
-              <OrderListSourceControls.SourceTabs
-                source setSource=handleSourceChange advancedEnabled=isAdvancedViewEnabled
-              />
-            </div>
-          </RenderIf>
-          <RenderIf condition=showGenerateReportAction>
-            <div className="shrink-0">
-              <GenerateReport entityName={V1(PAYMENT_REPORT)} disableReport=disableGenerateReport />
-            </div>
-          </RenderIf>
+        <div className="flex items-center gap-2 min-w-0">
+          <TimeZoneSelector />
+          <div
+            className="flex flex-nowrap justify-end gap-2 items-center whitespace-nowrap overflow-x-auto no-scrollbar pr-px">
+            <RenderIf condition={isAdvancedViewEnabled}>
+              <div className="shrink-0">
+                <OrderListSourceControls.SourceTabs
+                  source setSource=handleSourceChange advancedEnabled=isAdvancedViewEnabled
+                />
+              </div>
+            </RenderIf>
+            <RenderIf condition=showGenerateReportAction>
+              <div className="shrink-0">
+                <GenerateReport
+                  entityName={V1(PAYMENT_REPORT)} disableReport=disableGenerateReport
+                />
+              </div>
+            </RenderIf>
+          </div>
         </div>
       </div>
       <RenderIf condition={transactionView}>

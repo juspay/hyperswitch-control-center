@@ -29,16 +29,18 @@ let getDateFilteredObject = (~range=last7DaysRange) => {
       Math.ceil(currentDate->Date.getTime /. 1000.0) *. 1000.0,
     )->DateRangePresetUtils.formatDateString
 
+  let zone = TimeZoneUtils.getActiveTimeZone()
+  let {year, month, date} = currentDate->TimeZoneUtils.getZonedParts(zone)
   let start_time =
-    Js.Date.makeWithYMD(
-      ~year=currentDate->Js.Date.getFullYear,
-      ~month=currentDate->Js.Date.getMonth,
-      ~date=currentDate->Js.Date.getDate,
-      (),
-    )
-    ->Js.Date.setDate((currentDate->Js.Date.getDate->Float.toInt - range)->Int.toFloat)
-    ->Js.Date.fromFloat
-    ->DateRangePresetUtils.formatDateString
+    TimeZoneUtils.makeDateInZone(
+      ~year,
+      ~month,
+      ~date=date - range,
+      ~hour=0,
+      ~minute=0,
+      ~second=0,
+      zone,
+    )->DateRangePresetUtils.formatDateString
 
   {
     start_time,

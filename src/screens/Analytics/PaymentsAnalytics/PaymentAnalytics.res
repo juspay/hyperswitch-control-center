@@ -249,6 +249,7 @@ let make = () => {
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between ">
         <PageUtils.PageHeading title />
+        <TimeZoneSelector />
         <Portal to="PaymentAnalyticsOMPView">
           <OMPSwitchHelper.OMPViews
             views={OMPSwitchUtils.analyticsViewList(~checkUserEntity, ~isCurrentMerchantPlatform)}

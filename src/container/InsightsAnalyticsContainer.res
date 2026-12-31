@@ -123,7 +123,10 @@ let make = () => {
   <PageLoaderWrapper key={(analyticsEntity :> string)} screenState>
     <div>
       <InsightsHelper.SampleDataBanner applySampleDateFilters />
-      <PageUtils.PageHeading customHeadingStyle="mt-4" title="Insights" />
+      <div className="flex items-center justify-between">
+        <PageUtils.PageHeading customHeadingStyle="mt-4" title="Insights" />
+        <TimeZoneSelector customStyle="mt-4" />
+      </div>
       <HSAnalyticsUtils.PlatformAggregatedDataBanner />
       <div className="-ml-1 top-0 z-20 p-1 bg-hyperswitch_background/70 py-1 rounded-lg my-2">
         <DynamicFilter

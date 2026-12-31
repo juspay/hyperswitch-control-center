@@ -24,20 +24,23 @@ let make = () => {
         title="Explorer"
         subTitle="Measure performance, segment results and filter data to understand what drives each metric."
       />
-      <DynamicFilter
-        title="Explorer"
-        initialFilters=[]
-        options=[]
-        popupFilterFields=[]
-        initialFixedFilters={initialFixedFilterFields(JSON.Encode.null)}
-        defaultFilterKeys=[startTimeFilterKey, endTimeFilterKey]
-        tabNames=[]
-        updateUrlWith=updateExistingKeys
-        filterFieldsPortalName
-        showCustomFilter=false
-        filtersDisplayOption=false
-        refreshFilters=false
-      />
+      <div className="flex items-center gap-2">
+        <TimeZoneSelector customStyle="mt-2" />
+        <DynamicFilter
+          title="Explorer"
+          initialFilters=[]
+          options=[]
+          popupFilterFields=[]
+          initialFixedFilters={initialFixedFilterFields(JSON.Encode.null)}
+          defaultFilterKeys=[startTimeFilterKey, endTimeFilterKey]
+          tabNames=[]
+          updateUrlWith=updateExistingKeys
+          filterFieldsPortalName
+          showCustomFilter=false
+          filtersDisplayOption=false
+          refreshFilters=false
+        />
+      </div>
       <Portal to="ExplorerOMPView">
         <OMPSwitchHelper.OMPViews
           views={OMPSwitchUtils.analyticsViewList(~checkUserEntity, ~isCurrentMerchantPlatform)}

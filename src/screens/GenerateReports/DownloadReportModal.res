@@ -25,6 +25,12 @@ let make = (~reportModal, ~setReportModal, ~entityName) => {
   let (_, getNameForId) = OMPSwitchHooks.useOMPData()
   let defaultDate = getDateFilteredObject(~range=last30DaysRange)
   let {filterValueJson} = FilterContext.filterContext->React.useContext
+  let {devTimezoneSelector} = HyperswitchAtom.featureFlagAtom->Recoil.useRecoilValueFromAtom
+  let zone = TimeZoneHook.useTimeZone()
+  let rowLimitNote = "Each generated report is limited to 50,000 rows. Narrow the date range if needed."
+  let reportNote = devTimezoneSelector
+    ? `${rowLimitNote} The date range uses ${zone->TimeZoneUtils.getShortLabel}; timestamps in the report are in UTC.`
+    : rowLimitNote
 
   let report_type = switch entityName {
   | V2(REVENUE_RECOVERY_REPORT) => Some("revenue_recovery")
@@ -96,7 +102,7 @@ let make = (~reportModal, ~setReportModal, ~entityName) => {
           slot={{
             slot: <Icon name="nd-toast-info" size=20 className="text-nd_primary_blue-450" />,
           }}
-          description="Each generated report is limited to 50,000 rows. Narrow the date range if needed."
+          description=reportNote
         />
       </div>
       <FormRenderer.FieldRenderer

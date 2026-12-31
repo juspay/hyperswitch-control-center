@@ -4,7 +4,7 @@ let useConstructQueryOnBasisOfOpt = () => {
   let customTimezoneToISOString = TimeZoneHook.useCustomTimeZoneToIsoString()
   let isoStringToCustomTimeZone = TimeZoneHook.useIsoStringToCustomTimeZone()
   let isoStringToCustomTimezoneInFloat = TimeZoneHook.useIsoStringToCustomTimeZoneInFloat()
-  let todayDayJsObj = Date.make()->Date.toString->getDayJsForString
+  let todayDayJsObj = TimeZoneUtils.getActiveZonedNow()->DayJs.getDayJsForJsDate
 
   let todayDate = todayDayJsObj.format("YYYY-MM-DD")
   let todayTime = todayDayJsObj.format("HH:mm:ss")
