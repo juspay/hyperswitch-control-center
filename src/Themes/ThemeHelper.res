@@ -130,11 +130,7 @@ let merchantField = (~getNameForId, ~merchantList, ~merchantId, ~onMerchantSelec
     ~placeholder as _,
   ) =>
     InputFields.selectInput(
-      ~options=UserUtils.getMerchantSelectBoxOption(
-        ~label="All merchants",
-        ~value="all_merchants",
-        ~dropdownList=merchantList,
-      ),
+      ~options=UserUtils.getMerchantSelectBoxOption(merchantList),
       ~buttonText=`${getNameForId(#Merchant)}- ${merchantId}`,
       ~deselectDisable=true,
       ~fullLength=true,
@@ -157,11 +153,7 @@ let profileField = (~getNameForId, ~profileList, ~profileId, ~onProfileSelect) =
     ~placeholder as _,
   ) =>
     InputFields.selectInput(
-      ~options=UserUtils.getMerchantSelectBoxOption(
-        ~label="All profiles",
-        ~value="all_profiles",
-        ~dropdownList=profileList,
-      ),
+      ~options=UserUtils.getMerchantSelectBoxOption(profileList),
       ~buttonText=`${getNameForId(#Profile)}- ${profileId}`,
       ~deselectDisable=true,
       ~fullLength=true,

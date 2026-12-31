@@ -1136,7 +1136,7 @@ test.describe("Users - Custom Roles by Scope x Entity", () => {
   type CustomRole = RoleSpec & { name: string };
 
   // CreateCustomRoleV2.res:175 runs role_name through `titleToSnake` on
-  // submit, and DropdownWithLoading.res:33 renders option labels through
+  // submit, and the role dropdowns render option labels through
   // `snakeToTitle`. With a single-token name (no spaces, no underscores) both
   // transforms are no-ops besides capitalising the first character — so the
   // role appears as `displayName(name)` in every dropdown.

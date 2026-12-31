@@ -27,11 +27,7 @@ module OrganisationSelection = {
       ~name="org_value",
       ~customInput=(~input, ~placeholder as _) =>
         InputFields.selectInput(
-          ~options=getMerchantSelectBoxOption(
-            ~label="All organizations",
-            ~value="all_organizations",
-            ~dropdownList=orgList,
-          ),
+          ~options=getMerchantSelectBoxOption(orgList),
           ~deselectDisable=true,
           ~buttonText="Select an organization",
           ~fullLength=true,
@@ -57,6 +53,7 @@ module MerchantSelection = {
   let make = () => {
     let showToast = ToastAdapter.useShowToast()
     let internalSwitch = OMPSwitchHooks.useInternalSwitch()
+    let setInviteDraft = Recoil.useSetRecoilState(HyperswitchAtom.inviteDraftAtom)
     let merchList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.merchantListAtom)
     let {userEntity} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
     let (showSwitchingMerchant, setShowSwitchingMerchant) = React.useState(_ => false)
@@ -76,22 +73,26 @@ module MerchantSelection = {
     let handleOnChange = async (event, input: ReactFinalForm.fieldRenderPropsInput) => {
       try {
         let selectedMerchantValue = event->Identity.formReactEventToString
-        form.change("role_id", JSON.Encode.null)
-        if selectedMerchantValue != merchantId {
-          InviteAccess.saveDraft(
-            formState.values,
-            ~field="merchant_value",
-            ~value=selectedMerchantValue,
-          )
+        if selectedMerchantValue != input.value->LogicUtils.getStringFromJson("") {
+          form.change("role_id", JSON.Encode.null)
         }
-        setShowSwitchingMerchant(_ => true)
-        let _ = await internalSwitch(~expectedMerchantId=Some(selectedMerchantValue))
-        form.change("profile_value", JSON.Encode.null)
-        setShowSwitchingMerchant(_ => false)
+        if selectedMerchantValue != merchantId {
+          setInviteDraft(_ =>
+            InviteAccess.getDraft(
+              formState.values,
+              ~field="merchant_value",
+              ~value=selectedMerchantValue,
+            )
+          )
+          setShowSwitchingMerchant(_ => true)
+          let _ = await internalSwitch(~expectedMerchantId=Some(selectedMerchantValue))
+          form.change("profile_value", JSON.Encode.null)
+          setShowSwitchingMerchant(_ => false)
+        }
         input.onChange(event)
       } catch {
       | _ =>
-        InviteAccess.clearDraft()
+        setInviteDraft(_ => Dict.make())
         setShowSwitchingMerchant(_ => false)
         showToast(~message="Something went wrong. Please try again", ~toastType=ToastError)
       }
@@ -103,11 +104,7 @@ module MerchantSelection = {
       ~isRequired=true,
       ~customInput=(~input, ~placeholder as _) =>
         InputFields.selectInput(
-          ~options=getMerchantSelectBoxOption(
-            ~label="All merchants",
-            ~value="all_merchants",
-            ~dropdownList=merchantList,
-          ),
+          ~options=getMerchantSelectBoxOption(merchantList),
           ~deselectDisable=true,
           ~buttonText="Select merchant account",
           ~fullLength=true,
@@ -142,6 +139,7 @@ module ProfileSelection = {
   let make = (~hasMerchant) => {
     let showToast = ToastAdapter.useShowToast()
     let internalSwitch = OMPSwitchHooks.useInternalSwitch()
+    let setInviteDraft = Recoil.useSetRecoilState(HyperswitchAtom.inviteDraftAtom)
     let profileList = Recoil.useRecoilValueFromAtom(HyperswitchAtom.profileListAtom)
     let {userEntity} = React.useContext(UserInfoProvider.defaultContext).getResolvedUserInfo()
     let form = ReactFinalForm.useForm()
@@ -157,21 +155,25 @@ module ProfileSelection = {
       try {
         let selectedProfileValue = event->Identity.formReactEventToString
 
-        form.change("role_id", JSON.Encode.null)
-        if selectedProfileValue != profileId {
-          InviteAccess.saveDraft(
-            formState.values,
-            ~field="profile_value",
-            ~value=selectedProfileValue,
-          )
+        if selectedProfileValue != input.value->LogicUtils.getStringFromJson("") {
+          form.change("role_id", JSON.Encode.null)
         }
-        setShowSwitchingProfile(_ => true)
-        let _ = await internalSwitch(~expectedProfileId=Some(selectedProfileValue))
-        setShowSwitchingProfile(_ => false)
+        if selectedProfileValue != profileId {
+          setInviteDraft(_ =>
+            InviteAccess.getDraft(
+              formState.values,
+              ~field="profile_value",
+              ~value=selectedProfileValue,
+            )
+          )
+          setShowSwitchingProfile(_ => true)
+          let _ = await internalSwitch(~expectedProfileId=Some(selectedProfileValue))
+          setShowSwitchingProfile(_ => false)
+        }
         input.onChange(event)
       } catch {
       | _ =>
-        InviteAccess.clearDraft()
+        setInviteDraft(_ => Dict.make())
         setShowSwitchingProfile(_ => false)
         showToast(~message="Something went wrong. Please try again", ~toastType=ToastError)
       }
@@ -183,11 +185,7 @@ module ProfileSelection = {
       ~isRequired=true,
       ~customInput=(~input, ~placeholder as _) =>
         InputFields.selectInput(
-          ~options=getMerchantSelectBoxOption(
-            ~label="All profiles",
-            ~value="all_profiles",
-            ~dropdownList=profileList,
-          ),
+          ~options=getMerchantSelectBoxOption(profileList),
           ~deselectDisable=true,
           ~buttonText="Select profile account",
           ~fullLength=true,

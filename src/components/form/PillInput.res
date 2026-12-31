@@ -181,7 +181,7 @@ let make = (
         <div
           key={Int.toString(i)}
           className={`flex gap-1 p-1 border ${roundedPills
-              ? "rounded-md bg-nd_gray-50 px-2 !py-0 items-center"
+              ? "rounded-md bg-nd_gray-50 px-2 py-0 items-center"
               : "rounded-md"} ${pillLayoutClass}`}>
           <RenderIf condition={editingItem == Some(item)}>
             <input
@@ -197,7 +197,7 @@ let make = (
           <RenderIf condition={editingItem != Some(item)}>
             <div
               className={roundedPills
-                ? "cursor-pointer text-sm"
+                ? `cursor-pointer ${Typography.body.md.regular}`
                 : "cursor-pointer px-2 py-1 flex-grow"}
               onClick={event => toggleEditingItem(item, event)}>
               {React.string(item)}

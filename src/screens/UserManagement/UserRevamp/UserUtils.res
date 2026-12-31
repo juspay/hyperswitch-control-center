@@ -1,24 +1,5 @@
-let getMerchantSelectBoxOption = (
-  ~label,
-  ~value,
-  ~dropdownList: array<OMPSwitchTypes.ompListTypes>,
-  ~showAllSelection=false,
-) => {
-  let allOptions: SelectBox.dropdownOption = {
-    label,
-    value,
-    customRowClass: "!border-b py-2",
-    textColor: "font-semibold",
-  }
-  let orgOptions =
-    dropdownList->Array.map((item): SelectBox.dropdownOption => {label: item.name, value: item.id})
-
-  if showAllSelection {
-    [allOptions, ...orgOptions]
-  } else {
-    orgOptions
-  }
-}
+let getMerchantSelectBoxOption = (dropdownList: array<OMPSwitchTypes.ompListTypes>) =>
+  dropdownList->Array.map((item): SelectBox.dropdownOption => {label: item.name, value: item.id})
 
 let validateEmptyValue = (key, errors) => {
   switch key {
@@ -62,17 +43,6 @@ let validateForm = (values, ~fieldsToValidate: array<string>) => {
   errors->JSON.Encode.object
 }
 
-let itemToObjMapperForRoleModuleInfo: Dict.t<
-  JSON.t,
-> => UserManagementTypes.userModuleType = dict => {
-  open LogicUtils
-  {
-    parentGroup: getString(dict, "name", ""),
-    description: getString(dict, "description", ""),
-    groups: getStrArrayFromDict(dict, "groups", []),
-  }
-}
-
 let itemToObjMapperForDetailedRoleInfo: Dict.t<
   JSON.t,
 > => UserManagementTypes.detailedUserModuleType = dict => {
@@ -89,41 +59,6 @@ let itemToObjMapperForDetailedRoleInfo: Dict.t<
     description: getString(dict, "description", ""),
     scopes: sortedScopes,
   }
-}
-
-let modulesWithUserAccess = (
-  roleInfo: array<UserManagementTypes.userModuleType>,
-  userAccessGroup: array<UserManagementTypes.detailedUserModuleType>,
-) => {
-  open UserManagementTypes
-  let modulesWithAccess = []
-  let modulesWithoutAccess = []
-  //array of groupnames accessible to the specific user role
-  let accessGroupNames = userAccessGroup->Array.map(item => item.parentGroup)
-  roleInfo->Array.forEach(item => {
-    if accessGroupNames->Array.includes(item.parentGroup) {
-      let accessGroup = userAccessGroup->Array.find(group => group.parentGroup == item.parentGroup)
-      switch accessGroup {
-      | Some(val) => {
-          let moduleEntry = {
-            parentGroup: item.parentGroup,
-            description: val.description,
-            scopes: val.scopes,
-          }
-          modulesWithAccess->Array.push(moduleEntry)
-        }
-      | None => ()
-      }
-    } else {
-      let moduleEntry = {
-        parentGroup: item.parentGroup,
-        description: item.description,
-        scopes: [],
-      }
-      modulesWithoutAccess->Array.push(moduleEntry)
-    }
-  })
-  (modulesWithAccess, modulesWithoutAccess)
 }
 
 let getNameAndIdFromDict: (Dict.t<JSON.t>, string) => UserManagementTypes.orgObjectType = (
@@ -182,14 +117,6 @@ let getLabelForStatus = value => {
     )
   | "Active" => (UserManagementTypes.Active, "text-green-700 bg-green-700 bg-opacity-20")
   | _ => (UserManagementTypes.None, "text-grey-700 opacity-50")
-  }
-}
-
-let stringToVariantMapperForAccess = accessAvailable => {
-  open UserManagementTypes
-  switch accessAvailable {
-  | "write" => Write
-  | "read" | _ => Read
   }
 }
 

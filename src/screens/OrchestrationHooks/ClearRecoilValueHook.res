@@ -11,7 +11,7 @@ let useClearRecoilValue = () => {
   let setOrgListRecoilAtom = orgListAtom->Recoil.useSetRecoilState
   let setMerchantListRecoilAtom = merchantListAtom->Recoil.useSetRecoilState
   let setProfileListRecoilAtom = profileListAtom->Recoil.useSetRecoilState
-  let setModuleListListRecoilAtom = moduleListRecoil->Recoil.useSetRecoilState
+  let setInviteDraft = inviteDraftAtom->Recoil.useSetRecoilState
   let setBusinessProfileInterfaceRecoil =
     businessProfileFromIdAtomInterface->Recoil.useSetRecoilState
 
@@ -29,7 +29,7 @@ let useClearRecoilValue = () => {
     setOrgListRecoilAtom(_ => [ompDefaultValue])
     setMerchantListRecoilAtom(_ => [ompDefaultValue])
     setProfileListRecoilAtom(_ => [ompDefaultValue])
-    setModuleListListRecoilAtom(_ => [])
+    setInviteDraft(_ => Dict.make())
   }
   clearRecoilValue
 }

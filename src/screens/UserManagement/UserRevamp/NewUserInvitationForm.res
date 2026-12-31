@@ -1,12 +1,9 @@
-module RoleSearch = {
-  @module("./InviteRoleSearch.js") @react.component
-  external make: (~children: React.element) => React.element = "RoleSearch"
-}
-
 let p1MediumTextClass = HSwitchUtils.getTextClass((P1, Medium))
 let p2MediumTextClass = HSwitchUtils.getTextClass((P2, Medium))
 let p3MediumTextClass = HSwitchUtils.getTextClass((P3, Medium))
 let p3RegularTextClass = HSwitchUtils.getTextClass((P3, Regular))
+
+type roleListState = Loading | Success | NoData
 
 module RoleAccessOverview = {
   @react.component
@@ -21,7 +18,8 @@ module RoleAccessOverview = {
       role="region"
       ariaLabel="Role permissions"
       className="divide-y border rounded-xl overflow-hidden">
-      <div className="flex justify-between gap-4 bg-nd_gray-50 text-nd_gray-600 text-xs p-4">
+      <div
+        className={`flex justify-between gap-4 bg-nd_gray-50 text-nd_gray-600 p-4 ${Typography.body.sm.regular}`}>
         <span> {"Module Permission"->React.string} </span>
         <span> {roleName->snakeToTitle->React.string} </span>
       </div>
@@ -38,7 +36,7 @@ module RoleAccessOverview = {
             </p>
           </div>
           <span
-            className="flex gap-1 items-center shrink-0 rounded-full border bg-nd_gray-50 px-2 py-1 text-xs">
+            className={`flex gap-1 items-center shrink-0 rounded-full border bg-nd_gray-50 px-2 py-1 ${Typography.body.sm.regular}`}>
             <Icon name={edit ? "pencil-outlined" : "eye-outlined"} size=12 />
             {(edit ? view ? "View & Edit" : "Edit" : "View")->React.string}
           </span>
@@ -105,9 +103,7 @@ let make = () => {
     ReactFinalForm.useField(`role_id`).input.value->getStringFromJson("")->getNonEmptyString
   let (roleNameValue, setRoleNameValue) = React.useState(_ => "")
   let (options, setOptions) = React.useState(_ => []->SelectBox.makeOptions)
-  let (dropDownLoaderState, setDropDownLoaderState) = React.useState(_ =>
-    DropdownWithLoading.Success
-  )
+  let (dropDownLoaderState, setDropDownLoaderState) = React.useState(_ => Success)
 
   let formState: ReactFinalForm.formState = ReactFinalForm.useFormState(
     ReactFinalForm.useFormSubscription(["values"])->Nullable.make,
@@ -158,7 +154,7 @@ let make = () => {
             value,
             labelDescription: description,
             icon: CustomIcon(
-              <div className="invite-level-icon p-1 rounded-md border">
+              <div className="p-1 rounded-md border">
                 <Icon name=icon size=20 />
               </div>,
             ),
@@ -220,7 +216,7 @@ let make = () => {
 
   let loadRoles = async active => {
     try {
-      setDropDownLoaderState(_ => DropdownWithLoading.Loading)
+      setDropDownLoaderState(_ => Loading)
 
       let roleEntity = level->String.toLowerCase
 
@@ -238,15 +234,15 @@ let make = () => {
           ->Array.map(option => {...option, SelectBox.label: option.label->snakeToTitle})
         )
         if result->getArrayFromJson([])->Array.length > 0 {
-          setDropDownLoaderState(_ => DropdownWithLoading.Success)
+          setDropDownLoaderState(_ => Success)
         } else {
-          setDropDownLoaderState(_ => DropdownWithLoading.NoData)
+          setDropDownLoaderState(_ => NoData)
         }
       }
     } catch {
     | _ =>
       if active.contents {
-        setDropDownLoaderState(_ => DropdownWithLoading.NoData)
+        setDropDownLoaderState(_ => NoData)
       }
     }
   }
@@ -271,7 +267,7 @@ let make = () => {
       | NoData => "No roles available"
       | Success => "Select a role"
       },
-      ~disableSelect=dropDownLoaderState != DropdownWithLoading.Success,
+      ~disableSelect=dropDownLoaderState != Success,
       ~deselectDisable=true,
       ~fullLength=true,
       ~fixedDropDownDirection=TopRight,
@@ -279,21 +275,7 @@ let make = () => {
     ),
   )
 
-  <div className="invite-form flex flex-col flex-1">
-    <style>
-      {`
-      [role="menuitem"]:has(.invite-level-icon) [data-element="select-item-sublabel"] {
-        padding-left: 38px;
-      }
-      .invite-form [aria-haspopup="menu"]:disabled,
-      .invite-form [aria-haspopup="menu"][data-disabled] {
-        background: #f5f7fa !important;
-        color: #949cac !important;
-        opacity: 1 !important;
-      }
-      .invite-form [aria-haspopup="menu"]:disabled * { color: inherit !important; }
-    `->React.string}
-    </style>
+  <div className="flex flex-col flex-1">
     <div
       className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 xl:gap-6 items-start p-6 border-b shrink-0">
       <div className="col-span-1 sm:col-span-2 lg:col-span-5 w-full">
@@ -333,15 +315,13 @@ let make = () => {
         {ready
           ? <>
               <h3 className=p2MediumTextClass> {"Assign Role"->React.string} </h3>
-              <RoleSearch>
-                <FormRenderer.FieldRenderer field=roleField labelClass="font-semibold" />
-              </RoleSearch>
+              <FormRenderer.FieldRenderer field=roleField labelClass="font-semibold" />
               {userEntity == #Profile
                 ? React.null
                 : <p className=p3RegularTextClass>
                     {"Want to create a custom role? "->React.string}
                     <a
-                      className="text-blue-600 hover:underline"
+                      className="text-nd_primary_blue-500 hover:underline"
                       href={GlobalVars.appendDashboardPath(~url="/users/create-custom-role")}
                       target="_blank"
                       rel="noopener noreferrer">

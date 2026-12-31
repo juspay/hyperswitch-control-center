@@ -114,12 +114,6 @@ type groupAccessJsonType = {
   monitoringManage: authorization,
 }
 
-type userModuleType = {
-  parentGroup: string,
-  description: string,
-  groups: array<string>,
-}
-
 type detailedUserModuleType = {
   parentGroup: string,
   description: string,
@@ -146,8 +140,6 @@ type userDetailstype = {
 type groupScopeType = Read | Write
 
 type scopeAction = Add | Remove
-
-type allSelectionType = [#All_Merchants | #All_Profiles]
 
 type userActionType = SwitchUser | ManageUser | NoActionAccess
 

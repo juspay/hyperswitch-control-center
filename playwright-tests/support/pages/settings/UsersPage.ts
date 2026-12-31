@@ -16,16 +16,6 @@ export class UsersPage {
     return this.page.locator('[name="email_list"]');
   }
 
-  get inviteEmailField(): Locator {
-    return this.page.locator('[class="w-full cursor-text"]');
-  }
-
-  get roleDropdownTrigger(): Locator {
-    return this.page.locator(
-      '[class="bg-gray-200 w-full h-[calc(100%-16px)] my-2 flex items-center px-4"]',
-    );
-  }
-
   get merchantDropdown(): Locator {
     return this.page
       .locator('[data-component-field-wrapper="field-merchant_value"]')
@@ -235,18 +225,6 @@ export class UsersPage {
 
   get testMerchantValue(): Locator {
     return this.page.locator('[data-value="testMerchant"]');
-  }
-
-  get allMerchantsDropdownValue(): Locator {
-    return this.page.getByRole("menuitem", { name: "All merchants" });
-  }
-
-  get allProfilesValue(): Locator {
-    return this.page.getByRole("button", { name: "All profiles" });
-  }
-
-  get defaultDropdownValue(): Locator {
-    return this.page.getByRole("menuitem", { name: "default" });
   }
 
   get navigateToTeamManagementLink(): Locator {

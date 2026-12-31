@@ -24,9 +24,10 @@ let make = (~isInviteUserFlow=true, ~setNewRoleSelected=_ => ()) => {
     merchants->Array.filter(m => m.version == Some(V1))->Array.length == 1
   let fixedProfile = userEntity == #Profile || profiles->Array.length == 1
 
-  let (draft, _) = React.useState(_ => InviteAccess.draft.contents)
+  let (inviteDraft, setInviteDraft) = Recoil.useRecoilState(HyperswitchAtom.inviteDraftAtom)
+  let (draft, _) = React.useState(_ => inviteDraft)
   React.useEffect(() => {
-    InviteAccess.clearDraft()
+    setInviteDraft(_ => Dict.make())
     None
   }, [])
 
