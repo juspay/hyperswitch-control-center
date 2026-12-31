@@ -93,10 +93,7 @@ let profileListAtom: Recoil.recoilAtom<array<OMPSwitchTypes.ompListTypes>> = Rec
   [ompDefaultValue],
 )
 
-let moduleListRecoil: Recoil.recoilAtom<array<UserManagementTypes.userModuleType>> = Recoil.atom(
-  "moduleListRecoil",
-  [],
-)
+let inviteDraftAtom: Recoil.recoilAtom<Dict.t<JSON.t>> = Recoil.atom("inviteDraftAtom", Dict.make())
 
 let orchestrationVaultAtom: Recoil.recoilAtom<bool> = Recoil.atom("orchestrationVaultAtom", false)
 

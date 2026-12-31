@@ -1,4 +1,5 @@
 import { Page, Locator, expect } from "@playwright/test";
+import { HomePage } from "../homepage/HomePage";
 
 export class UsersPage {
   readonly page: Page;
@@ -15,30 +16,57 @@ export class UsersPage {
     return this.page.locator('[name="email_list"]');
   }
 
-  get inviteEmailField(): Locator {
-    return this.page.locator('[class="w-full cursor-text"]');
-  }
-
-  get roleDropdownTrigger(): Locator {
-    return this.page.locator(
-      '[class="bg-gray-200 w-full h-[calc(100%-16px)] my-2 flex items-center px-4"]',
-    );
-  }
-
   get merchantDropdown(): Locator {
     return this.page
       .locator('[data-component-field-wrapper="field-merchant_value"]')
       .locator('[data-element="single-select-button"]');
   }
 
+  async selectInviteAccess(level: "Organization" | "Merchant" | "Profile") {
+    const access = this.page.locator(
+      '[data-component-field-wrapper="field-access_level"] [data-element="single-select-button"]',
+    );
+    await access.click();
+    await this.entityOption
+      .filter({ hasText: new RegExp("^" + level) })
+      .click();
+    if (level !== "Organization") {
+      await expect(this.merchantDropdown).toBeVisible();
+      if (await this.merchantDropdown.isEnabled()) {
+        // Picking another merchant would switch the session to it
+        const current = await new HomePage(
+          this.page,
+        ).merchantDropdown.innerText();
+        await this.merchantDropdown.click();
+        await this.entityOption
+          .filter({ hasText: current.trim().split("\n").pop() })
+          .click();
+      }
+    }
+    if (level === "Profile") {
+      const profile = this.page.locator(
+        '[data-component-field-wrapper="field-profile_value"] [data-element="single-select-button"]',
+      );
+      await expect(profile).toBeVisible();
+      if (await profile.isEnabled()) {
+        await profile.click();
+        await this.entityOption.filter({ hasText: "default" }).first().click();
+      }
+    }
+    await expect(this.roleOption).toBeEnabled();
+    await expect(this.page.locator('[data-dropdown="dropdown"]')).toHaveCount(
+      0,
+    );
+  }
+
   get roleOption(): Locator {
     return this.page.locator(
-      '[class="relative inline-flex items-center whitespace-pre leading-5 justify-between text-sm py-2 px-3 font-medium rounded-lg hover:bg-opacity-80 bg-white border w-full"]',
+      '[data-component-field-wrapper="field-role_id"] [data-element="single-select-button"]',
     );
   }
 
   get entityOption(): Locator {
-    return this.page.locator('[class="mr-5"]');
+    return this.page.getByRole("menuitem");
   }
 
   get sendInviteButton(): Locator {
@@ -199,18 +227,6 @@ export class UsersPage {
     return this.page.locator('[data-value="testMerchant"]');
   }
 
-  get allMerchantsDropdownValue(): Locator {
-    return this.page.getByRole("menuitem", { name: "All merchants" });
-  }
-
-  get allProfilesValue(): Locator {
-    return this.page.getByRole("button", { name: "All profiles" });
-  }
-
-  get defaultDropdownValue(): Locator {
-    return this.page.getByRole("menuitem", { name: "default" });
-  }
-
   get navigateToTeamManagementLink(): Locator {
     return this.page.getByRole("link", { name: "Navigate to Team management" });
   }
@@ -363,7 +379,8 @@ export class UsersPage {
   async inviteUser(email: string): Promise<void> {
     await this.inviteUsersButton.click();
     await this.emailListInput.fill(email);
-    await this.roleDropdownTrigger.click();
+    await this.emailListInput.press("Enter");
+    await this.selectInviteAccess("Merchant");
     await this.roleOption.click();
     await this.entityOption.filter({ hasText: "Developer" }).first().click();
     await this.sendInviteButton.click();
@@ -375,21 +392,16 @@ export class UsersPage {
     profileType: string = "all_profiles",
     merchantType: string = "Test_merchant",
   ): Promise<void> {
-    await this.inviteEmailField.fill(email);
-
-    if (role === "Organization Admin") {
-      await this.page.locator('[data-value="testMerchant"]').click();
-      await this.page.locator('[data-dropdown-value="All merchants"]').click();
-    }
-
-    if (profileType === "default") {
-      await this.page.locator('[data-value="allProfiles"]').click();
-      await this.page.locator('[data-dropdown-value="default"]').click();
-    }
-
+    await this.emailListInput.fill(email);
+    await this.emailListInput.press("Enter");
     void merchantType;
-
-    await this.roleDropdownTrigger.click();
+    await this.selectInviteAccess(
+      role === "Organization Admin"
+        ? "Organization"
+        : profileType === "default"
+          ? "Profile"
+          : "Merchant",
+    );
     await this.roleOption.click();
     await this.entityOption.filter({ hasText: role }).first().click();
 
