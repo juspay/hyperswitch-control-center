@@ -40,6 +40,34 @@ let makeItems = (
   })
 }
 
+// Blend moves focus to the hovered option, which stops the user typing in the search box
+module SearchFocusGuard = {
+  external asElement: {..} => Dom.element = "%identity"
+  @send @return(nullable)
+  external closest: (Dom.element, string) => option<Dom.element> = "closest"
+  @send external contains: (Dom.element, Dom.element) => bool = "contains"
+  @get external tagName: Dom.element => string = "tagName"
+  @val @scope("document") external activeElement: Nullable.t<Dom.element> = "activeElement"
+
+  let keepSearchFocus = event => {
+    let menu = event->ReactEvent.Pointer.target->asElement->closest(`[data-dropdown="dropdown"]`)
+    switch (menu, activeElement->Nullable.toOption) {
+    | (Some(menu), Some(active)) if active->tagName == "INPUT" && menu->contains(active) =>
+      event->ReactEvent.Pointer.preventDefault
+      event->ReactEvent.Pointer.stopPropagation
+    | _ => ()
+    }
+  }
+
+  // ReScript's DOM props do not list the capture variants of pointer events
+  @react.component
+  let make = (~children) =>
+    React.cloneElement(
+      <div className="contents"> children </div>,
+      {"onPointerMoveCapture": keepSearchFocus, "onPointerOutCapture": keepSearchFocus},
+    )
+}
+
 @react.component
 let make = (
   ~items: array<MultiSelectBindings.selectMenuGroupType>,
@@ -79,31 +107,33 @@ let make = (
   let totalItems = items->Array.reduce(0, (acc, g) => acc + g.items->Array.length)
   let computedEnableSearch = enableSearch || totalItems > 5
 
-  <SingleSelectBinding
-    selected=selectedValue
-    onSelect=handleChange
-    items
-    ?label
-    disabled=isDisabled
-    required
-    placeholder
-    ?size
-    enableSearch=computedEnableSearch
-    ?searchPlaceholder
-    ?onBlur
-    ?onFocus
-    ?fullWidth
-    allowCustomValue
-    ?alignment
-    ?side
-    ?slot
-    ?customTrigger
-    ?minMenuWidth
-    ?maxMenuWidth
-    ?allowDeselect
-    ?maxTriggerWidth
-    ?minTriggerWidth
-    ?variant
-    ?menuFooter
-  />
+  <SearchFocusGuard>
+    <SingleSelectBinding
+      selected=selectedValue
+      onSelect=handleChange
+      items
+      ?label
+      disabled=isDisabled
+      required
+      placeholder
+      ?size
+      enableSearch=computedEnableSearch
+      ?searchPlaceholder
+      ?onBlur
+      ?onFocus
+      ?fullWidth
+      allowCustomValue
+      ?alignment
+      ?side
+      ?slot
+      ?customTrigger
+      ?minMenuWidth
+      ?maxMenuWidth
+      ?allowDeselect
+      ?maxTriggerWidth
+      ?minTriggerWidth
+      ?variant
+      ?menuFooter
+    />
+  </SearchFocusGuard>
 }
