@@ -151,10 +151,11 @@ let mapDictToPaymentPayload: dict<JSON.t> => order_v2 = dict => {
     ->getDictFromNestedDict("billing", "address")
     ->getString("last_name", ""),
     payment_method_billing_phone: dict
-    ->getDictfromDict("payment_method_data")
-    ->getStringFromNestedDict("billing", "email", ""),
+    ->getDictFromNestedDict("payment_method_data", "billing")
+    ->getDictfromDict("phone")
+    ->getPhoneNumberString,
     payment_method_billing_email: dict
-    ->getDictfromDict("payment_method_data")
+    ->getDictFromNestedDict("payment_method_data", "billing")
     ->getString("email", ""),
     billingEmail: dict->getDictfromDict("billing")->getString("email", ""),
     billingPhone: dict

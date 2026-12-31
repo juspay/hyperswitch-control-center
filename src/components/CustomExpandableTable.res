@@ -27,6 +27,9 @@ let make = (
   ~isLastRowRounded=false,
   ~rowComponentInCell=true,
   ~customRowStyle="",
+  ~expandedIcon=?,
+  ~collapsedIcon=?,
+  ~iconSize=?,
 ) => {
   if showSerial {
     heading->Array.unshift(makeHeaderInfo(~key="serial_number", ~title="S.No"))->ignore
@@ -192,6 +195,9 @@ let make = (
               isLastRowRounded
               rowComponentInCell
               customRowStyle
+              ?expandedIcon
+              ?collapsedIcon
+              ?iconSize
             />
           })
           ->React.array}

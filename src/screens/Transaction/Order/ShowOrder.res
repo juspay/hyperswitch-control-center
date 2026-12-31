@@ -4,6 +4,73 @@ open HSwitchOrderUtils
 open PaymentInterfaceTypes
 open Typography
 
+let panelCss = "border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0"
+
+module DetailItem = {
+  @react.component
+  let make = (~widthClass, ~heading, ~value) =>
+    <div
+      className={`${widthClass} min-w-0 pr-4 [overflow-wrap:anywhere] [&_.whitespace-nowrap]:whitespace-normal`}>
+      <DisplayKeyValueParams
+        heading
+        value
+        wordBreak=false
+        customMoneyStyle="!font-normal !text-fs-13 !text-jp-gray-700"
+        labelMargin="!py-0 mt-2"
+        overridingHeadingStyles="text-black text-sm font-medium"
+        textColor="!font-normal !text-jp-gray-700"
+      />
+    </div>
+}
+
+module DetailsTable = {
+  @react.component
+  let make = (
+    ~title,
+    ~heading,
+    ~rows,
+    ~onExpandIconClick,
+    ~expandedRowIndexArray,
+    ~getRowDetails,
+  ) =>
+    <CustomExpandableTable
+      title
+      heading
+      rows
+      onExpandIconClick
+      expandedRowIndexArray
+      getRowDetails
+      showSerial=true
+      tableClass="overflow-x-auto"
+      borderClass="border border-nd_gray-200 rounded-lg"
+      headingBgColor="bg-nd_gray-0"
+      headingFontWeight="font-semibold"
+      headingFontColor="text-nd_gray-700"
+      expandedIcon="nd-angle-down"
+      collapsedIcon="nd-angle-right"
+      iconSize=12
+    />
+}
+
+module FlatAccordionPanel = {
+  @react.component
+  let make = (~title, ~children) =>
+    <div className=panelCss>
+      <OrderUIUtils.RenderAccordion
+        style=AccordionAdapter.Flat
+        accordion={[
+          {
+            title,
+            renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
+              <div className="bg-white px-5 py-4 border-t border-nd_gray-200"> children </div>
+            },
+            renderContentOnTop: None,
+          },
+        ]}
+      />
+    </div>
+}
+
 module ShowOrderDetails = {
   open OrderEntity
   @react.component
@@ -22,8 +89,8 @@ module ShowOrderDetails = {
     ~openVoidModal=() => (),
     ~openCaptureModal=() => (),
     ~paymentId,
-    ~border="border border-jp-gray-940 border-opacity-75 dark:border-jp-gray-960",
-    ~sectionTitle=?,
+    ~border="border border-nd_gray-200 dark:border-jp-gray-960",
+    ~isInPanel=false,
   ) => {
     let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
     let {version} = React.useContext(UserInfoProvider.defaultContext).getCommonSessionDetails()
@@ -35,14 +102,22 @@ module ShowOrderDetails = {
       ~currency=data.currency,
     )
 
-    <Section customCssClass={`${border} ${bgColor} rounded-md px-5 pt-5 h-full`}>
-      {switch sectionTitle {
-      | Some(title) =>
-        <div className="font-bold text-base ml-4 mb-3 opacity-70 underline underline-offset-4">
-          {title->React.string}
-        </div>
-      | _ => React.null
-      }}
+    let fields =
+      <div
+        className={`flex flex-wrap ${justifyClassName} lg:flex-row flex-col dark:bg-jp-gray-lightgray_background dark:border-jp-gray-no_data_border`}>
+        {detailsFields
+        ->Array.mapWithIndex((colType, i) => {
+          <DetailItem
+            key={i->Int.toString}
+            widthClass
+            heading={getHeading(colType)}
+            value={getCell(data, colType)}
+          />
+        })
+        ->React.array}
+      </div>
+
+    <Section customCssClass={isInPanel ? "" : `${border} ${bgColor} rounded-lg px-5 pt-5 h-full`}>
       <RenderIf condition=isButtonEnabled>
         <div className="flex items-center flex-wrap gap-3 m-3">
           <div className="flex items-start">
@@ -95,25 +170,7 @@ module ShowOrderDetails = {
           </RenderIf>
         </div>
       </RenderIf>
-      <FormRenderer.DesktopRow>
-        <div
-          className={`flex flex-wrap ${justifyClassName} lg:flex-row flex-col dark:bg-jp-gray-lightgray_background dark:border-jp-gray-no_data_border`}>
-          {detailsFields
-          ->Array.mapWithIndex((colType, i) => {
-            <div className=widthClass key={i->Int.toString}>
-              <DisplayKeyValueParams
-                heading={getHeading(colType)}
-                value={getCell(data, colType)}
-                customMoneyStyle="!font-normal !text-sm"
-                labelMargin="!py-0 mt-2"
-                overridingHeadingStyles="text-black text-sm font-medium"
-                textColor="!font-normal !text-jp-gray-700"
-              />
-            </div>
-          })
-          ->React.array}
-        </div>
-      </FormRenderer.DesktopRow>
+      {isInPanel ? fields : <FormRenderer.DesktopRow> fields </FormRenderer.DesktopRow>}
     </Section>
   }
 }
@@ -188,44 +245,52 @@ module OrderInfo = {
   }
 }
 
+module RowDetails = {
+  @react.component
+  let make = (~title, ~data, ~detailsFields, ~getHeading, ~getCell) =>
+    <div className="px-4 py-4">
+      <AddDataAttributes attributes=[("data-heading", title)]>
+        <p className={`${body.md.semibold} text-nd_gray-700`}> {title->React.string} </p>
+      </AddDataAttributes>
+      <div className="flex flex-wrap">
+        {detailsFields
+        ->Array.mapWithIndex((colType, i) => {
+          <DetailItem
+            key={i->Int.toString}
+            widthClass="md:w-1/3 w-full"
+            heading={getHeading(colType)}
+            value={getCell(data, colType)}
+          />
+        })
+        ->React.array}
+      </div>
+    </div>
+}
+
 module RefundSection = {
   open OrderEntity
   @react.component
-  let make = (~data) => {
-    let widthClass = "w-1/3"
-    <div className="flex flex-row flex-wrap">
-      <div className="w-full p-2">
-        <Details
-          heading=String("Refund Details")
-          data
-          detailsFields=refundDetailsFields
-          getHeading=getRefundHeading
-          getCell=getRefundCell
-          widthClass
-        />
-      </div>
-    </div>
-  }
+  let make = (~data: refunds) =>
+    <RowDetails
+      title="Refund Details"
+      data
+      detailsFields=refundDetailsFields
+      getHeading=getRefundHeading
+      getCell=getRefundCell
+    />
 }
 
 module AttemptsSection = {
   open OrderEntity
   @react.component
-  let make = (~data: attempts) => {
-    let widthClass = "w-1/3"
-    <div className="flex flex-row flex-wrap">
-      <div className="w-full p-2">
-        <Details
-          heading=String("Attempt Details")
-          data
-          detailsFields=OrderEntity.attemptDetailsField
-          getHeading=getAttemptHeading
-          getCell=getAttemptCell
-          widthClass
-        />
-      </div>
-    </div>
-  }
+  let make = (~data: attempts) =>
+    <RowDetails
+      title="Attempt Details"
+      data
+      detailsFields=attemptDetailsField
+      getHeading=getAttemptHeading
+      getCell=getAttemptCell
+    />
 }
 
 module DisputesSection = {
@@ -234,27 +299,21 @@ module DisputesSection = {
     let {orgId, merchantId, profileId} = React.useContext(
       UserInfoProvider.defaultContext,
     ).getCommonSessionDetails()
-    let widthClass = "w-1/3"
-    <div className="flex flex-row flex-wrap">
-      <div className="w-full p-2">
-        <Details
-          heading=String("Dispute Details")
-          data
-          detailsFields=DisputesEntity.columnsInPaymentPage
-          getHeading=DisputesEntity.getHeading
-          getCell={(disputes, disputesColsType) =>
-            DisputesEntity.getCell(disputes, disputesColsType, merchantId, orgId, ~profileId)}
-          widthClass
-        />
-      </div>
-    </div>
+    <RowDetails
+      title="Dispute Details"
+      data
+      detailsFields=DisputesEntity.columnsInPaymentPage
+      getHeading=DisputesEntity.getHeading
+      getCell={(disputes, disputesColsType) =>
+        DisputesEntity.getCell(disputes, disputesColsType, merchantId, orgId, ~profileId)}
+    />
   }
 }
 
 module Refunds = {
   open OrderEntity
   @react.component
-  let make = (~refundData) => {
+  let make = (~refundData, ~showHeading=true) => {
     let noExpandIndex = -1
     let (expandedRowIndexArray, setExpandedRowIndexArray) = React.useState(_ => [-1])
     let heading = refundColumns->Array.map(getRefundHeading)
@@ -300,15 +359,11 @@ module Refunds = {
     }
 
     <div className="flex flex-col gap-4">
-      <p className={`${body.lg.bold} text-nd_gray-900`}> {"Refunds"->React.string} </p>
-      <CustomExpandableTable
-        title="Refunds"
-        heading
-        rows
-        onExpandIconClick
-        expandedRowIndexArray
-        getRowDetails
-        showSerial=true
+      <RenderIf condition=showHeading>
+        <p className={`${body.lg.bold} text-nd_gray-900`}> {"Refunds"->React.string} </p>
+      </RenderIf>
+      <DetailsTable
+        title="Refunds" heading rows onExpandIconClick expandedRowIndexArray getRowDetails
       />
     </div>
   }
@@ -376,14 +431,8 @@ module Attempts = {
       <RenderIf condition=showHeading>
         <p className={`${body.lg.bold} text-nd_gray-900`}> {"Payment Attempts"->React.string} </p>
       </RenderIf>
-      <CustomExpandableTable
-        title="Attempts"
-        heading
-        rows
-        onExpandIconClick
-        expandedRowIndexArray
-        getRowDetails
-        showSerial=true
+      <DetailsTable
+        title="Attempts" heading rows onExpandIconClick expandedRowIndexArray getRowDetails
       />
     </div>
   }
@@ -391,7 +440,7 @@ module Attempts = {
 module Disputes = {
   open DisputesEntity
   @react.component
-  let make = (~disputesData) => {
+  let make = (~disputesData, ~showHeading=true) => {
     let {orgId, merchantId, profileId} = React.useContext(
       UserInfoProvider.defaultContext,
     ).getCommonSessionDetails()
@@ -442,15 +491,11 @@ module Disputes = {
     }
 
     <div className="flex flex-col gap-4">
-      <p className={`${body.lg.bold} text-nd_gray-900`}> {"Disputes"->React.string} </p>
-      <CustomExpandableTable
-        title="Disputes"
-        heading
-        rows
-        onExpandIconClick
-        expandedRowIndexArray
-        getRowDetails
-        showSerial=true
+      <RenderIf condition=showHeading>
+        <p className={`${body.lg.bold} text-nd_gray-900`}> {"Disputes"->React.string} </p>
+      </RenderIf>
+      <DetailsTable
+        title="Disputes" heading rows onExpandIconClick expandedRowIndexArray getRowDetails
       />
     </div>
   }
@@ -586,8 +631,7 @@ module FraudRiskBannerDetails = {
       })
     }
 
-    <div
-      className="w-full bg-white dark:bg-jp-gray-lightgray_background rounded-md px-4 pb-5 h-full">
+    <div className="w-full bg-white dark:bg-jp-gray-lightgray_background rounded-md h-full">
       <div
         className={`flex flex-wrap dark:bg-jp-gray-lightgray_background dark:border-jp-gray-no_data_border lg:flex-row flex-col`}>
         {frmColumns
@@ -632,8 +676,7 @@ module AuthenticationDetails = {
   open OrderEntity
   @react.component
   let make = (~order: order) => {
-    <div
-      className="w-full bg-white dark:bg-jp-gray-lightgray_background rounded-md px-4 pb-5 h-full">
+    <div className="w-full bg-white dark:bg-jp-gray-lightgray_background rounded-md h-full">
       <div
         className={`flex flex-wrap dark:bg-jp-gray-lightgray_background dark:border-jp-gray-no_data_border lg:flex-row flex-col`}>
         {authenticationColumns
@@ -682,7 +725,6 @@ module FraudRiskBanner = {
 @react.component
 let make = (~id, ~profileId, ~merchantId, ~orgId) => {
   open APIUtils
-  open OrderUIUtils
   let getURL = useGetURL()
   let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
   let {version} = React.useContext(UserInfoProvider.defaultContext).getCommonSessionDetails()
@@ -810,12 +852,12 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
   let breadCrumbLink = RouteUtils.getPath(~path="/payments", version)
   let (selectedTabIndex, setSelectedTabIndex) = React.useState(_ => 0)
 
-  let renderDetailsPanel = (~title, ~children) =>
-    <div className="border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0">
+  let renderDetailsPanel = (~title, ~children, ~bodyClass="px-5 py-4") =>
+    <div className=panelCss>
       <div className="px-5 py-4 border-b border-nd_gray-200">
         <p className={`${body.md.semibold} text-nd_gray-700`}> {title->React.string} </p>
       </div>
-      <div className="px-5 py-4"> {children} </div>
+      <div className=bodyClass> {children} </div>
     </div>
 
   let renderTabContent = children => <div className="mt-5"> {children} </div>
@@ -832,7 +874,8 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
 
   let detailAccordionItem = (title, renderContent): AccordionAdapter.accordion => {
     title,
-    renderContent,
+    renderContent: (~currentAccordionState, ~closeAccordionFn) =>
+      <div className="px-5"> {renderContent(~currentAccordionState, ~closeAccordionFn)} </div>,
     renderContentOnTop: None,
   }
 
@@ -840,6 +883,7 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
     let accordionItems = [
       detailAccordionItem("Customer", (~currentAccordionState as _, ~closeAccordionFn as _) =>
         <ShowOrderDetails
+          isInPanel=true
           data=orderData
           getHeading=OrderEntity.getHeadingForOtherDetails
           getCell=OrderEntity.getCellForOtherDetails
@@ -849,11 +893,11 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
           openRefundModal={() => ()}
           widthClass="md:w-1/4 w-full"
           paymentId={orderData.payment_id}
-          border=""
         />
       ),
       detailAccordionItem("Shipping", (~currentAccordionState as _, ~closeAccordionFn as _) =>
         <ShowOrderDetails
+          isInPanel=true
           data=orderData
           getHeading=OrderEntity.getHeadingForOtherDetails
           getCell=OrderEntity.getCellForOtherDetails
@@ -863,11 +907,11 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
           openRefundModal={() => ()}
           widthClass="md:w-1/4 w-full"
           paymentId={orderData.payment_id}
-          border=""
         />
       ),
       detailAccordionItem("Billing", (~currentAccordionState as _, ~closeAccordionFn as _) =>
         <ShowOrderDetails
+          isInPanel=true
           data=orderData
           getHeading=OrderEntity.getHeadingForOtherDetails
           getCell=OrderEntity.getCellForOtherDetails
@@ -877,11 +921,11 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
           openRefundModal={() => ()}
           widthClass="md:w-1/4 w-full"
           paymentId={orderData.payment_id}
-          border=""
         />
       ),
       detailAccordionItem("Payment Method", (~currentAccordionState as _, ~closeAccordionFn as _) =>
         <ShowOrderDetails
+          isInPanel=true
           data=orderData
           getHeading=OrderEntity.getHeadingForOtherDetails
           getCell=OrderEntity.getCellForOtherDetails
@@ -897,7 +941,6 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
           openRefundModal={() => ()}
           widthClass="md:w-1/4 w-full"
           paymentId={orderData.payment_id}
-          border=""
         />
       ),
       detailAccordionItem("Fraud & Risk Management", (
@@ -905,7 +948,7 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
         ~closeAccordionFn as _,
       ) =>
         <ShowOrderDetails
-          sectionTitle="Fraud & risk management (FRM)"
+          isInPanel=true
           data=orderData
           getHeading=OrderEntity.getHeadingForOtherDetails
           getCell=OrderEntity.getCellForOtherDetails
@@ -915,23 +958,27 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
           openRefundModal={() => ()}
           widthClass="md:w-1/4 w-full"
           paymentId={orderData.payment_id}
-          border=""
         />
       ),
     ]
 
     renderTabContent(
-      <AccordionAdapter
-        accordion=accordionItems
-        accordionTopContainerCss="rounded-lg"
-        accordionBottomContainerCss="p-4"
-        contentExpandCss="px-4 py-3"
-        titleStyle={`${body.md.semibold} text-nd_gray-700`}
-        accordionHeaderTextClass="flex-1"
-        gapClass="space-y-5"
-        arrowPosition=Left
-        initialExpandedArray=[0, 1, 2]
-      />,
+      renderDetailsPanel(
+        ~title="Customer Details",
+        ~bodyClass="py-2",
+        ~children=<AccordionAdapter
+          accordion=accordionItems
+          style=AccordionAdapter.Flat
+          accordionTopContainerCss="rounded-lg"
+          accordionBottomContainerCss="p-4"
+          contentExpandCss="px-4 py-3"
+          titleStyle={`${body.md.semibold} text-nd_gray-700`}
+          accordionHeaderTextClass="flex-1"
+          gapClass="divide-y divide-nd_gray-200"
+          arrowPosition=Left
+          initialExpandedArray=[0, 1, 2]
+        />,
+      ),
     )
   }
 
@@ -941,6 +988,7 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
         {renderDetailsPanel(
           ~title="Payment Details",
           ~children=<ShowOrderDetails
+            isInPanel=true
             data=orderData
             getHeading=OrderEntity.getHeadingForOtherDetails
             getCell=OrderEntity.getCellForOtherDetails
@@ -969,63 +1017,32 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
             openRefundModal={() => ()}
             widthClass="md:w-1/3 w-full"
             paymentId={orderData.payment_id}
-            border=""
           />,
         )}
         <RenderIf
           condition={orderData.payment_method === "card" &&
             orderData.payment_method_data->Option.isSome}>
-          <RenderAccordion
-            accordion={[
-              {
-                title: "Payment Method Details",
-                renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                  <div className="bg-white p-2">
-                    <PrettyPrintJson
-                      jsonToDisplay={orderData.payment_method_data
-                      ->JSON.stringifyAny
-                      ->Option.getOr("")}
-                      overrideBackgroundColor="bg-white"
-                    />
-                  </div>
-                },
-                renderContentOnTop: None,
-              },
-            ]}
-          />
+          <FlatAccordionPanel title="Payment Method Details">
+            <PrettyPrintJson
+              jsonToDisplay={orderData.payment_method_data
+              ->JSON.stringifyAny
+              ->Option.getOr("")}
+              overrideBackgroundColor="bg-white"
+            />
+          </FlatAccordionPanel>
         </RenderIf>
         <RenderIf condition={orderData.external_authentication_details->Option.isSome}>
-          <RenderAccordion
-            accordion={[
-              {
-                title: "External Authentication Details",
-                renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                  <div className="bg-white p-2">
-                    <AuthenticationDetails order={orderData} />
-                  </div>
-                },
-                renderContentOnTop: None,
-              },
-            ]}
-          />
+          <FlatAccordionPanel title="External Authentication Details">
+            <AuthenticationDetails order={orderData} />
+          </FlatAccordionPanel>
         </RenderIf>
         <RenderIf condition={!(orderData.metadata->LogicUtils.isEmptyDict)}>
-          <RenderAccordion
-            accordion={[
-              {
-                title: "Payment Metadata",
-                renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                  <div className="bg-white p-2">
-                    <PrettyPrintJson
-                      jsonToDisplay={orderData.metadata->JSON.stringifyAny->Option.getOr("")}
-                      overrideBackgroundColor="bg-white"
-                    />
-                  </div>
-                },
-                renderContentOnTop: None,
-              },
-            ]}
-          />
+          <FlatAccordionPanel title="Payment Metadata">
+            <PrettyPrintJson
+              jsonToDisplay={orderData.metadata->JSON.stringifyAny->Option.getOr("")}
+              overrideBackgroundColor="bg-white"
+            />
+          </FlatAccordionPanel>
         </RenderIf>
       </div>,
     )
@@ -1045,6 +1062,7 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
       renderDetailsPanel(
         ~title="Offer Details",
         ~children=<ShowOrderDetails
+          isInPanel=true
           data=orderData
           getHeading=OrderEntity.getHeadingForOfferDetails
           getCell=OrderEntity.getCellForOfferDetails
@@ -1054,7 +1072,6 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
           openRefundModal={() => ()}
           widthClass="md:w-1/4 w-full min-w-0"
           paymentId={orderData.payment_id}
-          border=""
         />,
       ),
     )
@@ -1075,18 +1092,24 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
   paymentDetailsTabs->Array.push({
     title: "Payment Attempts",
     renderContent: () =>
-      <div className="mt-5 overflow-scroll">
-        <Attempts order={orderData} showHeading=false />
-      </div>,
+      renderTabContent(
+        renderDetailsPanel(
+          ~title="Payment Attempts",
+          ~children=<Attempts order={orderData} showHeading=false />,
+        ),
+      ),
   })
 
   if isRefundDataAvailable {
     paymentDetailsTabs->Array.push({
       title: "Refunds",
       renderContent: () =>
-        <div className="mt-5 overflow-scroll">
-          <Refunds refundData={orderData.refunds} />
-        </div>,
+        renderTabContent(
+          renderDetailsPanel(
+            ~title="Refunds",
+            ~children=<Refunds refundData={orderData.refunds} showHeading=false />,
+          ),
+        ),
     })
   }
 
@@ -1094,9 +1117,12 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
     paymentDetailsTabs->Array.push({
       title: "Disputes",
       renderContent: () =>
-        <div className="mt-5 overflow-scroll">
-          <Disputes disputesData={orderData.disputes} />
-        </div>,
+        renderTabContent(
+          renderDetailsPanel(
+            ~title="Disputes",
+            ~children=<Disputes disputesData={orderData.disputes} showHeading=false />,
+          ),
+        ),
     })
   }
 

@@ -73,8 +73,9 @@ let isParentChildFilterMatch = (name, key) => {
 }
 module RenderAccordion = {
   @react.component
-  let make = (~initialExpandedArray=[], ~accordion) => {
+  let make = (~initialExpandedArray=[], ~accordion, ~style=AccordionAdapter.Border) => {
     <AccordionAdapter
+      style
       initialExpandedArray
       accordion
       accordionTopContainerCss="border"

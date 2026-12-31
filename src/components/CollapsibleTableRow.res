@@ -16,6 +16,9 @@ let make = (
   ~isLastRowRounded=false,
   ~rowComponentInCell=true,
   ~customRowStyle="",
+  ~expandedIcon="caret-down",
+  ~collapsedIcon="caret-right",
+  ~iconSize=14,
   ~showOptions=false,
   ~selectedRows=[],
   ~onRowSelect: option<(array<JSON.t> => array<JSON.t>) => unit>=?,
@@ -127,7 +130,9 @@ let make = (
               <div className={`h-full box-border px-4 ${paddingClass}`}>
                 <div className={`flex flex-row gap-4 items-center ${customRowStyle}`}>
                   <RenderIf condition={cellIndex === 0}>
-                    <Icon name={isCurrentRowExpanded ? "caret-down" : "caret-right"} size=14 />
+                    <Icon
+                      name={isCurrentRowExpanded ? expandedIcon : collapsedIcon} size=iconSize
+                    />
                   </RenderIf>
                   <Table.TableCell cell=obj />
                 </div>
