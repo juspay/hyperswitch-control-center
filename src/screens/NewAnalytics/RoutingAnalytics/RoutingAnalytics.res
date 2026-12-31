@@ -58,10 +58,12 @@ let make = () => {
   }
 
   <div className="flex flex-col gap-2">
-    <PageUtils.PageHeading
-      title="Routing Analytics" customHeadingStyle={`${body.lg.semibold} !text-nd_gray-800`}
-    />
-    <TimeZoneBanner />
+    <div className="flex items-center justify-between">
+      <PageUtils.PageHeading
+        title="Routing Analytics" customHeadingStyle={`${body.lg.semibold} !text-nd_gray-800`}
+      />
+      <TimeZoneSelector />
+    </div>
     <HSAnalyticsUtils.PlatformAggregatedDataBanner />
     <div className="flex flex-row justify-end items-center 2xl:ml-4">
       <div className="2xl:-mr-2 -ml-6">

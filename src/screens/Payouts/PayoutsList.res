@@ -91,6 +91,7 @@ let make = () => {
     <div className="min-h-[50vh]">
       <div className="flex justify-between items-center">
         <PageUtils.PageHeading title="Payouts" subTitle="View and manage all payouts" />
+        <TimeZoneSelector />
         <Portal to="PayoutsOMPView">
           <OMPSwitchHelper.OMPViews
             views={OMPSwitchUtils.transactionViewList(~checkUserEntity)}
@@ -103,7 +104,6 @@ let make = () => {
           <GenerateReport entityName={V1(PAYOUT_REPORT)} />
         </RenderIf>
       </div>
-      <TimeZoneBanner customStyle="mt-4" />
       <RenderIf condition={transactionView}>
         <TransactionView
           entity=TransactionViewTypes.Payouts

@@ -366,9 +366,11 @@ let make = () => {
   ]
   <PageLoaderWrapper screenState customUI={<HSAnalyticsUtils.NoData title />}>
     <InsightsHelper.SampleDataBanner applySampleDateFilters />
-    <PageUtils.PageHeading customHeadingStyle="mt-4" title />
+    <div className="flex items-center justify-between">
+      <PageUtils.PageHeading customHeadingStyle="mt-4" title />
+      <TimeZoneSelector customStyle="mt-4" />
+    </div>
     <HSAnalyticsUtils.PlatformAggregatedDataBanner />
-    <TimeZoneBanner customStyle="mb-2" />
     <div className="flex justify-end mr-4">
       <GenerateReport entityName={V1(AUTHENTICATION_REPORT)} disableReport={isSampleDataEnabled} />
     </div>

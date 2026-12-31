@@ -249,6 +249,7 @@ let make = () => {
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between ">
         <PageUtils.PageHeading title />
+        <TimeZoneSelector />
         <Portal to="PaymentAnalyticsOMPView">
           <OMPSwitchHelper.OMPViews
             views={OMPSwitchUtils.analyticsViewList(~checkUserEntity, ~isCurrentMerchantPlatform)}
@@ -259,7 +260,6 @@ let make = () => {
         </Portal>
       </div>
       <HSAnalyticsUtils.PlatformAggregatedDataBanner />
-      <TimeZoneBanner customStyle="mt-2" />
       <div
         className="-ml-1 sticky top-0 z-30 p-1 bg-hyperswitch_background/70 py-1 rounded-lg my-2">
         topFilterUi

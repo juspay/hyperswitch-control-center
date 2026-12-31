@@ -703,7 +703,8 @@ let make = (
         <div className="flex items-center justify-between">
           <PageUtils.PageHeading title=pageTitle />
           // Refactor required
-          <div className="mr-4">
+          <div className="mr-4 flex items-center gap-4">
+            <TimeZoneSelector />
             <RenderIf condition={moduleName == "Refunds" || moduleName == "Disputes"}>
               <OMPSwitchHelper.OMPViews
                 views={OMPSwitchUtils.analyticsViewList(
@@ -718,7 +719,6 @@ let make = (
           </div>
         </div>
         <HSAnalyticsUtils.PlatformAggregatedDataBanner />
-        <TimeZoneBanner customStyle="mt-2" />
         <div className="mt-2 -ml-1"> topFilterUi </div>
         <div>
           <div className="mt-5">

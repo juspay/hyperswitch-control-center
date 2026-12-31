@@ -7,6 +7,10 @@ let make = (~customStyle="") => {
   let zone = TimeZoneHook.useTimeZone()
   let selection = TimeZoneUtils.getStoredTimeZone()
   let browserTimeZone = TimeZoneUtils.getBrowserTimeZone()
+  let zoneLabel =
+    zone === TimeZoneUtils.utcTimeZone
+      ? "UTC"
+      : `${zone->TimeZoneUtils.getShortLabel} (${zone->TimeZoneUtils.getOffsetLabel})`
 
   let autoOption: SelectBox.dropdownOption = {
     label: `Auto (browser) · ${browserTimeZone}`,
@@ -37,18 +41,7 @@ let make = (~customStyle="") => {
   }
 
   <RenderIf condition=devTimezoneSelector>
-    <div
-      className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2 rounded-lg border border-nd_primary_blue-200 bg-nd_primary_blue-50 ${customStyle}`}>
-      <div className={`flex items-center gap-2 text-nd_gray-700 ${body.md.medium}`}>
-        <Icon name="info-circle-unfilled" size=14 />
-        <span>
-          {(
-            zone === TimeZoneUtils.utcTimeZone
-              ? "Times shown in UTC"
-              : `Times shown in ${zone->TimeZoneUtils.getShortLabel} (${zone->TimeZoneUtils.getOffsetLabel}) · ${zone}`
-          )->React.string}
-        </span>
-      </div>
+    <div className={`shrink-0 ${customStyle}`}>
       <SelectBox.BaseDropdown
         allowMultiSelect=false
         hideMultiSelectButtons=true
@@ -65,11 +58,16 @@ let make = (~customStyle="") => {
         searchable=false
         deselectDisable=true
         baseComponentMethod={_isOpen =>
-          <div
-            className={`flex items-center gap-1 cursor-pointer text-nd_primary_blue-500 ${body.md.semibold}`}>
-            {"Change"->React.string}
-            <Icon name="nd-angle-down" size=12 />
-          </div>}
+          <ToolTip
+            description={`Times on this page are shown in ${zone}`}
+            toolTipFor={<div
+              className={`flex items-center gap-2 h-9 px-3 rounded-lg border border-nd_gray-200 bg-white text-nd_gray-700 cursor-pointer hover:bg-nd_gray-50 whitespace-nowrap ${body.md.medium}`}>
+              <Icon name="clock" size=14 className="text-nd_gray-500" />
+              {zoneLabel->React.string}
+              <Icon name="nd-angle-down" size=12 />
+            </div>}
+            toolTipPosition=Bottom
+          />}
       />
     </div>
   </RenderIf>

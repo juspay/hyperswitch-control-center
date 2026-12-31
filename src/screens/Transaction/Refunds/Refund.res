@@ -99,7 +99,8 @@ let make = () => {
     <div className="min-h-50-vh">
       <div className="flex justify-between items-center">
         <PageUtils.PageHeading title="Refunds" />
-        <div className="flex gap-4">
+        <div className="flex gap-4 items-center">
+          <TimeZoneSelector />
           <Portal to="RefundsOMPView">
             <OMPSwitchHelper.OMPViews
               views={OMPSwitchUtils.transactionViewList(~checkUserEntity)}
@@ -113,7 +114,6 @@ let make = () => {
           </RenderIf>
         </div>
       </div>
-      <TimeZoneBanner customStyle="mt-4" />
       <RenderIf condition={transactionView}>
         <TransactionView
           entity=TransactionViewTypes.Refunds allStatuses=transactionViewStatuses hasSearchText

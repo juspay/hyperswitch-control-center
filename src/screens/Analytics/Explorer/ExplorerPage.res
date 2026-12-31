@@ -24,6 +24,7 @@ let make = () => {
         title="Explorer"
         subTitle="Measure performance, segment results and filter data to understand what drives each metric."
       />
+      <TimeZoneSelector />
       <DynamicFilter
         title="Explorer"
         initialFilters=[]
@@ -48,7 +49,6 @@ let make = () => {
       </Portal>
     </div>
     <PlatformAggregatedDataBanner />
-    <TimeZoneBanner />
     <Explorer />
   </div>
 }
