@@ -4,6 +4,73 @@ open HSwitchOrderUtils
 open PaymentInterfaceTypes
 open Typography
 
+let panelCss = "border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0"
+
+module DetailItem = {
+  @react.component
+  let make = (~widthClass, ~heading, ~value) =>
+    <div
+      className={`${widthClass} min-w-0 pr-4 [overflow-wrap:anywhere] [&_.whitespace-nowrap]:whitespace-normal`}>
+      <DisplayKeyValueParams
+        heading
+        value
+        wordBreak=false
+        customMoneyStyle="!font-normal !text-fs-13 !text-jp-gray-700"
+        labelMargin="!py-0 mt-2"
+        overridingHeadingStyles="text-black text-sm font-medium"
+        textColor="!font-normal !text-jp-gray-700"
+      />
+    </div>
+}
+
+module DetailsTable = {
+  @react.component
+  let make = (
+    ~title,
+    ~heading,
+    ~rows,
+    ~onExpandIconClick,
+    ~expandedRowIndexArray,
+    ~getRowDetails,
+  ) =>
+    <CustomExpandableTable
+      title
+      heading
+      rows
+      onExpandIconClick
+      expandedRowIndexArray
+      getRowDetails
+      showSerial=true
+      tableClass="overflow-x-auto"
+      borderClass="border border-nd_gray-200 rounded-lg"
+      headingBgColor="bg-nd_gray-0"
+      headingFontWeight="font-semibold"
+      headingFontColor="text-nd_gray-700"
+      expandedIcon="nd-angle-down"
+      collapsedIcon="nd-angle-right"
+      iconSize=12
+    />
+}
+
+module FlatAccordionPanel = {
+  @react.component
+  let make = (~title, ~children) =>
+    <div className=panelCss>
+      <OrderUIUtils.RenderAccordion
+        style=AccordionAdapter.Flat
+        accordion={[
+          {
+            title,
+            renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
+              <div className="bg-white px-5 py-4 border-t border-nd_gray-200"> children </div>
+            },
+            renderContentOnTop: None,
+          },
+        ]}
+      />
+    </div>
+}
+
 module ShowOrderDetails = {
   open OrderEntity
   @react.component
@@ -40,18 +107,12 @@ module ShowOrderDetails = {
         className={`flex flex-wrap ${justifyClassName} lg:flex-row flex-col dark:bg-jp-gray-lightgray_background dark:border-jp-gray-no_data_border`}>
         {detailsFields
         ->Array.mapWithIndex((colType, i) => {
-          <div
-            className={`${widthClass} min-w-0 pr-4 [&_.whitespace-nowrap]:!whitespace-normal`}
-            key={i->Int.toString}>
-            <DisplayKeyValueParams
-              heading={getHeading(colType)}
-              value={getCell(data, colType)}
-              customMoneyStyle="!font-normal !text-fs-13 !text-jp-gray-700"
-              labelMargin="!py-0 mt-2"
-              overridingHeadingStyles="text-black text-sm font-medium"
-              textColor="!font-normal !text-jp-gray-700"
-            />
-          </div>
+          <DetailItem
+            key={i->Int.toString}
+            widthClass
+            heading={getHeading(colType)}
+            value={getCell(data, colType)}
+          />
         })
         ->React.array}
       </div>
@@ -194,18 +255,12 @@ module RowDetails = {
       <div className="flex flex-wrap">
         {detailsFields
         ->Array.mapWithIndex((colType, i) => {
-          <div
-            className="md:w-1/3 w-full min-w-0 pr-4 [&_.whitespace-nowrap]:!whitespace-normal"
-            key={i->Int.toString}>
-            <DisplayKeyValueParams
-              heading={getHeading(colType)}
-              value={getCell(data, colType)}
-              customMoneyStyle="!font-normal !text-fs-13 !text-jp-gray-700"
-              labelMargin="!py-0 mt-2"
-              overridingHeadingStyles="text-black text-sm font-medium"
-              textColor="!font-normal !text-jp-gray-700"
-            />
-          </div>
+          <DetailItem
+            key={i->Int.toString}
+            widthClass="md:w-1/3 w-full"
+            heading={getHeading(colType)}
+            value={getCell(data, colType)}
+          />
         })
         ->React.array}
       </div>
@@ -307,22 +362,8 @@ module Refunds = {
       <RenderIf condition=showHeading>
         <p className={`${body.lg.bold} text-nd_gray-900`}> {"Refunds"->React.string} </p>
       </RenderIf>
-      <CustomExpandableTable
-        title="Refunds"
-        heading
-        rows
-        onExpandIconClick
-        expandedRowIndexArray
-        getRowDetails
-        showSerial=true
-        tableClass="overflow-x-auto"
-        borderClass="border border-nd_gray-200 rounded-lg"
-        headingBgColor="bg-nd_gray-0"
-        headingFontWeight="font-semibold"
-        headingFontColor="text-nd_gray-700"
-        expandedIcon="nd-angle-down"
-        collapsedIcon="nd-angle-right"
-        iconSize=12
+      <DetailsTable
+        title="Refunds" heading rows onExpandIconClick expandedRowIndexArray getRowDetails
       />
     </div>
   }
@@ -390,22 +431,8 @@ module Attempts = {
       <RenderIf condition=showHeading>
         <p className={`${body.lg.bold} text-nd_gray-900`}> {"Payment Attempts"->React.string} </p>
       </RenderIf>
-      <CustomExpandableTable
-        title="Attempts"
-        heading
-        rows
-        onExpandIconClick
-        expandedRowIndexArray
-        getRowDetails
-        showSerial=true
-        tableClass="overflow-x-auto"
-        borderClass="border border-nd_gray-200 rounded-lg"
-        headingBgColor="bg-nd_gray-0"
-        headingFontWeight="font-semibold"
-        headingFontColor="text-nd_gray-700"
-        expandedIcon="nd-angle-down"
-        collapsedIcon="nd-angle-right"
-        iconSize=12
+      <DetailsTable
+        title="Attempts" heading rows onExpandIconClick expandedRowIndexArray getRowDetails
       />
     </div>
   }
@@ -467,22 +494,8 @@ module Disputes = {
       <RenderIf condition=showHeading>
         <p className={`${body.lg.bold} text-nd_gray-900`}> {"Disputes"->React.string} </p>
       </RenderIf>
-      <CustomExpandableTable
-        title="Disputes"
-        heading
-        rows
-        onExpandIconClick
-        expandedRowIndexArray
-        getRowDetails
-        showSerial=true
-        tableClass="overflow-x-auto"
-        borderClass="border border-nd_gray-200 rounded-lg"
-        headingBgColor="bg-nd_gray-0"
-        headingFontWeight="font-semibold"
-        headingFontColor="text-nd_gray-700"
-        expandedIcon="nd-angle-down"
-        collapsedIcon="nd-angle-right"
-        iconSize=12
+      <DetailsTable
+        title="Disputes" heading rows onExpandIconClick expandedRowIndexArray getRowDetails
       />
     </div>
   }
@@ -712,7 +725,6 @@ module FraudRiskBanner = {
 @react.component
 let make = (~id, ~profileId, ~merchantId, ~orgId) => {
   open APIUtils
-  open OrderUIUtils
   let getURL = useGetURL()
   let {userHasAccess} = GroupACLHooks.useUserGroupACLHook()
   let {version} = React.useContext(UserInfoProvider.defaultContext).getCommonSessionDetails()
@@ -841,7 +853,7 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
   let (selectedTabIndex, setSelectedTabIndex) = React.useState(_ => 0)
 
   let renderDetailsPanel = (~title, ~children, ~bodyClass="px-5 py-4") =>
-    <div className="border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0">
+    <div className=panelCss>
       <div className="px-5 py-4 border-b border-nd_gray-200">
         <p className={`${body.md.semibold} text-nd_gray-700`}> {title->React.string} </p>
       </div>
@@ -958,8 +970,8 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
           accordion=accordionItems
           style=AccordionAdapter.Flat
           accordionTopContainerCss="rounded-lg"
-          accordionBottomContainerCss="px-0 py-4"
-          contentExpandCss="px-0 py-3 !border-t-0"
+          accordionBottomContainerCss="p-4"
+          contentExpandCss="px-4 py-3"
           titleStyle={`${body.md.semibold} text-nd_gray-700`}
           accordionHeaderTextClass="flex-1"
           gapClass="divide-y divide-nd_gray-200"
@@ -1010,66 +1022,27 @@ let make = (~id, ~profileId, ~merchantId, ~orgId) => {
         <RenderIf
           condition={orderData.payment_method === "card" &&
             orderData.payment_method_data->Option.isSome}>
-          <div className="border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0">
-            <RenderAccordion
-              style=AccordionAdapter.Flat
-              accordion={[
-                {
-                  title: "Payment Method Details",
-                  renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                    <div className="bg-white px-5 py-4 border-t border-nd_gray-200">
-                      <PrettyPrintJson
-                        jsonToDisplay={orderData.payment_method_data
-                        ->JSON.stringifyAny
-                        ->Option.getOr("")}
-                        overrideBackgroundColor="bg-white"
-                      />
-                    </div>
-                  },
-                  renderContentOnTop: None,
-                },
-              ]}
+          <FlatAccordionPanel title="Payment Method Details">
+            <PrettyPrintJson
+              jsonToDisplay={orderData.payment_method_data
+              ->JSON.stringifyAny
+              ->Option.getOr("")}
+              overrideBackgroundColor="bg-white"
             />
-          </div>
+          </FlatAccordionPanel>
         </RenderIf>
         <RenderIf condition={orderData.external_authentication_details->Option.isSome}>
-          <div className="border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0">
-            <RenderAccordion
-              style=AccordionAdapter.Flat
-              accordion={[
-                {
-                  title: "External Authentication Details",
-                  renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                    <div className="bg-white px-5 py-4 border-t border-nd_gray-200">
-                      <AuthenticationDetails order={orderData} />
-                    </div>
-                  },
-                  renderContentOnTop: None,
-                },
-              ]}
-            />
-          </div>
+          <FlatAccordionPanel title="External Authentication Details">
+            <AuthenticationDetails order={orderData} />
+          </FlatAccordionPanel>
         </RenderIf>
         <RenderIf condition={!(orderData.metadata->LogicUtils.isEmptyDict)}>
-          <div className="border border-nd_gray-200 rounded-lg overflow-hidden bg-nd_gray-0">
-            <RenderAccordion
-              style=AccordionAdapter.Flat
-              accordion={[
-                {
-                  title: "Payment Metadata",
-                  renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) => {
-                    <div className="bg-white px-5 py-4 border-t border-nd_gray-200">
-                      <PrettyPrintJson
-                        jsonToDisplay={orderData.metadata->JSON.stringifyAny->Option.getOr("")}
-                        overrideBackgroundColor="bg-white"
-                      />
-                    </div>
-                  },
-                  renderContentOnTop: None,
-                },
-              ]}
+          <FlatAccordionPanel title="Payment Metadata">
+            <PrettyPrintJson
+              jsonToDisplay={orderData.metadata->JSON.stringifyAny->Option.getOr("")}
+              overrideBackgroundColor="bg-white"
             />
-          </div>
+          </FlatAccordionPanel>
         </RenderIf>
       </div>,
     )

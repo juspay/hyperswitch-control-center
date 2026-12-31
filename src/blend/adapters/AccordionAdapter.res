@@ -146,9 +146,7 @@ let make = (
       <Accordion
         accordion
         arrowFillColor
-        accordionTopContainerCss={style == Flat
-          ? `${accordionTopContainerCss} !border-0`
-          : accordionTopContainerCss}
+        accordionTopContainerCss
         accordionBottomContainerCss
         contentExpandCss
         arrowPosition
