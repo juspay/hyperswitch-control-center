@@ -7,7 +7,8 @@ module AccordionItemComponent = {
   let make = (~step: stepDetails) => {
     let mixpanelEvent = MixpanelHook.useSendEvent()
 
-    <div className="flex flex-col gap-4">
+    // Blend's accordion ignores the padding props, so the content sets its own
+    <div className="flex flex-col gap-4 px-4 pt-4">
       {step.description}
       {switch step.videoPath {
       | Some(videoPath) =>
@@ -65,7 +66,9 @@ let make = () => {
       title: step.title,
       renderContent: (~currentAccordionState as _, ~closeAccordionFn as _) =>
         <AccordionItemComponent step />,
-      renderContentOnTop: None,
+      renderContentOnTop: Some(
+        () => <span className="block pr-6"> {step.title->React.string} </span>,
+      ),
       onItemExpandClick: () => {
         mixpanelEvent(~eventName=step.sectionTrackingEvent)
       },
