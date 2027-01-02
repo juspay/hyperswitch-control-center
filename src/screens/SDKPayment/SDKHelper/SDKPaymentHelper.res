@@ -268,6 +268,39 @@ let enterEmailField = FormRenderer.makeFieldInfo(
   },
 )
 
+let selectDocumentTypeField = FormRenderer.makeFieldInfo(
+  ~label="Customer Document Type",
+  ~name="customer.document_details.document_type",
+  ~placeholder="",
+  ~customInput=InputFields.selectInput(
+    ~options=dropDownOptionsForDocumentType,
+    ~buttonText="Select Document Type",
+    ~fullLength=true,
+    ~textStyle="!font-normal",
+    ~dropdownCustomWidth="w-full",
+  ),
+)
+
+let enterDocumentNumberField = FormRenderer.makeFieldInfo(
+  ~label="Customer Document Number",
+  ~name="customer.document_details.document_number",
+  ~placeholder="Enter Document Number",
+  ~isRequired=false,
+  ~customInput=(~input, ~placeholder as _) => {
+    InputFields.textInput(~autoComplete="off")(
+      ~input={
+        ...input,
+        onChange: event =>
+          ReactEvent.Form.target(event)["value"]
+          ->String.trim
+          ->Identity.stringToFormReactEvent
+          ->input.onChange,
+      },
+      ~placeholder="Enter Document Number",
+    )
+  },
+)
+
 let enterBillingFirstName = FormRenderer.makeFieldInfo(
   ~label="First Name",
   ~name="billing.address.first_name",

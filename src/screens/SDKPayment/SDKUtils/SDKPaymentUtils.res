@@ -67,6 +67,8 @@ let locales = [
 
 let captureMethods = ["Automatic", "Manual"]
 
+let documentTypes = ["CPF", "CNPJ", "PSN", "Other"]
+
 let setupFutureUsageOptions = ["Off Session", "On Session"]
 
 let authenticationType = ["Three DS", "No Three DS"]
@@ -194,11 +196,28 @@ let getTypedPaymentData = (
     }
   }
 
+  let customerId = !isGuestMode ? dict->getOptionString("customer_id") : None
+  let documentDetails = getDict("customer")->getDictfromDict("document_details")
+  let documentNumber = documentDetails->getString("document_number", "")
+  // Document details are sent on the customer object, which needs a customer id
+  let customer = switch customerId {
+  | Some(id) if documentNumber->isNonEmptyString =>
+    Some({
+      id,
+      document_details: {
+        document_type: documentDetails->getString("document_type", "other"),
+        document_number: documentNumber,
+      },
+    })
+  | _ => None
+  }
+
   let base = {
     amount: dict->getFloat("amount", 10000.0),
     currency: getCurrency(),
     profile_id: dict->getString("profile_id", ""),
-    customer_id: !isGuestMode ? dict->getOptionString("customer_id") : None,
+    customer_id: customerId,
+    ?customer,
     description: dict->getString("description", "Payment Transaction"),
     email: email->isNonEmptyString ? Nullable.make(email) : Nullable.null,
     authentication_type: sendAuthType ? dict->getOptionString("authentication_type") : None,
@@ -267,6 +286,11 @@ let dropDownOptionsForTheme = theme->Array.map((item): SelectBox.dropdownOption 
 })
 
 let dropDownOptionsForLabels = labels->Array.map((item): SelectBox.dropdownOption => {
+  label: item,
+  value: item->String.toLowerCase,
+})
+
+let dropDownOptionsForDocumentType = documentTypes->Array.map((item): SelectBox.dropdownOption => {
   label: item,
   value: item->String.toLowerCase,
 })

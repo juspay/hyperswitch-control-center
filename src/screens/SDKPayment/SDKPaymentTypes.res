@@ -23,11 +23,22 @@ type addressAndPhone = {
   phone: phone,
 }
 
+type documentDetails = {
+  document_type: string,
+  document_number: string,
+}
+
+type customer = {
+  id: string,
+  document_details: documentDetails,
+}
+
 type paymentType = {
   amount: float,
   currency: string,
   profile_id: string,
   customer_id: option<string>,
+  customer?: customer,
   description: string,
   capture_method: string,
   email: Nullable.t<string>,
